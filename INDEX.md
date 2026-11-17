@@ -1,16 +1,19 @@
 # kidnapped-text-adventure
 
 **Purpose:** Python text adventure game (kidnap-themed).
-**Status:** dormant
-**Last touched:** 2026-07-09
+**Status:** active — full-game escape test green, floor-by-floor source audit in progress
+**Last touched:** 2026-11-17
 
 ## Structure
 - Python source for a terminal text adventure
-- tests/test_navigation.py - basic navigation tests
-- README.md - how to play
+- `tests/run_all.py` — the test runner (use this; `unittest discover` silently collects ZERO tests)
+- `tests/test_full_game_escape.py` — replays both published solutions from floor 9 to the street
+- README.md — how to play
 
 ## Notes
-- Hobby project, structural inventory only.
+- Source of truth is `KIDNAPPED_Original.pdf` (SoftSide, Dec 1980), read from native pixels.
+  `KIDNAPPED.BAS` is an OCR reconstruction and is evidence, not truth.
+- Pixel-read tooling lives in `~/projects/kidnap-decoder/`, NOT in scratch.
 
 
 ## Floors 1-5: rewritten and verified (2026-11-11)
