@@ -242,10 +242,9 @@
     "text": "IF E$=\"OOR\" IF A=24 OR A=43 OR A=30 OR A=65 IF G((A/10-INT(A/10))*10)=0 THEN PRINT\"THE DOOR'S LOCKED\":GOTO5000 ELSE A=A+1:GOTO300"
   },
   "616": {
-    "confidence": "high",
-    "crop": "work/crops15/p3l_600_618/p3L_y0255_00.png",
-    "note": "FLOOR 3 STEEL DOOR: opens with SD=1 or JK=1 (Mr. Hyde).",
-    "text": "IF E$=\"OOR\" IF A=55 IF SD=1 OR JK=1 THEN A=57:GOTO300 ELSE PRINT\"IT'S STUCK! YOU'RE NOT STRONG ENOUGH TO OPEN IT!\":GOTO5000"
+    "confidence": "medium (8x/9x native raster; glyph disagreements recorded in F15_ROUND6_PIXEL_READS.md)",
+    "crop": "open/lines2/L616_r31.png + L616_r32.png + L616_r33.png + Z616_gategate.png",
+    "text": "616 IF$=\"OOR\"IFA=55IFSD=1ORJK=1THENA=57:GOTO30ELSEPRINT\"IT'S / TUCK! YOU'RE NOT STRONG / ENOUGH TO OPEN IT!\":GOTO5000  [9x gate crop reads IFE$=\"OR\" ... IFSD=1ORJK=1THENA=57; flag ORJK=1 vs OCR OR K=1 unresolved]"
   },
   "617": {
     "confidence": "high",
@@ -277,10 +276,9 @@
     "text": "IF I(39)=1 IF E$=\"LLA\" K3=39:R$=\"OPEN POPPIN'S UMBRELLA\":GOSUB1100:UM=1:GOTO4900"
   },
   "650": {
-    "confidence": "high",
-    "crop": "work/crops15/p3l_620_670/p3L_y0590_00.png",
-    "note": "FLOOR 3 graffiti text, verbatim: DO YOU HAVE A SPLIT PERSONALITY?",
-    "text": "IF D(B)<>5 THEN 700 ELSE IF E$=\"ITI\" IF A=6 THEN PRINT\"GRAFFITI: WATCH OUT FOR LIVE ONES\":GOTO5000 ELSE IF A=53 PRINT\"GRAFFITI: DO YOU HAVE A SPLIT PERSONALITY?\":GOTO5000"
+    "confidence": "high (8x native raster, both branches)",
+    "crop": "open/lines2/L650_graffiti.png + P650_punct0.png + P650_punct1.png",
+    "text": "GRAFFITI: WATCH OUT FOR LIVE ONES  |  GRAFFITI: DO YOU HAVE A SPLIT PERSONALITY?   [colon confirmed at 8x in both branches; left-hand IF chain not read at high mag]"
   },
   "660": {
     "confidence": "medium",
@@ -303,10 +301,9 @@
     "text": "IF E$=\"OCK\" IF A=5 PRINT\"TIME: \";:TI=INT(TM/2):IF TI>12 THEN PRINT\"PAST MIDNIGHT\":GOTO5000 ELSE PRINT TI\" P.M.\":GOTO5000"
   },
   "696": {
-    "confidence": "high",
-    "crop": "work/crops15/p3r_680_730/p3R_y0040_00.png",
-    "note": "R=1 IS SET HERE: reading the BOOK (38) or SMALL BOOK (52) sets R=1. Closes the audit's open item 5.",
-    "text": "IF E$=\"OOK\" IF I(38)=1 OR I(52)=1 THEN R=1:GOTO4900"
+    "confidence": "high (native raster composite)",
+    "crop": "open/lines2/L696_readbook.png",
+    "text": "696 IFE$=\"OOK\"IFI(38)=1ORI(52)=1THENR=1:GOTO4900"
   },
   "700": {
     "confidence": "high",
@@ -314,9 +311,9 @@
     "text": "IF D(B)<>6 THEN 830 ELSE IF E$<>\"TON\" THEN 1000 ELSE IF A=9 IF EF=1 THEN PRINT\"ELEVATOR GOES DOWN!\":A=13:GOTO8000"
   },
   "710": {
-    "confidence": "high",
-    "crop": "work/crops15/p3r_680_730/p3R_y0040_00.png",
-    "text": "IF A=42 IF FR=0 PRINT\"SPRINKLER TURNED ON. FIRE OUT, BUT YOUR CLOTHES ARE VERY WET. YOU TAKE THEM OFF. YOU ARE NOW NAKED. \":FR=1:A$(57)=\"WET CLOTHES\":H$(57)=A$(57):A(57)=-42:GOTO5000"
+    "confidence": "medium-high (8x native raster, rows 8-10; quote placement unresolved)",
+    "crop": "open/lines2/L710_sprinkler.png + L710_r9.png + L710_r10.png + L710_r11.png",
+    "text": "710 IFA=42IFFR=0PRINT\"SPRINKLER TURNED ON, FIRE OUT, / BUT YOUR CLOTHES ARE VERY WET.\" / YOU TAKE THEM OFF, YOU ARE NOW NAKED,CHR$=1:A$(57)=\"WET CLOTHES\""
   },
   "720": {
     "confidence": "high",
@@ -572,5 +569,10 @@
       "read_date": "2026-11-16",
       "round": 5
     }
-  ]
+  ],
+  "461": {
+    "confidence": "high (8x native raster)",
+    "crop": "open/lines2/L461_r24.png + L461_r25.png + L461_r26.png",
+    "text": "461 IF$=\"GHT\"ORE$=\"APE\"IFA=10IFC1=0THENPRINT\"CABINET IS LOCKED\" / <GOTO0G0ELSEIFE$=\"GHT\"ANDCF=0THENJ=56:A$(J)=\"FLASHLIGHT\":H$(J)= / A$(J):A(J)=10:CF=1ELSEIF$=\"APE\"ANDCT=0THENJ=57:A$(J)=\"ELECTRIC [crop edge - remainder unresolved]"
+  }
 }

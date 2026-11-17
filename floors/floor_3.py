@@ -381,8 +381,7 @@ class Floor3Engine:
             if not self._here("GRAFFITI ON WALL"):
                 return "There is no graffiti here.", False
             self.flags["read_graffiti"] = True
-            return ("The graffiti is a child's scrawl: 'THE STEEL DOOR ONLY OPENS FOR THE\n"
-                    "GRAFFITI: DO YOU HAVE A SPLIT PERSONALITY?"), False
+            return ('GRAFFITI: DO YOU HAVE A SPLIT PERSONALITY?'), False
         return self._orig__v_read(noun, loc)
 
     def _v_drink(self, noun, loc):
