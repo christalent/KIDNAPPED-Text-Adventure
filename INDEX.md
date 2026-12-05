@@ -2,7 +2,7 @@
 
 **Purpose:** Python text adventure game (kidnap-themed).
 **Status:** active — full-game escape test green, floor-by-floor source audit in progress
-**Last touched:** 2026-11-17
+**Last touched:** 2026-12-04
 
 ## Structure
 - Python source for a terminal text adventure
@@ -56,3 +56,45 @@ The test found three real defects, all fixed:
 - the REPL and a test had no shared entry point
 
 `tests/run_all.py`: 15/15 test files pass.
+
+
+## Verb table aliases + Gunness replay (2026-12-04)
+
+### GIVE and ENTER are alias groups, not missing mechanics
+
+DATA 2100/2110 (pixel-exact) dispatches on the verb INDEX, and the index
+codes are shared by groups of verbs:
+
+    code 2 -> DROP, PUT, GIVE, PAY
+    code 3 -> CLIMB, GO, ENTER
+
+The remake already implemented both code groups under the other names in
+each group, so `GIVE` and `ENTER` were reachable in the original with no
+new mechanic.  `kidnapped.py` now carries a global `VERB_ALIASES` map
+applied in `GameRunner.send`, so both verbs work on all nine floors.
+
+`PAY` is deliberately NOT aliased to DROP - on floor 6 the source uses
+`PUT DOLLAR` to buy string, so PAY keeps its own meaning.
+
+Covered by `tests/test_verb_table_aliases.py`.
+
+### The Gunness parser had never run
+
+`~/projects/kidnap-decoder/stage9_gunness.py` had two bugs:
+
+1. A `re.sub` replacement referenced a capture group that did not exist
+   (the pattern used a lookahead) - it raised `re.PatternError` on the
+   first line of real input.
+2. Parenthesised comments were stripped per line, but Gunness's comments
+   wrap across line breaks. The comment tail leaked out as a bogus
+   command and truncated the real one.
+
+Fixed by stripping comments across the whole document, then splitting on
+the "Floor N:" markers.  Result: 164 commands, replayed through the real
+dispatcher, **ESCAPED at #163 with 0 refusals and 0 unknown verbs.**
+
+Covered by `tests/test_gunness_replay.py`.  Gunness and Francis/Atari
+are now BOTH independent witnesses that the remake matches the published
+game.
+
+`tests/run_all.py`: 17/17 test files pass.

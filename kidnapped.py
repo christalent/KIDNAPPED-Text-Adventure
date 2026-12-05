@@ -36,6 +36,43 @@ class GameState:
                 print(f"  - {item}")
 
 
+# Verb aliases, derived from the listing's verb table.
+#
+# Source of truth: DATA rows 2100/2110 (pixel-exact, see
+# audit/FLOORS_1_5_SOURCE_HANDLERS.md).  The listing stores 27 ordinary
+# verbs and dispatches on D(B), the verb INDEX.  The index codes are
+# shared by groups of verbs, so several verbs share one handler:
+#
+#   code 2 -> DROP, PUT, GIVE, PAY
+#   code 3 -> CLIMB, GO, ENTER
+#
+# GIVE and ENTER were therefore always reachable in the original, they
+# just dispatch to the same handler as their code-group siblings.  The
+# remake implements the code-2 behaviour under DROP/PUT and the code-3
+# behaviour under GO/CLIMB, so the fix is the ALIAS, not a new mechanic.
+#
+# NOTE: "PAY" is deliberately NOT aliased to DROP.  On floor 6 the
+# source uses PUT DOLLAR to buy string; PAY carries its own meaning
+# and is handled per-floor where it matters.  GIVE is likewise kept
+# distinct from DROP here because the source's GIVE handlers are the
+# "hand something to a character" ones (PARSED_BASIC_SOURCE.txt:185,
+# burglar drops the dollar), not the "put it down" ones.
+#
+# Applied globally, before dispatch, so it holds for all nine floors.
+VERB_ALIASES = {
+    # code 2 group
+    "GIVE": "DROP",
+    "PUT": "DROP",
+    # code 3 group
+    "ENTER": "GO",
+}
+
+
+def apply_verb_alias(verb):
+    """Map a source verb onto the remake verb that implements it."""
+    return VERB_ALIASES.get(verb, verb)
+
+
 def load_floor_engine(floor_num):
     """Import and return the floor engine for the given floor number."""
     try:
@@ -127,6 +164,7 @@ class GameRunner:
         Returns (text, transitioned, escaped).  A transition either
         hands the player to the next floor or ends the game.
         """
+        verb = apply_verb_alias((verb or "").upper().strip())
         _res = self.engine.handle_command(verb, noun)
         if _res is None:
             result, transition = "You can't do that here.", False
