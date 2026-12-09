@@ -42,6 +42,13 @@ FIXED_ITEMS, so tests/test_floors_1_5_audit.py compares it directly.
 # Verb transitions (NOT directional exits):
 #   room  9  CLIMB CHAIR          -> room 11
 #   room 11  TAPE WIRES           -> fixes the elevator
+#
+# Item names follow the SOURCE, not the old port prose:
+#   room 10's tape is "ELECTRIC TAPE" - source printed 461 creates it
+#     as A$(J)="ELECTRIC TAPE" (the player may still type TAPE).
+#   room 11's wires are "ENDS OF 2 'LIVE' WIRES" - the source DATA row
+#     (audit/DATA_ITEM_INVENTORY.md, KIDNAPPED_SOURCE_CORRECTED.txt:28)
+#     carries the author's quote marks.
 #   room  9  PRESS BUTTON        -> floor 8, room 13
 # ---------------------------------------------------------------------
 FLOOR9_ROOMS = {
@@ -93,12 +100,12 @@ FLOOR9_ROOMS = {
     10: {
         "name": "IN A MAINTENANCE ROOM",
         "exits": {"N": 8},
-        "items": ["CABINET", "FLASHLIGHT", "TAPE"],
+        "items": ["CABINET", "FLASHLIGHT", "ELECTRIC TAPE"],
     },
     11: {
         "name": "IN A CRAWLSPACE ON TOP OF THE ELEVATOR",
         "exits": {"D": 9},
-        "items": ["ENDS OF 2 LIVE WIRES"],
+        "items": ["ENDS OF 2 'LIVE' WIRES"],
     },
 }
 

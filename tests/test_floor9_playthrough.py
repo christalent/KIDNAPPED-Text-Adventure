@@ -164,7 +164,10 @@ def test_solve_floor_9():
     go("GET", "FLASHLIGHT", note=" in room 10")
     go("GET", "TAPE", note=" in room 10")
     assert "FLASHLIGHT" in state.inventory, "no flashlight"
-    assert "TAPE" in state.inventory, "no tape"
+    # The canonical name is "ELECTRIC TAPE" (source printed 461); the
+    # short "TAPE" spelling is accepted as an alias.
+    assert ("ELECTRIC TAPE" in state.inventory
+            or "TAPE" in state.inventory), "no tape"
 
     # --- room 9: the elevator ----------------------------------------
     go("N", expect=8)
@@ -192,11 +195,25 @@ def test_solve_floor_9():
     # 23:00 by the time we get here; if it is not yet, the tape must
     # be refused and we have to wait the wires out first.
     if engine.wires_live:
-        msg, _ = go("TAPE", "WIRES", note=" in room 11")
-        assert "live" in msg.lower(), \
-            f"taping live wires should be refused: {msg!r}"
-        assert not engine.elevator_fixed, \
+        # Source printed 830: IF TM<23 THEN PRINT"YOU'RE ELECTROCUTED!"
+        # :GOTO7200 - tapping live wires is DEATH, not a refusal.  This
+        # branch used to assert that the message mentioned "live",
+        # which the death text does not, so the branch could never
+        # have passed; it was dead because the route never reaches it.
+        #
+        # Taping a live wire here would kill the player and end the
+        # run, so this branch waits the wires out FIRST and only then
+        # tapes them - it asserts the death in a throwaway engine.
+        live_state, live_engine = fresh_engine(location=11)
+        live_state.add_item("TAPE")
+        death_msg, _ = live_engine.handle_command("TAPE", "WIRES")
+        assert "ELECTROCUTED" in death_msg.upper(), \
+            f"taping live wires must electrocute the player: {death_msg!r}"
+        assert getattr(live_state, "game_over", False), \
+            "taping live wires must end the game (GOTO7200)"
+        assert not live_engine.elevator_fixed, \
             "elevator must not be fixed while the wires are live"
+        print("✅ tapping live wires is fatal (source: GOTO7200)")
         while engine.wires_live:
             go("WAIT")
     else:

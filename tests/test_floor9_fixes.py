@@ -196,7 +196,8 @@ def test_cabinet_needs_the_key():
     assert "FLASHLIGHT" in result and "TAPE" in result, \
         f"Opening the cabinet should reveal the FLASHLIGHT and TAPE, got: {result}"
     room10 = engine._room_items.get(10, [])
-    assert "FLASHLIGHT" in room10 and "TAPE" in room10, \
+    # The source creates the tape as "ELECTRIC TAPE" (printed 461).
+    assert "FLASHLIGHT" in room10 and "ELECTRIC TAPE" in room10, \
         f"The FLASHLIGHT and TAPE should be in room 10, got {room10}"
     print("✅ OPEN CABINET reveals the FLASHLIGHT and TAPE with the key")
 
@@ -210,7 +211,8 @@ def test_wires_are_live_until_23_00():
     result, _ = engine.handle_command("TAPE", "WIRES")
     assert not engine.elevator_fixed, \
         "taping live wires must not fix the elevator"
-    # Source line 4015 jumps to GOTO7200 (death), not a refusal:
+    # Source printed 830 jumps to GOTO7200 (death), not a refusal.
+    # The listing uses TM at printed 830, not TI:
     #   IF A=11 AND E$="RES" THEN IF TI<23 THEN
     #     PRINT"YOU'RE ELECTROCUTED!":GOTO7200
     assert "ELECTROCUTED" in result, \

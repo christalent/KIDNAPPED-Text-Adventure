@@ -20,6 +20,12 @@ class GameState:
         self.pm_scared = False
 
     def add_item(self, item):
+        # The source stores each item in a single slot, so taking the
+        # same thing twice cannot stack two copies.  Dedupe here: the
+        # test fakes already did this, and a mismatch between the fake
+        # and the real GameState was masking double-adds.
+        if item in self.inventory:
+            return
         self.inventory.append(item)
         print(f"  → You now have: {item}")
 
@@ -177,12 +183,76 @@ class GameRunner:
             if hasattr(self.state, attr):
                 setattr(self.state, attr, False)
 
+    def render_display(self):
+        """Render the current room WITHOUT charging a clock tick.
+
+        Source printed 390: TM=TM+1 happens on every INPUT, i.e. on
+        every PLAYER command.  The opening display and the post-descent
+        display are not player commands, so they must not advance the
+        clock - otherwise the REPL's TM drifts from GameRunner.send's TM
+        for the same route.
+
+        Not every floor exposes a _look() (floors 7 and 8 render through
+        _describe_room), so the engine's own LOOK path is used and the
+        single tick it charges is rolled back.
+        """
+        engine = self.engine
+        if hasattr(engine, "_look"):
+            return engine._look()
+        before = self._clock_value()
+        result, _ = engine.handle_command("LOOK", "")
+        self._set_clock_value(before)
+        return result
+
+    def tick_clock(self):
+        """Charge one clock tick without running a command.
+
+        Used for the port-only HELP command: the source charges a tick
+        for every input (printed 390), so HELP advances the clock too.
+        """
+        engine = self.engine
+        advance = getattr(engine, "_advance_time", None)
+        if advance is not None:
+            advance()
+            return
+        before = self._clock_value()
+        engine.handle_command("LOOK", "")
+        self._set_clock_value(before)
+
+    def _clock_value(self):
+        """The engine's current clock reading, whatever it calls it."""
+        engine = self.engine
+        for attr in ("_turn", "turns"):
+            if hasattr(engine, attr):
+                return getattr(engine, attr)
+        return 0
+
+    def _set_clock_value(self, value):
+        """Restore a clock reading after a display-only command.
+
+        Only the ENGINE's own clock is restored.  state.turns is a
+        shared counter that floor 9 must not clobber with its local
+        TM, so it is deliberately left untouched.
+        """
+        engine = self.engine
+        if hasattr(engine, "_turn"):
+            engine._turn = value
+        if hasattr(engine, "turns"):
+            engine.turns = value
+
     def send(self, verb, noun=""):
         """Run one command.
 
         Returns (text, transitioned, escaped).  A transition either
         hands the player to the next floor or ends the game.
         """
+        # Source printed 390: IF DT=2 THEN 720 - once the game is over,
+        # the next input ends the game rather than being dispatched.
+        # The REPL loop stopped on game_over, but send() itself did not,
+        # so a caller could keep playing a dead game.
+        if getattr(self.state, "game_over", False):
+            return ("You're dead. The game is over.", False, False)
+
         verb = apply_verb_alias((verb or "").upper().strip())
         _res = self.engine.handle_command(verb, noun)
         if _res is None:
@@ -267,8 +337,18 @@ def main():
 
     print(f"\n=== Floor {state.floor}: {get_floor_name(state.floor)} ===\n")
 
-    result, transition = runner.engine.handle_command("LOOK", "")
-    print(result)
+    # Source printed 390: TM=TM+1 happens on every INPUT, i.e. on every
+    # PLAYER command.  The opening display is not a player command, so
+    # it must not advance the clock - otherwise the REPL's TM drifts from
+    # GameRunner.send's TM for the same route, and a route that is
+    # lethal in the source survives in the REPL.
+    #
+    # The display is produced through the engine so it is identical to
+    # what a LOOK command would print, then the clock is rolled back by
+    # the one tick that LOOK charged.  Rolling back is done here rather
+    # than by calling a private _look() because not every floor exposes
+    # one (floors 7 and 8 render through _describe_room).
+    print(runner.render_display())
 
     while not state.game_over:
         print()
@@ -296,9 +376,18 @@ def main():
             break
         if verb in ("HELP", "H", "?"):
             show_help()
+            # HELP is a port-only command, but the source charges a tick
+            # for every input (printed 390: TM=TM+1 before dispatch), so
+            # it advances the clock too.  Without this the REPL and
+            # GameRunner.send disagree about TM for the same route.
+            runner.tick_clock()
             continue
         if verb in ("INV", "INVENTORY", "I"):
-            state.show_inventory()
+            # Route INV through the engine so it charges a tick like
+            # every other command.  The engine already handles INV.
+            # The source charges TM for every input (printed 390).
+            result, _ = runner.send("INV", "")
+            print(result)
             continue
 
         # Pass to the floor engine, through the real dispatcher
@@ -324,8 +413,9 @@ def main():
             _word = "Descending to" if state.floor < prev_floor else "Ascending to"
             print(f"\n=== {_word} Floor {state.floor}... ===\n")
             print(f"\n=== Floor {state.floor}: {get_floor_name(state.floor)} ===\n")
-            result, _ = runner.engine.handle_command("LOOK", "")
-            print(result)
+            # The arrival display is not a player command, so it does
+            # not charge a clock tick (source printed 390).
+            print(runner.render_display())
 
     print("\nThanks for playing KIDNAPPED!")
 

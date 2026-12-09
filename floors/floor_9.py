@@ -32,7 +32,7 @@ Items:
     room 7   OPEN WINDOW(scenery), KEY ON KEY CHAIN (fish it down with the BROOM)
     room 9   TRAP DOOR IN CEILING(scenery), DOWN BUTTON(scenery)
     room 10  CABINET(scenery) hiding FLASHLIGHT and TAPE
-    room 11  ENDS OF 2 LIVE WIRES(scenery)
+    room 11  ENDS OF 2 'LIVE' WIRES(scenery)
 
 What this floor is actually about (all port prose, the room and item
 names are the magazine's):
@@ -68,7 +68,7 @@ NEXT_FLOOR_DOWN = 8
 VERB_LINK_PAIRS = {(9, 11), (11, 9)}
 
 # Items that sit behind the CABINET in room 10 until it is unlocked.
-CABINET_CONTENTS = ("FLASHLIGHT", "TAPE")
+CABINET_CONTENTS = ("FLASHLIGHT", "ELECTRIC TAPE")
 
 # --------------------------------------------------------------------
 # Room table - pixel-derived, see FLOOR9_AUDIT_2026-11-03.md sec. 2/3
@@ -169,7 +169,7 @@ ROOMS = {
             "is bolted to the wall, its door shut tight."
         ),
         "exits": {"N": 8},
-        "items": ["CABINET", "FLASHLIGHT", "TAPE"],
+        "items": ["CABINET", "FLASHLIGHT", "ELECTRIC TAPE"],
     },
     11: {
         "name": "IN A CRAWLSPACE ON TOP OF THE ELEVATOR",
@@ -182,7 +182,7 @@ ROOMS = {
         # Source printed 830 sets A$(12)="TAPED WIRES" when the taping
         # succeeds, so the noun in this room is RENAMED by the puzzle.
         # Floor9Engine.TAPED_WIRES_ITEM carries the post-taping name.
-        "items": ["ENDS OF 2 LIVE WIRES"],
+        "items": ["ENDS OF 2 'LIVE' WIRES"],
     },
 }
 
@@ -272,24 +272,33 @@ class Floor9Engine:
         "FLASHLIGHT": "FLASHLIGHT",
         "LAMP": "FLASHLIGHT",
         "LIGHT": "FLASHLIGHT",
-        "TAPE": "TAPE",
-        "ELECTRIC TAPE": "TAPE",
-        "ELECTRICAL TAPE": "TAPE",
-        "SLEEPING PILL": "SLEEPING PILL",
-        "PILL": "SLEEPING PILL",
-        "ENDS OF 2 LIVE WIRES": "ENDS OF 2 LIVE WIRES",
-        "WIRES": "ENDS OF 2 LIVE WIRES",
-        "WIRE": "ENDS OF 2 LIVE WIRES",
-        "LIVE WIRES": "ENDS OF 2 LIVE WIRES",
+        # Source printed 461 creates the item as "ELECTRIC TAPE":
+        #   ELSEIF E$="APE" AND CT=0 THEN J=57:A$(J)="ELECTRIC TAPE":...
+        # so "ELECTRIC TAPE" is the canonical name.  The short forms
+        # stay as aliases so both spellings work at the parser.
+        "ELECTRIC TAPE": "ELECTRIC TAPE",
+        "TAPE": "ELECTRIC TAPE",
+        "ELECTRICAL TAPE": "ELECTRIC TAPE",
+        # NOTE: no SLEEPING PILL alias here.  The pill is a floor-8
+        # object (room 16) and lives only on that floor.
+        # Source DATA listing (KIDNAPPED_SOURCE_CORRECTED.txt:28) names
+        # the object "ENDS OF 2 'LIVE' WIRES" - the quote marks are the
+        # author's, marking the two wires as live.  The unquoted form
+        # stays as an alias so both spellings parse.
+        "ENDS OF 2 'LIVE' WIRES": "ENDS OF 2 'LIVE' WIRES",
+        "ENDS OF 2 LIVE WIRES": "ENDS OF 2 'LIVE' WIRES",
+        "WIRES": "ENDS OF 2 'LIVE' WIRES",
+        "WIRE": "ENDS OF 2 'LIVE' WIRES",
+        "LIVE WIRES": "ENDS OF 2 'LIVE' WIRES",
         # Source n=830 renames the room-12 noun to "TAPED WIRES" once
         # the taping succeeds; both names resolve to the same object.
-        "TAPED WIRES": "ENDS OF 2 LIVE WIRES",
+        "TAPED WIRES": "ENDS OF 2 'LIVE' WIRES",
     }
 
     _NON_TAKEABLE = {
         "DESK", "TV SET", "CLOCK", "GRAFFITI ON WALL", "OPEN WINDOW",
         "TRAP DOOR IN CEILING", "DOWN BUTTON", "CABINET",
-        "ENDS OF 2 LIVE WIRES",
+        "ENDS OF 2 'LIVE' WIRES",
     }
 
     def __init__(self, state):
@@ -310,6 +319,16 @@ class Floor9Engine:
     # Item initialization
     # ------------------------------------------------------------------
     TAPED_WIRES_ITEM = "TAPED WIRES"
+
+    def _has_tape(self):
+        """True if the player is holding the ELECTRIC TAPE.
+
+        The canonical inventory name is "ELECTRIC TAPE" (source printed
+        461), but the parser accepts the short "TAPE" spelling, so both
+        are accepted here.
+        """
+        inv = getattr(self.state, "inventory", [])
+        return "ELECTRIC TAPE" in inv or "TAPE" in inv
 
     def _rename_room_item(self, room_id, old_name, new_name):
         """Rename an item in a room's live item list.
@@ -377,11 +396,11 @@ class Floor9Engine:
         Source n=1050: TM=TM+5 on a WAIT (on top of the +1), which
         prints "3 HOURS PASS".
         """
+        # NOTE: the engine's clock is the floor-local TM.  It is NOT
+        # mirrored into state.turns: that is a shared counter, and
+        # overwriting it with floor 9's TM would clobber whatever else
+        # tracks turns.  Nothing reads it, so it is left alone.
         self._turn += 1 + bonus
-        if hasattr(self.state, "turns"):
-            self.state.turns = self._turn
-        if hasattr(self.state, "game_time"):
-            self.state.game_time = self._current_time_str()
 
     @property
     def wires_live(self):
@@ -414,17 +433,15 @@ class Floor9Engine:
         """Called when the player enters Floor 9 (game start)."""
         self.state.floor = FLOOR_NUMBER
         self.state.location = 1
-        self.state.dark = False
         if not hasattr(self.state, "flashlight_on"):
             self.state.flashlight_on = False
-        if not hasattr(self.state, "turns"):
-            self.state.turns = 0
         if not hasattr(self.state, "power_out"):
             self.state.power_out = False
-        if not hasattr(self.state, "game_time"):
-            self.state.game_time = "10:00 PM"
         # Reset all per-floor state
         self.__init__(self.state)
+        # __init__ resets the engine's own clock and room tables, so the
+        # shared state attributes are refreshed AFTER it, not before -
+        # otherwise the reset clobbers them again.
 
     # ------------------------------------------------------------------
     # Command dispatcher
@@ -483,7 +500,7 @@ class Floor9Engine:
         if verb in ("TIE", "TAPE"):
             # The verb matters: "TAPE WIRES" tapes the wires, while
             # "TAPE CHAIR" is a refusal, not an electrocution.
-            return self._use(noun or "TAPE", verb_was_tape=True), False
+            return self._use(noun or "ELECTRIC TAPE", verb_was_tape=True), False
         if verb in ("OPEN", "UNLOCK"):
             return self._open(noun), False
         if verb in ("EXAMINE", "READ", "X", "CHECK", "LOOK AT"):
@@ -665,6 +682,8 @@ class Floor9Engine:
     def _drop(self, noun):
         inv = getattr(self.state, "inventory", [])
         t = self._NOUN_ALIASES.get(noun)
+        if not noun:
+            return "Drop what?"
         if not t or t not in inv:
             return f"You're not carrying a {noun}."
         self.state.remove_item(t)
@@ -717,8 +736,12 @@ class Floor9Engine:
         # player.  Only a wires noun (or bare TAPE, which the original
         # walkthroughs use) reaches the wire handler.
         wire_nouns = ("WIRES", "WIRE", "LIVE WIRES", "ENDS OF 2 LIVE WIRES",
+                      "ENDS OF 2 'LIVE' WIRES",
                       "TAPED WIRES")
         tape_nouns = ("TAPE", "ELECTRIC TAPE", "ELECTRICAL TAPE", "ROLL OF TAPE")
+        # The canonical inventory name is "ELECTRIC TAPE" (printed 461),
+        # but the parser accepts the short "TAPE" too, so the inventory
+        # check has to accept either spelling.
         # TAPE/TIE as a VERB: the noun decides what you are taping.
         # Only a wires noun (or bare "TAPE", which the original
         # walkthroughs use) reaches the wire handler.  A specific
@@ -726,7 +749,7 @@ class Floor9Engine:
         # mistake like "TAPE CHAIR" can never electrocute the player.
         if verb_was_tape and noun and noun not in wire_nouns \
                 and noun not in tape_nouns:
-            if "TAPE" not in inv:
+            if not self._has_tape():
                 return "You don't have any tape."
             return f"You can't tape the {noun}."
         if norm == "TAPE" or noun in wire_nouns:
@@ -745,7 +768,7 @@ class Floor9Engine:
             if loc == 11 and self.wires_live:
                 return self._electrocution_death(
                     "YOU'RE ELECTROCUTED!", ELECTROCUTION_DEATH_7200)
-            if "TAPE" not in inv:
+            if not self._has_tape():
                 if loc == 11 and not self.wires_live:
                     return "WIRES FALL APART AGAIN"
                 return "You don't have any tape."
@@ -760,7 +783,8 @@ class Floor9Engine:
             # Source n=830: EF=1:A$(12)="TAPED WIRES":H$(12)=A$(12)
             # The room's wire noun is RENAMED, so from here on the
             # player sees "TAPED WIRES" rather than live wires.
-            self._rename_room_item(11, "ENDS OF 2 LIVE WIRES", self.TAPED_WIRES_ITEM)
+            self._rename_room_item(11, "ENDS OF 2 'LIVE' WIRES",
+                                   self.TAPED_WIRES_ITEM)
             return ("You carefully wrap the electrical tape around the two "
                     "severed wires. The sparking stops. The elevator hums "
                     "to life - FIXED!")
@@ -795,6 +819,8 @@ class Floor9Engine:
             return ("You set the CHAIR down. From here the TRAP DOOR IN "
                     "CEILING is just about within reach.")
 
+        if not noun:
+            return "Use what?"
         return f"Can't use the {noun}."
 
     def _open_cabinet(self):
@@ -832,8 +858,6 @@ class Floor9Engine:
         if t == "TRAP DOOR IN CEILING" and loc == 9:
             return ("The trap door is in the ceiling, above your head. "
                     "You'd need something to climb on.")
-        if t == "OPEN WINDOW" and loc == 17:
-            return "The window is already open."
         return "You can't open that."
 
     # ------------------------------------------------------------------
@@ -865,7 +889,7 @@ class Floor9Engine:
             # selects between the two texts was not read at high
             # magnification, so only the first is wired up here.
             return 'GRAFFITI: WATCH OUT FOR LIVE ONES'
-        if t == "ENDS OF 2 LIVE WIRES" and loc == 11:
+        if t == "ENDS OF 2 'LIVE' WIRES" and loc == 11:
             if self.tape_used:
                 return "The wires are wrapped in tape, no longer sparking."
             if self.wires_live:
@@ -906,10 +930,12 @@ class Floor9Engine:
                 on = getattr(self.state, "flashlight_on", False)
                 return "A small flashlight. " + ("Currently on." if on else "Currently off.")
             return "You don't have a flashlight."
-        if t == "TAPE" and "TAPE" in self.state.inventory:
+        if t == "ELECTRIC TAPE" and self._has_tape():
             return "A roll of electrical tape."
         if t == "DESK" and loc == 2:
             return "A desk with a pad of paper on it."
+        if not noun:
+            return "Examine what?"
         return f"You examine the {noun}."
 
     # ------------------------------------------------------------------

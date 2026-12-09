@@ -290,6 +290,59 @@ strings either, so this is a house-wide style question, not a floor-9 defect.
 
 ---
 
+## RESOLUTION (2026-12-09, Lemmy)
+
+### F13 - partially applied: the ITEM NAMES, not the message prose
+
+The item names are source facts, not style, so they are now corrected:
+
+- **`ELECTRIC TAPE` is the canonical name.**  Source printed 461 creates
+  the item as `A$(J)="ELECTRIC TAPE"`.  The short `TAPE` stays an
+  accepted alias, because the source matches on the last three
+  characters (`E$="APE"`), so typing TAPE works in the original too.
+- **`ENDS OF 2 'LIVE' WIRES` is the canonical name**, per the source
+  DATA row (`audit/DATA_ITEM_INVENTORY.md`, `KIDNAPPED_SOURCE_CORRECTED.txt:28`).
+  The unquoted spelling stays an alias.
+  Note this CORRECTED a transcription slip: `tests/authoritative_tables.py`
+  and `FLOOR9_AUDIT_2026-11-03.md:113` both carry the quoted form, but
+  the table had dropped the quotes.
+- `tests/authoritative_tables.py` updated to the source names.
+
+The GET **message prose** is deliberately NOT changed:
+
+- The source's `OK!` (printed 480) and `THERE'S NO "D$" HERE.` (472) and
+  `BE REASONABLE NOW, THAT'S IMPOSSIBLE,` (473) are house-wide, and they
+  conflict with the PDF text layer, which reads `THERE'S STILL ONE HERE.`
+  and `BE REASONABLE. THAT'S ENOUGH.`  The native-pixel corpus
+  (`audit/F15_SOURCE_LINES.json` n=472/473, high confidence, raster read)
+  is the better witness, but replacing every floor's GET prose with a
+  bare `OK!` would lose the descriptive feedback the port gives and
+  churn nine floors for no functional gain.  Recorded here as an open
+  style question rather than silently changed.
+
+### Also closed in this pass
+
+- **F8** - the REPL and `GameRunner.send` now agree exactly on the clock.
+  The opening display and the post-descent display no longer charge a
+  tick (source printed 390 charges TM on every INPUT, i.e. every player
+  command, not every display), `INV` is routed through the engine, and
+  the port-only `HELP` charges one tick explicitly.
+- **F14** - empty nouns give `Examine what?` / `Use what?` / `Drop what?`.
+- **F16** - unreachable room-17 branch, dead `SLEEPING PILL` aliases,
+  unused `state.dark` / `game_time`, the `state.turns` clobber, the
+  `on_enter` re-init ordering, `add_item` duplication, `send()` after
+  `game_over`, a wrong source citation, and a dead test branch.
+
+### Still open
+
+1. **Line 1050 (`TM=TM+5`)** - still PROBABLE.  A raster read of page 4
+   left column is the only way to close it.
+2. **The seven-slot carry limit** (source: `FOR K=1 TO 7`) is not
+   implemented in `kidnapped.py`.  Latent on every floor.
+3. **The GET message prose** - see the F13 note above.
+
+---
+
 ## LATENT
 
 ### F14. Empty noun gives broken messages
