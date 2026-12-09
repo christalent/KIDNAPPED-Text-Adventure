@@ -210,9 +210,18 @@ def test_wires_are_live_until_23_00():
     result, _ = engine.handle_command("TAPE", "WIRES")
     assert not engine.elevator_fixed, \
         "taping live wires must not fix the elevator"
-    assert "live" in result.lower(), \
-        f"Expected a 'the wires are live' refusal, got: {result}"
-    print(f"✅ TAPE WIRES refused while the wires are live "
+    # Source line 4015 jumps to GOTO7200 (death), not a refusal:
+    #   IF A=11 AND E$="RES" THEN IF TI<23 THEN
+    #     PRINT"YOU'RE ELECTROCUTED!":GOTO7200
+    assert "ELECTROCUTED" in result, \
+        f"Expected the electrocution death, got: {result}"
+    assert "START OVER FROM THE 9TH FLOOR" in result, \
+        f"Expected the GOTO7300 restart text, got: {result}"
+    assert getattr(state, "game_over", False) is True, \
+        "taping live wires must end the game (GOTO7200)"
+    assert getattr(state, "alive", True) is False, \
+        "the player must be dead after electrocution"
+    print(f"✅ TAPE WIRES electrocutes the player while the wires are live "
           f"({engine._current_time_str()})")
 
     turns = 0
@@ -235,9 +244,9 @@ def test_button_only_works_after_the_repair():
     state, engine = fresh_engine(location=9)
     result, transition = engine.handle_command("PRESS", "BUTTON")
     assert not transition, "PRESS BUTTON must not transition a dead elevator"
-    assert "dead" in result.lower() or "repair" in result.lower() \
-        or "fix" in result.lower(), \
-        f"Expected a 'dead elevator' message, got: {result}"
+    # Source printed 700: ELSE PRINT"THE ELEVATOR ISN'T WORKING!"
+    assert result == "THE ELEVATOR ISN'T WORKING!", \
+        f"Expected the source's dead-elevator message, got: {result}"
     print("✅ PRESS BUTTON refused before the repair")
 
     # repair it the honest way: tape the wires once they are dead
@@ -270,13 +279,20 @@ def test_climb_chair_needs_a_chair():
         f"Expected a 'need a chair' message, got: {result}"
     print("✅ CLIMB CHAIR refused without a chair")
 
-    # carried chair
+    # A CARRIED chair must NOT work.
+    # Source printed 618: IF A=9 IF E$="OOR" OR E$="AIR" IF I(3)=A THEN
+    #   PRINT"YOU STEP ON THE CHAIR...":A=11:GOTO5000
+    #   ELSE PRINT"YOU CAN'T REACH IT":GOTO5000
+    # I(3)=A is a LOCATION test - the chair has to be here, on the
+    # floor.  You cannot stand on a chair you are holding.
     state, engine = fresh_engine(location=9)
     state.add_item("CHAIR")
     result, _ = engine.handle_command("CLIMB", "CHAIR")
-    assert state.location == 11, \
-        f"CLIMB CHAIR with a carried chair must reach room 11, got {state.location}"
-    print("✅ CLIMB CHAIR with a carried chair reaches room 11")
+    assert state.location == 9, \
+        f"CLIMB CHAIR with a carried chair must not move the player, got {state.location}"
+    assert result == "YOU CAN'T REACH IT", \
+        f"Expected the source's refusal, got: {result}"
+    print("✅ CLIMB CHAIR with a carried chair is refused (source: I(3)=A)")
 
     # chair dropped in the elevator
     state, engine = fresh_engine(location=9)
@@ -297,6 +313,55 @@ def test_verify_exits_pass():
     print("✅ all exits are bidirectionally consistent (verb link excepted)")
 
 
+def test_tape_wrong_noun_is_not_fatal():
+    """TAPE/TIE with a non-wire noun must never electrocute the player.
+
+    Source printed 830 dispatches on the WIRES noun (E$="RES"), so a
+    noun that is not the wires never reaches the lethality test.  Before
+    this fix, "TAPE CHAIR" in room 11 fell through to the wire handler
+    and killed the player with the live wires.
+    """
+    for noun in ("CHAIR", "DESK", "LONG BROOM"):
+        state, engine = fresh_engine(location=11)
+        state.add_item("TAPE")
+        result, transition = engine.handle_command("TAPE", noun)
+        assert not state.game_over, \
+            f"TAPE {noun} must not kill the player, got: {result!r}"
+        assert state.alive, f"TAPE {noun} must not kill the player"
+        assert "tape" in result.lower(), \
+            f"TAPE {noun} should refuse, got: {result!r}"
+    print("✅ TAPE with a non-wire noun refuses instead of killing the player")
+
+
+def test_descent_drops_your_inventory():
+    """Source printed 8000 drops everything you were carrying on descent.
+
+        8000 I(38)=0:G(1)=0:IF JK=1 THEN PRINT"YOU FORGOT THE ANTIDOTE..."
+          ELSE BR=0:FL=FL-1:PRINT"YOU MADE IT DOWN TO THE NEXT FLOOR BUT
+          YOU DROP ANYTHING YOU WERE CARRYING.":...
+
+    (audit/FLOOR6_VERBATIM.md:71-73).  Every descent goes through 8000,
+    so the player arrives on the next floor empty-handed.
+    """
+    from kidnapped import GameRunner
+    runner = GameRunner(floor=9)
+    runner.state.add_item("FLASHLIGHT")
+    runner.state.add_item("TAPE")
+    assert runner.state.inventory, "the player should be carrying things"
+
+    # Drive floor 9's descent marker through the real dispatcher.
+    runner.state.location = 9
+    runner.engine.elevator_fixed = True
+    result, transitioned, escaped = runner.send("PRESS", "BUTTON")
+    assert transitioned, "PRESS BUTTON should transition to floor 8"
+    assert runner.state.floor == 8, \
+        f"expected floor 8 after the descent, got {runner.state.floor}"
+    assert not runner.state.inventory, \
+        (f"the descent should drop everything, still carrying: "
+         f"{runner.state.inventory}")
+    print("✅ a floor descent drops everything you were carrying")
+
+
 # ----------------------------------------------------------------------
 # Main entry
 # ----------------------------------------------------------------------
@@ -314,6 +379,8 @@ TESTS = [
     ("Wires live until 23:00", test_wires_are_live_until_23_00),
     ("PRESS BUTTON after the repair", test_button_only_works_after_the_repair),
     ("CLIMB CHAIR needs a chair", test_climb_chair_needs_a_chair),
+    ("TAPE with a wrong noun is not fatal", test_tape_wrong_noun_is_not_fatal),
+    ("a descent drops your inventory", test_descent_drops_your_inventory),
     ("verify_exits", test_verify_exits_pass),
 ]
 

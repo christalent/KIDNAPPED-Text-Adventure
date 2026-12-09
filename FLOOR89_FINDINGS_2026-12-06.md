@@ -1,0 +1,189 @@
+# Floors 8 & 9 — source-fidelity findings (2026-12-06)
+
+## Source hierarchy (authoritative, in order)
+
+1. **Native raster pages** — `/home/chris/projects/kidnap-decoder/work3000/native/pg1.jpeg`–`pg5.jpeg`.
+   The 600-dpi pages are exact 2× enlargements. These are the ground truth.
+2. **`FLOOR9_AUDIT_2026-11-03.md`** (repo root) — pixel-derived, cross-checked against both
+   published walkthroughs. Line 9: the PDF is "authoritative — read from 300/500 dpi pixels,
+   not the OCR layer". Line 12: `KIDNAPPED.BAS` is "third-hand transcription — **item DATA is
+   corrupt**". Lines 190–197 (§5) enumerate the corrupt items.
+3. **`audit/F15_PIXEL_ROUND2.md`**, **`audit/F15_ROUND4_LISTING_FINDINGS.md`** — pixel-round audits
+   of specific handler lines. Authoritative.
+4. **`KIDNAPPED_SOURCE_CORRECTED.txt`** — corrected transcription. Agrees with (2) and (3).
+5. **`KIDNAPPED_OCR.txt`** — PDF *text layer*. Useful for locating lines, **noisy** in the
+   character layer (`PIRANHA`→`PIRAtfJIl`, `DP`→`OP`, `MIDNIGHT`→`HlDNIGHT`, `INT`→`IHT`).
+   Never cite OCR characters as fact without pixel confirmation.
+6. **`KIDNAPPED.BAS`** — **third-hand transcription; item DATA and several handlers are corrupt.**
+   Do not use as a review baseline. Specific known errors:
+   - `:196` `"ADMISSION",-11` → really `"AQUARIUM",-14`
+   - `:196` `"CHAIR",3` → really `"CHAIR",2`
+   - `:24` `IF A=16 AND DP=0 THEN363ELSEIF N>0 THEN PRINT "NORTH"` → really
+     `IF(A=16)AND(DP=0)THEN1500 ELSEIF(E>0)THEN PRINT"EAST"` (direction is **EAST**)
+   - `:89` is a corrupt splice of source lines 510/515
+   - `:162` clock message says "IT'S NOT YET MIDNIGHT"; the real line says "PAST MIDNIGHT"
+
+**Correction to earlier notes in this session:** several findings initially reported against
+floors 8 and 9 were derived from `KIDNAPPED.BAS` and were wrong. They are retracted below.
+The floor-8 module header (`floors/floor_8.py:5-21`) was *correct* to name the audit as ground
+truth and to call `KIDNAPPED.BAS` a guess.
+
+## Corrections to the source (global room numbers)
+
+- Room 16's east path is gated on `DP` (piranha-alive flag), **not** north.
+  - OCR `:195` — `362 IF(A=16)AND(DP=0)THEN366 ELSEIF(E>0)PRINT"EAST"`
+  - OCR `:237` — `388 IF(A=16)AND(DP=0)THEN1500 ELSEIF(A=11)AND(PF=0)THEN1505 ...`
+  - OCR `:510` — `1500 PRINT"THERE IS A PATH EAST, BUT A VISCOUS, SHARP, INVERMIN... BLOCKS YOUR WAY."`
+  - OCR `:513` — `1505 PRINT"AQUARIUM IS FULL OF PIRANHA FISH."`
+- `DP=1` is set when the piranha is dropped in room 16.
+  - `audit/F15_PIXEL_ROUND2.md:161` — "545 | the piranha devours Doberman Pinchen → dead piranha (`DP=1`)"
+  - OCR `:322-325` — `515 IF A=16 AND OP=0 AND E$="..." PRINT"PIRANHA ... DOES 5000 DAMAGE TO YOU"`
+    … `OP=1:K3=15:R$="GLUTTONOUS IS DEAD PIRANHA":GOSUB1200:K1=15:A(57)=-16:
+    A$(57)="EATEN DOBERMAN PINCHER":H$(57)=A$(57):GOTO590`
+    (OCR renders `DP` as `OP`; the pixel audit resolves it as `DP`.)
+- Legend: `KIDNAPPED_OCR.txt:50` — `PM,FR,DP,PF,SC = Monster or hazard flags (0 = active, 1 = absent)`
+- `K3` is an **inventory slot index**, not a room.
+  - OCR `:501` — `1200 FOR K2=1 TO 58: IF A$(K2)=H$(K3) THEN A$(K2)=M: H$(K3)=M: IF H$<>"" THEN RETURN ELSE A(K2)=0: I(K3)=0`
+  - So `GOSUB1200` is the *item-mutation* routine: it renames the world item whose description
+    matches `H$(K3)` to the new name `M`. Dropping the pill renames the aquarium's piranha to
+    "SLEEPING PIRANHA"; dropping the piranha renames it to "GLUTTONOUS IS DEAD PIRANHA".
+- `TI`/`TM` is a **9th-floor-only** variable: `KIDNAPPED_OCR.txt:44` — `TI = Current time (9th floor only).`
+
+## Published floor-8 route (the proof)
+
+`archive/solutions/sol_gunness.txt:71-73`
+```
+Floor 8: S, GET PILL, N, W, W, GET ROPE, E, DROP PILL (into the
+aquarium), GET PIRANHA, E, S, DROP PIRANHA (it devours the poor
+dog!!), E, TIE ROPE, CLIMB ROPE
+```
+`archive/solutions/sol_atari.txt:90-105`
+```
+[Floor 8]  S  GET SLEEPING PILL  N  W  DROP SLEEPING PILL
+GET SLEEPING PIRANHA  W  GET ROPE  E  E  S  DROP SLEEPING PIRANHA
+E  TIE ROPE  GO ROPE
+```
+Order matters: **drop the piranha in room 16 *before* going east.** The audit's compressed replay
+(`FLOOR9_AUDIT_2026-11-03.md:61-62`) has the same order.
+
+## Fixed this session
+
+### `floors/floor_8.py` — room 16 east path now gated on the piranha
+
+Source: OCR `:237` (`IF(A=16)AND(DP=0)THEN1500`) + OCR `:510` (the "viscous, sharp
+invertebrate" message) + `audit/F15_PIXEL_ROUND2.md:161` (`DP=1` on the piranha's death).
+
+- Added `self.piranha_dead` flag (both `__init__`/`on_enter` reset sites).
+- `_go()` (`:354`) now refuses `E`/`EAST` from room 16 while the piranha lives, printing the
+  source's message and leaving the player in room 16.
+- `_do_drop()` sets `piranha_dead = True` when the piranha is dropped in room 16.
+
+### `tests/test_floor8.py`
+
+- `test_rope_crossing_is_a_verb_transition` — the route was **wrong**: it went
+  `S(16) GET PILL ... S(16) E(17)` without ever dropping the piranha in room 16, then expected
+  east to work. Corrected to the published route (drop the pill in 14, get the piranha, drop it
+  in 16, then east).
+- Added `test_east_path_from_16_is_blocked_until_the_piranha_is_dead`.
+
+### `floors/floor_9.py` (earlier this session)
+
+- Removed the unauthorized chair-drop `SLEEPING PILL` spawn. There is no source room-10 chair
+  event; the chair is in room 2 (`KIDNAPPED_SOURCE_CORRECTED.txt:48`, OCR `:540`
+  `DATA"PAPER NOTE",2,"DESK",-2,"CHAIR",2,...`), on floor 1.
+- Restored source-lethal live-wire electrocution
+  (OCR `:417` `830 IF D(B)<>9 THEN 850 ELSE IF A=11 IF E$="RES" IF TI<23 THEN PRINT"YOU'RE ELECTROCUTED!":GOTO7200`).
+
+### `tests/test_floor9_fixes.py`
+- Live-wire test now asserts `ELECTROCUTED`, the restart text, and `game_over=True`.
+
+## Resolved this session (continued)
+
+### 6. RESOLVED — floor-9 clock model corrected to the source
+
+The clock is **not** a wall clock and **not** a raw turn counter. Native-pixel evidence:
+
+- **Line 390** (corpus `n=390`) — `...C=0:TM=TM+1:PRINT:PRINT"WHAT DO YOU WANT TO DO";...`
+  TM advances by 1 per command.
+- **Line 1050** (native pixels, page 4 left column; **not in the audit corpus**) —
+  `1050 PRINT"3 HOURS PASS":TM=TM+5:GOTO390`
+  A WAIT adds 5 more (so +6 in total for that command).
+- **Line 690** (corpus `n=690`) — `TI=INT(TM/2)`, so TI is the hour of day.
+- **Line 830** (native pixels) — `IFTM<23` gates the electrocution.
+- TM is **never initialised** anywhere: a full-raster OCR sweep of every listing row on
+  pages 2-5 (both columns) for `TM\s*=` returns exactly one hit — line 1050. BASIC
+  therefore starts TM at **0**.
+
+This is what makes both published solutions work:
+
+| Route | TAPE WIRES at | TM | Live? |
+|---|---|---|---|
+| Francis (one WAIT) | cmd 21 | 26 | no |
+| Francis (no WAIT) | cmd 21 | 21 | **yes - fatal** |
+| Gunness (no WAIT) | cmd 29 | 29 | no |
+
+Francis's WAIT is a **mechanical step**, not flavour: without it he is electrocuted.
+
+Implementation in `floors/floor_9.py`: `WAIT_TM_BONUS = 5`, `WAIT_MESSAGE = "3 HOURS PASS"`,
+`_advance_time(bonus=0)` does `self._turn += 1 + bonus`. The WAIT handler passes the bonus.
+
+### 7. RESOLVED — floor-9 `TIE` is NOT a hijack; both verbs map to D=9
+
+Retracted. The source verb table maps **both** `TAPE` and `TIE` to `D=9`; the handler at
+line 830 dispatches on the noun (`E$="RES"` for WIRES) and the magazine itself annotates
+the block *"Lines 830-845: TIE command."* (handwritten editorial note on the native page).
+Floor 9's `TIE` is source-correct.
+
+### 8. RESOLVED — floor-9 map tests were vacuous
+
+All nine `tests/test_floor9_map.py` functions returned an error list instead of asserting.
+Rewritten to real assertions; `9 passed`.
+
+### 9. RESOLVED — floor-9 playthrough collected zero tests
+
+`tests/test_floor9_playthrough.py` now has four collected, passing tests:
+`test_solve_floor_9`, `test_get_key_needs_broom`, `test_live_wires_electrocute`,
+`test_wires_dead_after_tm_23`, plus `test_wait_advances_tm_by_six` added with the clock fix.
+
+### 10. RESOLVED — floor-9 escape assertions were vacuous
+
+`tests/test_full_game_escape.py` used `return failures` / `return 1` / `return 0` instead of
+assertions, so a broken route passed silently. Converting them to real assertions exposed
+a genuine bug: Francis was electrocuted before reaching the button, because the old model
+counted a WAIT as +1 instead of +6. With the source-accurate clock both published routes
+escape cleanly.
+
+## Confirmed still-open
+
+1. **OPEN — `TI`/`TM` is documented as a 9th-floor-only variable** (`KIDNAPPED_OCR.txt:44`).
+   Consistent with the fixes above, but the line-1050 reading has not been cross-checked
+   against a second raster or the corrected transcription.
+2. **OPEN — line 362's `DF=0` vs `DP=0`.** The `DF`/`DP` piranha-dead lifecycle is not
+   established; the floor-8 `piranha_dead` flag is a reasonable model but unproven.
+3. **OPEN — source line 1505** (early `GET PIRANHA` being fatal) has not been read.
+4. **OPEN — `state.add_item` and the source's seven-slot carry limit.** Unverified whether
+   the harness honours it.
+5. **OPEN — `KIDNAPPED.BAS:461` / `:805` printed lines** remain unlocated.
+6. **OPEN — transcription queue Q1, Q2, Q4** (`/home/chris/projects/kidnap-decoder/audit/OPEN_REGION_QUEUE.json`).
+
+## Test status
+
+`/usr/bin/python3 -m pytest tests/ -q -W error::pytest.PytestReturnNotNoneWarning`
+→ **114 passed, 1 error**
+(the error is pre-existing and unrelated: `tests/test_navigation.py::test_floor` — missing
+`floor_num` fixture).
+
+## Delegation routing notes
+
+- Delegation model is selected in `~/.hermes/config.yaml` → `delegation.model` (flat string).
+- For MiniMax, use the **bare** model id: `MiniMax-M4`, `MiniMax-M3.1-Flash`.
+  - `minimax/MiniMax-M4` → provider-resolution failure.
+  - `{'default': 'minimax/MiniMax-M4'}` → `unknown model "{'default': ...}"`.
+- Task-level `model` pins do **not** control the effective child route.
+- Known-good config shape:
+  ```yaml
+  delegation:
+    backend: m4
+    model: 'MiniMax-M4'
+    provider: 'minimax'
+  ```

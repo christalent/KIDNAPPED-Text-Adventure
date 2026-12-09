@@ -172,6 +172,7 @@ class Floor8Engine:
         # Puzzle state
         self.pill_in_tank = False
         self.piranha_asleep = False
+        self.doberman_dead = False
         self.rope_tied = False
 
     # ------------------------------------------------------------------
@@ -196,6 +197,7 @@ class Floor8Engine:
         self._room_items = self._init_items()
         self.pill_in_tank = False
         self.piranha_asleep = False
+        self.doberman_dead = False
         self.rope_tied = False
         self.state.location = 13
 
@@ -359,6 +361,22 @@ class Floor8Engine:
         next_target = exits.get(direction)
         if next_target is None:
             return f"You can't go {direction} from here."
+        # Source line 388 (audit/F15_ROUND4_LISTING_FINDINGS.md:160) and line 1500:
+        #   IF(A=16)AND(DP=0)THEN1500
+        #   1500 PRINT"THERE IS A PATH EAST, BUT A VISCOUS, SNARLING DOBERMAN
+        #        BLOCKS YOUR WAY.":GOTO390
+        #
+        # DP is the DOBERMAN flag, not the piranha flag.  Source line 545
+        # (audit/F15_SOURCE_LINES.json n=545) reads:
+        #   IF A=16 IF DF=0 IF E$="NHA" PRINT"PIRANHA DEVOURS DOBERMAN PINCHEN
+        #   THEN DIES OF OVEREATING":DP=1:...
+        # i.e. the PIRANHA eats the DOBERMAN, which sets DP=1 and clears
+        # the blocker.  The blocker is the snarling Doberman, and the
+        # source's text names the Doberman - not a "viscous, sharp
+        # invertebrate".
+        if loc == 16 and direction in ("E", "EAST") and not self.doberman_dead:
+            return ("THERE IS A PATH EAST, BUT A VISCOUS, SNARLING DOBERMAN "
+                    "BLOCKS YOUR WAY.")
         if isinstance(next_target, str):
             # No directional exit leaves floor 8 (the rope crossing is a
             # verb), but keep the branch honest if one is ever added.
@@ -473,6 +491,13 @@ class Floor8Engine:
             self._remove_from_inventory("PIRANHA")
             self._room_items.setdefault(loc, []).append("PIRANHA")
             if loc == 16:
+                # Source line 545 (audit/F15_SOURCE_LINES.json n=545):
+                #   IF A=16 IF DF=0 IF E$="NHA" PRINT"PIRANHA DEVOURS
+                #   DOBERMAN PINCHEN THEN DIES OF OVEREATING":DP=1:...
+                # The PIRANHA devours the DOBERMAN, and DP=1 is the
+                # DOBERMAN flag that unblocks the east path out of room
+                # 16.  The piranha is what dies, of overeating.
+                self.doberman_dead = True
                 return ("You drop the piranha on the office floor. It hits "
                         "the carpet and lies still, out of your hands.")
             return ("You drop the piranha. It flops once and goes stiff on "

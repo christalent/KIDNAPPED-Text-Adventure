@@ -158,6 +158,25 @@ class GameRunner:
         ensure_valid_location(self.engine, self.state)
         self.escaped = False
 
+    # Source printed 8000: the descent message.
+    DESCENT_MESSAGE = ("YOU MADE IT DOWN TO THE NEXT FLOOR BUT YOU DROP "
+                       "ANYTHING YOU WERE CARRYING.")
+
+    def _drop_carried_on_descent(self):
+        """Clear the player's inventory on a floor descent.
+
+        Source printed 8000 clears the carry slots (C$(1..7)) and the
+        held item slots 56-58 before the next floor loads.  The port's
+        single inventory list stands in for all of those, so clearing it
+        reproduces the source's behaviour.
+        """
+        inv = getattr(self.state, "inventory", None)
+        if inv:
+            inv.clear()
+        for attr in ("elevator_fixed", "flashlight_on"):
+            if hasattr(self.state, attr):
+                setattr(self.state, attr, False)
+
     def send(self, verb, noun=""):
         """Run one command.
 
@@ -189,6 +208,25 @@ class GameRunner:
             # Floor 1's front door: the game is won.
             self.escaped = True
             return result, True, True
+
+        # ------------------------------------------------------------------
+        # Source printed 8000 (audit/FLOOR6_VERBATIM.md:71-73):
+        #   8000 I(38)=0:G(1)=0:IF JK=1 THEN
+        #     PRINT"YOU FORGOT THE ANTIDOTE, FLUID POISONS YOU.":GOTO7200
+        #     ELSE BR=0:FL=FL-1:PRINT"YOU MADE IT DOWN TO THE NEXT FLOOR
+        #     BUT YOU DROP ANYTHING YOU WERE CARRYING.":...
+        #
+        # Every descent in the original goes through 8000, and 8000
+        # clears the carry slots (C$(1..7)) and the held items 56-58
+        # (KEY / FLASHLIGHT / TAPE).  So the player arrives on the next
+        # floor empty-handed, and is told so.
+        #
+        # This applies to EVERY floor transition, not just floor 9's
+        # elevator - the rule lives in the source's shared transition
+        # handler.  Applied here in the one place all transitions pass
+        # through.
+        # ------------------------------------------------------------------
+        self._drop_carried_on_descent()
 
         engine_class = load_floor_engine(next_floor)
         if not engine_class:

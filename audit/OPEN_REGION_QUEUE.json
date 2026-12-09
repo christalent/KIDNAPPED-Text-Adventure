@@ -56,9 +56,10 @@
         "/home/chris/projects/kidnap-decoder/open/comp/c_4L_973_993.png"
       ],
       "ocr_locator": "985 D(B)=19 POUR E$=\"TER\" A=59 I(57)=1; 990 D(B)=20 PLAY E$=\"UTE\" A=61 I(50)=1 R1=0",
-      "status": "open",
+      "status": "resolved",
       "round5_2026-11-16": "985 and 990 read: gates confirmed, message tails cropped.",
-      "round6_2026-11-16": "Round 6: heads re-confirmed only. 985 gate A=59/E$=\"TER\"/I(57)=1, message body \"PLANT GR...\" still cropped. 990 gate A=61/I(50)=1/R1=0, message body \"IN...\" still cropped. Both remain OPEN pending high-mag crops of the continuation rows."
+      "round6_2026-11-16": "Round 6: heads re-confirmed only. 985 gate A=59/E$=\"TER\"/I(57)=1, message body \"PLANT GR...\" still cropped. 990 gate A=61/I(50)=1/R1=0, message body \"IN...\" still cropped. Both remain OPEN pending high-mag crops of the continuation rows.",
+      "round7_2026-12-06": "Round 7: FIXED THE CROP BUG -- nativecrop.py splits every page into L(44-284pt)/R(291-545pt), but pages 4-5 are SINGLE-column and the listing text runs the full page width, so every long statement was cut in half ('tail cropped'). Built full-width crops from the native raster (stage70_fullcrop.py). READ 985 fully: 985 IF D(B)<>19 THEN 990 ELSE IF A=59 IF E$=\"TER\" IF I(57)=1 PRINT\"PLANT GRANS TO CEILING\":A$(49)=\"HUGE PLANT\":PT=1:H$(49)=A$(49):GOTO 5000  READ 990 fully: 990 IF D(B)<>20 THEN 990 ELSE IF E$=\"UTE\" IF A=61 IF I(50)=1 IF R1=0 PRINT\"INDIAN ROPE RISES UP TO YOU\":R1=1:H$(56)=\"END OF ROPE\":H$(56)=A$(56):A(56)=-61:GOTO 5000  Also captured 993: IF E$=\"AMU\" IF C=63 PRINT\"LIEBEACE YOU'RE NOT!\":GOTO 5000 Both message tails CLOSED."
     },
     {
       "id": "Q4",

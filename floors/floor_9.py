@@ -115,7 +115,7 @@ ROOMS = {
         "name": "IN AN OFFICE",
         "desc": (
             "An office with the lights off. A TV SET sits on a stand, its "
-            "screen dark, and a CLOCK on the wall has stopped at midnight."
+            "screen dark, and a CLOCK on the wall."
         ),
         "exits": {"S": 4},
         "items": ["TV SET", "CLOCK"],
@@ -179,6 +179,9 @@ ROOMS = {
             "sparking."
         ),
         "exits": {"D": 9},
+        # Source printed 830 sets A$(12)="TAPED WIRES" when the taping
+        # succeeds, so the noun in this room is RENAMED by the puzzle.
+        # Floor9Engine.TAPED_WIRES_ITEM carries the post-taping name.
         "items": ["ENDS OF 2 LIVE WIRES"],
     },
 }
@@ -278,6 +281,9 @@ class Floor9Engine:
         "WIRES": "ENDS OF 2 LIVE WIRES",
         "WIRE": "ENDS OF 2 LIVE WIRES",
         "LIVE WIRES": "ENDS OF 2 LIVE WIRES",
+        # Source n=830 renames the room-12 noun to "TAPED WIRES" once
+        # the taping succeeds; both names resolve to the same object.
+        "TAPED WIRES": "ENDS OF 2 LIVE WIRES",
     }
 
     _NON_TAKEABLE = {
@@ -303,6 +309,22 @@ class Floor9Engine:
     # ------------------------------------------------------------------
     # Item initialization
     # ------------------------------------------------------------------
+    TAPED_WIRES_ITEM = "TAPED WIRES"
+
+    def _rename_room_item(self, room_id, old_name, new_name):
+        """Rename an item in a room's live item list.
+
+        Source n=830 rewrites A$(12) to "TAPED WIRES" when the wires are
+        taped, so the noun the player sees changes with the puzzle state.
+        """
+        lst = self._room_items.get(room_id)
+        if not lst:
+            return
+        for i, it in enumerate(lst):
+            if it == old_name:
+                lst[i] = new_name
+                return
+
     def _init_room_items(self):
         """Runtime item lists: what the player can actually see right now.
 
@@ -334,7 +356,12 @@ class Floor9Engine:
         hour half-way between two turns; the source prints it bare,
         followed by " P.M.".
         """
-        ti = int(self._turn / 2) % 24
+        # NOTE: no modulo.  Source n=690 is TI=INT(TM/2) with no wrap,
+        # and the same test gates the display: TI>12 -> "PAST MIDNIGHT".
+        # A modulo would wrap TI=48 back to 0 and print "0 P.M." on a
+        # clock that should read PAST MIDNIGHT, and would disagree with
+        # _is_past_midnight() which has no modulo either.
+        ti = int(self._turn / 2)
         if ti > 12:
             return "PAST MIDNIGHT"
         return f"{ti} P.M."
@@ -418,13 +445,14 @@ class Floor9Engine:
         if verb in ("WAIT", "Z"):
             # Source n=1050: PRINT"3 HOURS PASS":TM=TM+5:GOTO390
             self._advance_time(bonus=self.WAIT_TM_BONUS)
-            extra = ""
-            if not self._midnight_announced and self._is_past_midnight():
-                self._midnight_announced = True
-                extra = ("\nThe lights flicker... midnight. The building "
-                         "loses power briefly. The elevator shaft goes dark.")
+            # Source n=1050 prints only "3 HOURS PASS" and advances TM.
+            # There is no power-cut event in the source: the wiring
+            # puzzle is solved by tapping the wires after TM passes 23,
+            # not by a scripted blackout.  The port's invented flicker
+            # contradicted the room-5 description and the CLOCK, so it
+            # is gone.
             return (f"You wait. {self.WAIT_MESSAGE}. "
-                    f"It is now {self._current_time_str()}.{extra}"), False
+                    f"It is now {self._current_time_str()}."), False
 
         # Every other action also advances time
         self._advance_time()
@@ -453,7 +481,9 @@ class Floor9Engine:
             # Both published walkthroughs say "LIGHT FLASHLIGHT".
             return self._use(noun), False
         if verb in ("TIE", "TAPE"):
-            return self._use("TAPE"), False
+            # The verb matters: "TAPE WIRES" tapes the wires, while
+            # "TAPE CHAIR" is a refusal, not an electrocution.
+            return self._use(noun or "TAPE", verb_was_tape=True), False
         if verb in ("OPEN", "UNLOCK"):
             return self._open(noun), False
         if verb in ("EXAMINE", "READ", "X", "CHECK", "LOOK AT"):
@@ -517,15 +547,23 @@ class Floor9Engine:
         """
         loc = self.state.location
         n = (noun or "").upper().strip()
-        if n and n not in ("CHAIR", "TRAP DOOR", "TRAP DOOR IN CEILING"):
+        if not n:
+            return "You can't climb that.", False
+        if n not in ("CHAIR", "TRAP DOOR", "TRAP DOOR IN CEILING"):
             return f"You can't climb the {n}.", False
         if loc != 9:
             return "There's nothing here to climb.", False
+        # Source printed 618:
+        #   IF A=9 IF E$="OOR" OR E$="AIR" IF I(3)=A THEN
+        #     PRINT"YOU STEP ON THE CHAIR...":A=11:GOTO5000
+        #   ELSE PRINT"YOU CAN'T REACH IT":GOTO5000
+        #
+        # I(3)=A is a LOCATION test: the chair must be HERE, in this
+        # room, on the floor - not in your hands.  Standing on a chair
+        # you are carrying is not a thing.
         chair_here = "CHAIR" in self._room_items.get(9, [])
-        chair_carried = "CHAIR" in self.state.inventory
-        if not (chair_here or chair_carried):
-            return ("The TRAP DOOR IN CEILING is too high to reach. You'd "
-                    "need something to stand on - a chair, perhaps."), False
+        if not chair_here:
+            return "YOU CAN'T REACH IT", False
         self.state.location = 11
         return self._look(), False
 
@@ -536,6 +574,12 @@ class Floor9Engine:
         'TRANSITION:floor_N:room' marker with transition=True. The
         main engine drops to the next floor and calls its on_enter(),
         which puts the player in the landing room.
+
+        Source printed 700:
+            IF D(B)<>6 THEN 830 ELSE IF E$<>"TON" THEN 1000 ELSE
+              IF A=9 IF EF=1 THEN PRINT"ELEVATOR GOES DOWN!":A=13:GOTO8000
+              ELSE PRINT"THE ELEVATOR ISN'T WORKING!":GOTO390
+        EF=1 is the "elevator fixed" flag, set by the taping in room 11.
         """
         return "TRANSITION:floor_8:13", True
 
@@ -552,8 +596,6 @@ class Floor9Engine:
         if items:
             lines.append(f"Things here: {', '.join(items)}.")
         lines.append(f"Exits: {', '.join(r['exits'].keys())}.")
-        if self._midnight_announced:
-            lines.append("The building is dark. Power returned after the midnight flicker, but the shaft is calm.")
         return "\n".join(lines)
 
     def _inventory(self):
@@ -577,23 +619,40 @@ class Floor9Engine:
             return f"The {t} can't be taken - it's fixed in place."
 
         # KEY ON KEY CHAIN on the ledge outside the window in room 7
+        #
+        # Source printed 462 (FLOOR9_REVIEW_SONNET55_2026-12-08.md:158):
+        #   IF A=7 IF KY=0 IF E$="KEY" IF I(?)<>1 THEN
+        #     PRINT"YOUR ARM IS TOO SHORT TO REACH IT":GOTO5000
+        #   ELSE J=58:A$(J)=E$...:I(58)=1:KY=1
+        #
+        # I(?)<>1 is the BROOM-held test: your arm cannot reach the key
+        # unless you are HOLDING the LONG BROOM.  There is no separate
+        # "USE BROOM" step in the original - the broom simply has to be
+        # in your hand when you reach for the key.  The refusal message
+        # is the source's, not the port's prose.
         if t == "KEY ON KEY CHAIN":
             if loc != 7:
                 return f"No {t} here."
             if not self._key_on_ledge:
                 return "The key is gone."
             has_broom = "LONG BROOM" in self.state.inventory
-            if not has_broom and not self._broom_used_for_key:
-                return ("The key is out of reach on the ledge. You'd need "
-                        "something long to hook it down.")
+            if not has_broom:
+                return "YOUR ARM IS TOO SHORT TO REACH IT"
             self._key_on_ledge = False
             self._broom_used_for_key = True
             self.state.add_item("KEY ON KEY CHAIN")
-            if has_broom:
-                return ("You lean out the window and use the LONG BROOM to "
-                        "hook the key chain off the ledge. It clatters into "
-                        "your hand!")
-            return "You hook the key chain off the ledge and pocket it."
+            return ("You lean out the window and use the LONG BROOM to "
+                    "hook the key chain off the ledge. It clatters into "
+                    "your hand!")
+
+        # Source printed 461 (audit/F15_SOURCE_LINES.json n=461):
+        #   IF E$="GHT" OR E$="APE" IF A=10 IF C1=0 THEN
+        #     PRINT"CABINET IS LOCKED":GOTO5000
+        # The cabinet contents are hidden while C1=0, so asking for the
+        # flashlight or the tape from the locked cabinet is refused with
+        # the cabinet's own message, not "no such thing here".
+        if loc == 10 and not self.cabinet_open and t in CABINET_CONTENTS:
+            return "CABINET IS LOCKED"
 
         items = self._room_items.get(loc, [])
         if t not in items:
@@ -645,14 +704,32 @@ class Floor9Engine:
     # ------------------------------------------------------------------
     # USE
     # ------------------------------------------------------------------
-    def _use(self, noun):
+    def _use(self, noun, verb_was_tape=False):
         loc = self.state.location
         inv = self.state.inventory
         norm = self._NOUN_ALIASES.get(noun, noun)
 
-        # TAPE on the live wires (room 11) - the midnight puzzle core
-        if norm == "TAPE" or noun in ("WIRES", "WIRE", "LIVE WIRES",
-                                      "ENDS OF 2 LIVE WIRES"):
+        # TAPE on the live wires (room 11) - the midnight puzzle core.
+        #
+        # The source dispatches on the WIRES noun (E$="RES" at printed
+        # 830), so the noun matters: TAPE CHAIR must not be read as
+        # "tape the live wires" and must certainly not electrocute the
+        # player.  Only a wires noun (or bare TAPE, which the original
+        # walkthroughs use) reaches the wire handler.
+        wire_nouns = ("WIRES", "WIRE", "LIVE WIRES", "ENDS OF 2 LIVE WIRES",
+                      "TAPED WIRES")
+        tape_nouns = ("TAPE", "ELECTRIC TAPE", "ELECTRICAL TAPE", "ROLL OF TAPE")
+        # TAPE/TIE as a VERB: the noun decides what you are taping.
+        # Only a wires noun (or bare "TAPE", which the original
+        # walkthroughs use) reaches the wire handler.  A specific
+        # non-wire noun is refused BEFORE the lethality test, so a
+        # mistake like "TAPE CHAIR" can never electrocute the player.
+        if verb_was_tape and noun and noun not in wire_nouns \
+                and noun not in tape_nouns:
+            if "TAPE" not in inv:
+                return "You don't have any tape."
+            return f"You can't tape the {noun}."
+        if norm == "TAPE" or noun in wire_nouns:
             # Source n=830 (audit/F15_SOURCE_LINES.json):
             #   IF D(B)<>9 THEN 850 ELSE IF A=11 IF E$="RES" IF TM<23 THEN
             #     PRINT"YOU'RE ELECTROCUTED!":GOTO7200 ELSE IF I(57)=1 THEN
@@ -680,6 +757,10 @@ class Floor9Engine:
             self.elevator_fixed = True
             if hasattr(self.state, "elevator_fixed"):
                 self.state.elevator_fixed = True
+            # Source n=830: EF=1:A$(12)="TAPED WIRES":H$(12)=A$(12)
+            # The room's wire noun is RENAMED, so from here on the
+            # player sees "TAPED WIRES" rather than live wires.
+            self._rename_room_item(11, "ENDS OF 2 LIVE WIRES", self.TAPED_WIRES_ITEM)
             return ("You carefully wrap the electrical tape around the two "
                     "severed wires. The sparking stops. The elevator hums "
                     "to life - FIXED!")
@@ -761,11 +842,22 @@ class Floor9Engine:
     def _examine(self, noun):
         loc = self.state.location
         t = self._NOUN_ALIASES.get(noun, noun)
-        if t == "PAPER NOTE" and loc == 2:
+        if t == "PAPER NOTE":
             # Source n=660 (medium confidence):
             #   IF E$="OTE" IF I(1)=A OR I(1)=1 OR (A=2)X(I(1)=0)
             #     PRINT"NOTE SAYS:"CHR$(34)"IMPORTANT TV PROGRAM ON"CHR$(34):GOTO390
-            return ('NOTE SAYS: "IMPORTANT TV PROGRAM ON"')
+            #
+            # I(1)=A  - the note is here (on the desk, room 2)
+            # I(1)=1  - the note is in your inventory
+            # (A=2)X(I(1)=0) - OR you are in room 2 and the note is not
+            #                 anywhere else (i.e. it was dropped here)
+            # So READ NOTE works whenever you are holding it or standing
+            # over it, NOT only while it is still on the desk.
+            carried = "PAPER NOTE" in getattr(self.state, "inventory", [])
+            on_desk = (loc == 2 and "PAPER NOTE" in self._room_items.get(2, []))
+            dropped_here = (loc == 2 and not carried)
+            if carried or on_desk or dropped_here:
+                return ('NOTE SAYS: "IMPORTANT TV PROGRAM ON"')
         if t == "GRAFFITI ON WALL" and loc == 6:
             # Source n=650:
             #   GRAFFITI: WATCH OUT FOR LIVE ONES  |  GRAFFITI: DO YOU HAVE A SPLIT PERSONALITY?
@@ -830,9 +922,13 @@ class Floor9Engine:
             if loc != 9:
                 return "There's no button to push here.", False
             if self.elevator_fixed:
+                # Source printed 700: PRINT"ELEVATOR GOES DOWN!":A=13:GOTO8000
+                # The source prints this BEFORE the GOTO8000 descent, so
+                # the message is part of the transition and must not be
+                # swallowed by the "TRANSITION:" marker convention.
                 return self._descend_to_floor_8()
-            return ("The button does nothing. The elevator is dead - the "
-                    "wires need to be repaired first."), False
+            # Source printed 700: ELSE PRINT"THE ELEVATOR ISN'T WORKING!"
+            return "THE ELEVATOR ISN'T WORKING!", False
         # Source n=730: PRINT"NOTHING HAPPENS"
         return "NOTHING HAPPENS", False
 

@@ -20,7 +20,7 @@ Route (one command per step, the location asserted after each step):
     PRESS BUTTON      (must fail - elevator not repaired yet)
     DROP CHAIR
     CLIMB CHAIR -> 11 (verb transition, not a directional exit)
-    TAPE WIRES        (must succeed once the clock is past 23:00)
+    TAPE WIRES        (must succeed once TM reaches 23)
     D -> 9
     PRESS BUTTON      -> ("TRANSITION:floor_8:13", True)
 
@@ -29,16 +29,30 @@ show, because the linear route is too long to hit them:
 
   * GET KEY without the LONG BROOM is refused (the key is out of
     reach on the ledge outside the window in room 7).
-  * TAPE WIRES while the wires are still live is refused; the wires
-    only go dead when the in-game clock reaches 23:00.
+  * TAPE WIRES while the wires are still live KILLS you; the wires
+    only go dead once TM reaches 23.
 
-NOTE on ordering: the engine starts the clock at 10:00 PM and advances
-it 10 minutes per command, so the wires die 6 commands in.  The real
-route to the crawlspace takes ~29 commands, which means the linear
-route always arrives in room 11 *after* 23:00.  The live-wire refusal
-is therefore checked in its own scenario (fresh engine, TAPE in hand,
-placed in room 11 at 10:00 PM), not by pretending the linear route is
-shorter than it is.
+NOTE on ordering: the source models time with TM, a half-hour counter
+incremented once per command (source n=390), by an extra 5 on a WAIT
+(source n=1050: PRINT"3 HOURS PASS":TM=TM+5:GOTO390).  The live-wire
+test is IF TM<23 (source n=830; native pixels read "IFTM<23").  TM is
+never explicitly initialised anywhere in the listing, so it starts at
+0.  The wires are therefore live - and lethal to touch - while TM<23,
+and dead from TM=23 on.
+
+This is exactly what the two published solutions rely on:
+  * Francis  - TAPE WIRES on command 21, preceded by one WAIT, so
+               TM = 20 + 1 + 5 = 26 -> the wires are already dead.
+  * Gunness  - TAPE WIRES on command 29 with no WAIT, so TM = 29.
+Without Francis's WAIT the count alone would be 21 and the tap would
+kill him; the WAIT is a mechanical step, not flavour.
+
+The live-wire refusal is therefore checked in its own scenario (fresh
+engine, TAPE in hand, placed in room 11 at turn 0), not by pretending
+the linear route is shorter than it is.
+
+The clock the player can read is n=690: TI=INT(TM/2), shown as
+"<TI> P.M.", or "PAST MIDNIGHT" once TI>12.
 
 Run:  python3 tests/test_floor9_playthrough.py
 """
@@ -87,7 +101,7 @@ def cmd(engine, verb, noun=""):
     return engine.handle_command(verb, noun)
 
 
-def solve_floor_9():
+def test_solve_floor_9():
     """The real solution route, one command per step."""
     state, engine = fresh_engine()
     assert state.location == 1, f"expected to start in room 1, got {state.location}"
@@ -161,8 +175,9 @@ def solve_floor_9():
         f"PRESS BUTTON must fail before the repair, got transition={transition!r}"
     assert not engine.elevator_fixed, \
         "elevator must not be fixed before the wires are taped"
-    assert "dead" in msg.lower() or "repair" in msg.lower() or "fix" in msg.lower(), \
-        f"PRESS BUTTON gave no 'dead elevator' message: {msg!r}"
+    # Source printed 700: ELSE PRINT"THE ELEVATOR ISN'T WORKING!"
+    assert msg == "THE ELEVATOR ISN'T WORKING!", \
+           f"PRESS BUTTON gave the wrong dead-elevator message: {msg!r}"
 
     # --- climb to the crawlspace -------------------------------------
     go("DROP", "CHAIR", note=" in room 9")
@@ -210,10 +225,9 @@ def solve_floor_9():
     print(f"   Room 9 items: {engine._room_items.get(9)}")
     print(f"   Time at finish: {engine._current_time_str()}")
     print(f"   Final transition: {msg!r} (transition={transition})")
-    return engine
 
 
-def scenario_get_key_needs_broom():
+def test_get_key_needs_broom():
     """GET KEY in room 7 is refused without the LONG BROOM, and works
     with it. The linear route cannot show the refusal (it has the
     broom already), so it gets its own scenario."""
@@ -235,34 +249,63 @@ def scenario_get_key_needs_broom():
     print("   ✅ GET KEY succeeds with the LONG BROOM")
 
 
-def scenario_live_wires_refuse_tape():
-    """TAPE WIRES is refused while the wires are live and works once the
-    clock has reached 23:00."""
+def test_live_wires_electrocute():
+    """Source n=830: tapping the live wires while TM<23 kills you.
+
+    The source does not refuse the tap - it electrocutes the player.
+    The lethality test comes before any inventory check.
+    """
     state, engine = fresh_engine(location=11)
     state.add_item("TAPE")
 
     assert engine.wires_live, \
         f"wires should be live at {engine._current_time_str()}"
     msg, _ = cmd(engine, "TAPE", "WIRES")
-    assert "live" in msg.lower(), \
-        f"taping live wires should be refused, got: {msg!r}"
+    assert "ELECTROCUTED" in msg.upper(), \
+        f"taping live wires should be fatal, got: {msg!r}"
+    assert state.game_over, "the player should be dead after touching live wires"
+    assert not state.alive, "state.alive should be False after electrocution"
     assert not engine.elevator_fixed, \
-        "elevator must not be fixed while the wires are live"
-    print(f"   ✅ TAPE WIRES refused at {engine._current_time_str()} (wires live)")
+        "elevator must not be fixed when the player is dead"
+    print(f"   TAPE WIRES is fatal at {engine._current_time_str()} (wires live)")
 
-    # wait the wires out: 10:00 PM + 6 turns = 23:00
-    turns = 0
-    while engine.wires_live and turns < 20:
+
+def test_wait_advances_tm_by_six():
+    """Source n=390 (+1) and n=1050 (+5): a WAIT advances TM by 6.
+
+    Line 390 runs TM=TM+1 for every command, and the WAIT handler at
+    line 1050 then adds 5 more and prints "3 HOURS PASS".
+    """
+    state, engine = fresh_engine(location=11)
+    assert engine._turn == 0, f"TM should start at 0, got {engine._turn}"
+
+    cmd(engine, "LOOK")
+    assert engine._turn == 1, f"one command should give TM=1, got {engine._turn}"
+
+    msg, _ = cmd(engine, "WAIT")
+    assert engine._turn == 7, f"a WAIT should give TM=7 (1+6), got {engine._turn}"
+    assert "3 HOURS PASS" in msg, f"WAIT should announce 3 HOURS PASS: {msg!r}"
+
+
+def test_wires_dead_after_tm_23():
+    """The wires go dead once TM reaches 23 (source n=830)."""
+    state, engine = fresh_engine(location=11)
+    state.add_item("TAPE")
+
+    waits = 0
+    while engine.wires_live and waits < 40:
         cmd(engine, "WAIT")
-        turns += 1
+        waits += 1
     assert not engine.wires_live, \
         f"wires should be dead by now ({engine._current_time_str()})"
-    print(f"   ✅ wires dead at {engine._current_time_str()} after {turns} waits")
+    assert engine._turn >= 23, f"TM should have reached 23, got {engine._turn}"
+    print(f"   wires dead at TM={engine._turn} "
+          f"({engine._current_time_str()}) after {waits} waits")
 
     msg, _ = cmd(engine, "TAPE", "WIRES")
     assert engine.elevator_fixed, \
         f"TAPE WIRES should repair the elevator: {msg!r}"
-    print("   ✅ TAPE WIRES succeeds after 23:00")
+    print("   TAPE WIRES succeeds once the wires are dead")
 
 
 def main():
@@ -272,15 +315,19 @@ def main():
     print()
 
     print("[scenario] GET KEY needs the broom")
-    scenario_get_key_needs_broom()
+    test_get_key_needs_broom()
     print()
 
-    print("[scenario] live wires refuse the tape")
-    scenario_live_wires_refuse_tape()
+    print("[scenario] live wires electrocute you")
+    test_live_wires_electrocute()
+    print()
+
+    print("[scenario] WAIT advances TM by six")
+    test_wait_advances_tm_by_six()
     print()
 
     print("[route] the real solution route")
-    solve_floor_9()
+    test_solve_floor_9()
     print()
 
     print("=" * 60)
