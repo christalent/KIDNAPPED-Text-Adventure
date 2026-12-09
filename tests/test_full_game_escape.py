@@ -402,7 +402,7 @@ def run_route(label, sections):
         if runner.state.floor != floor:
             failures.append("%s: expected to be on floor %d, on floor %d"
                             % (label, floor, runner.state.floor))
-            return failures
+            assert not failures, "\n".join(failures)
 
         for verb, noun in steps:
             before = runner.state.location
@@ -410,7 +410,7 @@ def run_route(label, sections):
             where = "%s floor %d: %s %s" % (label, floor, verb, noun)
             if transitioned or escaped:
                 failures.append("%s: unexpected transition" % where)
-                return failures
+                assert not failures, "\n".join(failures)
             low = text.lower().strip()
             for marker in REFUSALS:
                 if low.startswith(marker.lower()):
@@ -420,11 +420,11 @@ def run_route(label, sections):
             if want is None:
                 failures.append("%s: room %s is not on floor %d in the audit"
                                 % (where, before, floor))
-                return failures
+                assert not failures, "\n".join(failures)
             if runner.state.location != want:
                 failures.append("%s: player is in room %s, audit says room %s"
                                 % (where, runner.state.location, want))
-                return failures
+                assert not failures, "\n".join(failures)
 
         # The floor's exit: the transition itself.
         verb, noun, target, landing = exit_step
@@ -435,7 +435,7 @@ def run_route(label, sections):
             if not escaped:
                 failures.append("%s: did not escape the building (%r)"
                                 % (where, text))
-                return failures
+                assert not failures, "\n".join(failures)
             if not runner.escaped:
                 failures.append("%s: runner did not record the escape" % where)
             if "escap" not in text.lower():
@@ -444,25 +444,25 @@ def run_route(label, sections):
 
         if not transitioned:
             failures.append("%s: no transition (%r)" % (where, text))
-            return failures
+            assert not failures, "\n".join(failures)
         marker = "TRANSITION:floor_%d:%d" % (target, landing)
         if text != marker:
             failures.append("%s: marker is %r, expected %r"
                             % (where, text, marker))
-            return failures
+            assert not failures, "\n".join(failures)
         if runner.state.floor != target:
             failures.append("%s: landed on floor %s, expected %s"
                             % (where, runner.state.floor, target))
-            return failures
+            assert not failures, "\n".join(failures)
         if runner.state.location != landing:
             failures.append("%s: landed in room %s, expected %s"
                             % (where, runner.state.location, landing))
-            return failures
+            assert not failures, "\n".join(failures)
         if runner.state.location != AUDITED_ARRIVALS[target]:
             failures.append("%s: landed in room %s, audit arrival is %s"
                             % (where, runner.state.location,
                                AUDITED_ARRIVALS[target]))
-            return failures
+            assert not failures, "\n".join(failures)
         visited_floors.append(runner.state.floor)
 
     expected_order = [9, 8, 7, 6, 5, 4, 3, 2, 1]
@@ -473,7 +473,7 @@ def run_route(label, sections):
     if not runner.escaped:
         failures.append("%s: the game did not end in an escape" % label)
 
-    return failures
+    assert not failures, "\n".join(failures)
 
 
 def test_francis_escapes():
@@ -483,9 +483,9 @@ def test_francis_escapes():
         print("  FAIL Francis:")
         for line in failures:
             print("    " + line)
-        return 1
+        return failures
     print("  PASS Francis escapes: floor 9 -> floor 1 -> street")
-    return 0
+    return
 
 
 def test_gunness_escapes():
@@ -495,9 +495,9 @@ def test_gunness_escapes():
         print("  FAIL Gunness:")
         for line in failures:
             print("    " + line)
-        return 1
+        return failures
     print("  PASS Gunness escapes: floor 9 -> floor 1 -> street")
-    return 0
+    return
 
 
 def test_arrival_contract():
@@ -518,10 +518,10 @@ def test_arrival_contract():
         print("  FAIL arrival contract:")
         for line in failures:
             print("    " + line)
-        return 1
+        return failures
     print("  PASS arrival rooms match the audit (floors 1-5 from the "
           "audit file, 6-9 from the floor audits)")
-    return 0
+    return
 
 
 def test_repl_uses_the_same_dispatcher():
@@ -537,9 +537,35 @@ def test_repl_uses_the_same_dispatcher():
         print("  FAIL dispatcher sharing:")
         for line in failures:
             print("    " + line)
-        return 1
+        return failures
     print("  PASS the REPL and the test share one dispatcher")
-    return 0
+    return
+
+
+def _count(result):
+    """Normalise a test function's return value to a failure count.
+
+    Each test_* function returns None (or an empty list) on success and a list
+    of failure strings on failure. main() needs a number, so count the list.
+    Returning None used to raise
+    TypeError: unsupported operand type(s) for +=: 'int' and 'NoneType'
+    """
+    if result is None:
+        return 0
+    if isinstance(result, int):
+        return result
+    return len(result)
+
+
+def _run(label, fn):
+    """Run one test function, converting a raised AssertionError into a
+    counted failure so main() can report a total instead of crashing.
+    """
+    try:
+        return _count(fn())
+    except AssertionError as exc:
+        print("  FAIL %s: %s" % (label, exc))
+        return 1
 
 
 def main():
@@ -548,21 +574,21 @@ def main():
     print("=" * 60)
 
     failures = 0
-    failures += test_arrival_contract()
-    failures += test_repl_uses_the_same_dispatcher()
+    failures += _run("arrival contract", test_arrival_contract)
+    failures += _run("dispatcher sharing", test_repl_uses_the_same_dispatcher)
     print()
-    failures += test_francis_escapes()
-    failures += test_gunness_escapes()
+    failures += _run("Francis escape", test_francis_escapes)
+    failures += _run("Gunness escape", test_gunness_escapes)
 
     print()
     print("=" * 60)
     if failures:
         print("ESCAPE TEST: FAIL (%d problem(s))" % failures)
         print("=" * 60)
-        return 1
+        return
     print("ESCAPE TEST: PASS - both published solutions escape the building")
     print("=" * 60)
-    return 0
+    return
 
 
 if __name__ == "__main__":

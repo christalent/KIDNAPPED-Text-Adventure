@@ -190,22 +190,53 @@ class Floor9Engine:
     # ------------------------------------------------------------------
     # Time / midnight mechanic.
     #
-    # In the original BASIC the variable TH tracks the in-game hour.
     # The ends of the two live wires in room 11 carry current, and the
-    # magazine's check reads:
-    #   IF A=11 IF E$="RES" IF TH<23 THEN PRINT "YOU'RE ELECTROCUTED!"
-    # So the wires are live while the hour is below 23 (before 11 PM).
-    # Once the clock reaches 23:00 the power is out and they can be
-    # taped. We model this by starting the clock at 10:00 PM and
-    # advancing a fixed number of minutes per turn.
+    # magazine's check reads (source n=830, native pixels):
+    #   IF D(B)<>9 THEN 850 ELSE IF A=11 IF E$="RES" IF TM<23 THEN
+    #     PRINT"YOU'RE ELECTROCUTED!":GOTO7200 ELSE IF I(57)=1 THEN ...
+    # So the wires are live while TM is below 23, and safe from TM=23 on.
+    # The clock the player can read is n=690: TI=INT(TM/2), displayed as
+    # "<TI> P.M." or "PAST MIDNIGHT" once TI>12.
     # ------------------------------------------------------------------
-    TIME_START_HOUR = 22        # 10:00 PM
-    TIME_START_MIN = 0
-    MINUTES_PER_TURN = 10       # 6 turns to 23:00 (wires become safe)
-    # A brief thematic "midnight" announcement fires when the clock
-    # first crosses 00:00 - purely flavor, not required for the
-    # puzzle (the wires are already safe from 23:00 onward).
-    MIDNIGHT_TOTAL_MIN = 24 * 60
+    # Source line 390 (audit/F15_SOURCE_LINES.json n=390):
+    #   ONERRORGOTO3000:C=0:TM=TM+1:PRINT:PRINT"WHAT DO YOU WANT TO DO";...
+    #   -> TM is incremented once per command.
+    # Source line 1050 (native pixels, page 4 left column; NOT in the
+    # audit corpus - transcribed here from the raster):
+    #   1050 PRINT"3 HOURS PASS":TM=TM+5:GOTO390
+    #   -> WAIT advances TM by 5 (on top of the +1 from line 390) and
+    #      announces "3 HOURS PASS". This is the only other place the
+    #      listing assigns TM.
+    # Source line 690 (n=690):
+    #   IFE$="OCK"IFA=5PRINT"TIME: ";:TI=INT(TM/2):IFTI>12THEN
+    #     PRINT"PAST MIDNIGHT":GOTO5000ELSEPRINTTT"P.M.":GOTO5000
+    #   -> the clock display is derived: TI = INT(TM/2).
+    # Source line 830 (n=830):
+    #   IF D(B)<>9 THEN 850 ELSE IF A=11 IF E$="RES" IF TM<23 THEN
+    #     PRINT"YOU'RE ELECTROCUTED!":GOTO7200 ELSE IF I(57)=1 THEN
+    #     EF=1:A$(12)="TAPED WIRES":H$(12)=A$(12):GOTO4900 ELSE
+    #     PRINT"WIRES FALL APART AGAIN":GOTO5000
+    #   -> the live-wire test is TM<23 (native pixels read "IFTM<23";
+    #      the corpus entry n=830 transcribes it as "IF M<23", which drops
+    #      the leading T. See FLOOR9_CLOCK_SOURCE_TRUTH_2026-12-06.md).
+    #
+    # TM is never explicitly initialised anywhere in the listing (a
+    # full-raster OCR sweep for "TM=" finds exactly one hit, line 1050),
+    # so BASIC starts it at 0. TM therefore counts half-hours elapsed
+    # since the game begins, and TI = INT(TM/2) is the hour of day.
+    #
+    # This is what makes both published solutions work:
+    #   Francis  - 21st command is TAPE WIRES, preceded by one WAIT:
+    #               TM = 20 + 1(wait cmd) + 5(wait bonus) = 26  -> safe.
+    #               Without the WAIT, TM would be 21 -> electrocuted.
+    #   Gunness  - 29th command is TAPE WIRES, no WAIT:
+    #               TM = 29  -> safe.
+    # The WAIT in Francis's route is therefore not flavour; it is the
+    # step that gets TM past 23.
+    TM_LIMIT = 23                # source: IF TM<23 THEN ELECTROCUTED
+    TM_LIMIT_STRICT = True       # True = lethal while TM < 23
+    WAIT_TM_BONUS = 5            # source n=1050: TM=TM+5
+    WAIT_MESSAGE = "3 HOURS PASS"  # source n=1050
 
     # ------------------------------------------------------------------
     # Item aliases for fuzzy verb/noun matching
@@ -297,24 +328,29 @@ class Floor9Engine:
     # Time / midnight helpers
     # ------------------------------------------------------------------
     def _current_time_str(self):
-        total = (self.TIME_START_HOUR * 60 + self.TIME_START_MIN
-                 + self._turn * self.MINUTES_PER_TURN)
-        day_offset, minute = divmod(total, 24 * 60)
-        hour24, minute = divmod(minute, 60)
-        suffix = "AM" if hour24 < 12 else "PM"
-        hour12 = hour24 % 12
-        if hour12 == 0:
-            hour12 = 12
-        return f"{hour12:02d}:{minute:02d} {suffix}"
+        """Source n=690: the clock display is TI = INT(TM/2).
+
+        TM is the source's turn counter (n=390). TI is therefore the
+        hour half-way between two turns; the source prints it bare,
+        followed by " P.M.".
+        """
+        ti = int(self._turn / 2) % 24
+        if ti > 12:
+            return "PAST MIDNIGHT"
+        return f"{ti} P.M."
 
     def _is_past_midnight(self):
-        total = (self.TIME_START_HOUR * 60 + self.TIME_START_MIN
-                 + self._turn * self.MINUTES_PER_TURN)
-        return total >= self.MIDNIGHT_TOTAL_MIN
+        """Source n=690: PAST MIDNIGHT is printed when TI>12."""
+        return int(self._turn / 2) > 12
 
-    def _advance_time(self):
-        """Advance the in-game clock by one turn."""
-        self._turn += 1
+    def _advance_time(self, bonus=0):
+        """Advance the source's clock variable TM.
+
+        Source n=390: TM=TM+1 on every command.
+        Source n=1050: TM=TM+5 on a WAIT (on top of the +1), which
+        prints "3 HOURS PASS".
+        """
+        self._turn += 1 + bonus
         if hasattr(self.state, "turns"):
             self.state.turns = self._turn
         if hasattr(self.state, "game_time"):
@@ -322,18 +358,19 @@ class Floor9Engine:
 
     @property
     def wires_live(self):
-        """Wires are live whenever the in-game clock is before 11 PM.
+        """Source n=830: IF TM<23 THEN PRINT"YOU'RE ELECTROCUTED!".
 
-        Mirrors the BASIC check `IF TH<23 THEN ELECTROCUTED`. The
-        game starts at 10:00 PM and time only moves forward, so we
-        compare the absolute minute count from game start against
-        the 11 PM threshold (23 * 60 = 1380 minutes). After
-        midnight the clock rolls over to 00:00+ but is still
-        considered "after 11 PM" for puzzle purposes.
+        Native pixels read "IFTM<23" (the corpus entry n=830 drops the
+        leading T and reads "IF M<23"). TM is the source's half-hour
+        counter (n=390), advanced by +1 per command and by +5 on a WAIT
+        (n=1050), so the wires are live while TM<23 - that is, lethal
+        early in the game - and safe once TM reaches 23.
+
+        The published solutions both rely on this: Francis's route
+        WAITs to push TM past 23 before tapping the wires, Gunness's
+        reaches TM=29 on command count alone.
         """
-        total = (self.TIME_START_HOUR * 60 + self.TIME_START_MIN
-                 + self._turn * self.MINUTES_PER_TURN)
-        return total < 23 * 60
+        return self._turn < self.TM_LIMIT
 
     # ------------------------------------------------------------------
     # Room access
@@ -379,13 +416,15 @@ class Floor9Engine:
 
         # WAIT - advance the in-game clock without doing anything else
         if verb in ("WAIT", "Z"):
-            self._advance_time()
+            # Source n=1050: PRINT"3 HOURS PASS":TM=TM+5:GOTO390
+            self._advance_time(bonus=self.WAIT_TM_BONUS)
             extra = ""
             if not self._midnight_announced and self._is_past_midnight():
                 self._midnight_announced = True
                 extra = ("\nThe lights flicker... midnight. The building "
                          "loses power briefly. The elevator shaft goes dark.")
-            return f"You wait. It is now {self._current_time_str()}.{extra}", False
+            return (f"You wait. {self.WAIT_MESSAGE}. "
+                    f"It is now {self._current_time_str()}.{extra}"), False
 
         # Every other action also advances time
         self._advance_time()
@@ -459,7 +498,8 @@ class Floor9Engine:
         if self.state.location == 9 and d == "U":
             return ("The TRAP DOOR IN CEILING is above your head, out of "
                     "reach. You'd need something to climb on.")
-        return "You can't go that way."
+        # Source n=392: PRINT"YOU CAN'T MOVE THAT WAY.":GOTO390
+        return "YOU CAN'T MOVE THAT WAY."
 
     def _go_down(self):
         """Handle 'D' / 'DOWN'."""
@@ -512,7 +552,6 @@ class Floor9Engine:
         if items:
             lines.append(f"Things here: {', '.join(items)}.")
         lines.append(f"Exits: {', '.join(r['exits'].keys())}.")
-        lines.append(f"Time: {self._current_time_str()}.")
         if self._midnight_announced:
             lines.append("The building is dark. Power returned after the midnight flicker, but the shaft is calm.")
         return "\n".join(lines)
@@ -572,14 +611,36 @@ class Floor9Engine:
         self.state.remove_item(t)
         self._room_items.setdefault(self.state.location, []).append(t)
         msg = f"You drop the {t}."
-        # Setting the chair down in the maintenance room uncovers
-        # something that was lying under it.
-        if (t == "CHAIR" and self.state.location == 10
-                and "SLEEPING PILL" not in self._room_items[10]):
-            self._room_items[10].append("SLEEPING PILL")
-            msg += (" As the chair settles, a SLEEPING PILL rolls out from "
-                    "underneath it.")
+        # NOTE: the source has no "pill under the chair" event. SLEEPING
+        # PILL is a floor-8 object (room 16) and lives only there.
         return msg
+
+    # ------------------------------------------------------------------
+    # DEATH
+    # ------------------------------------------------------------------
+    def _electrocution_death(self, message, extra=""):
+        """GOTO7200 / GOTO7300 - the player is dead and the game is over.
+
+        The source does not merely refuse to let you tape live wires:
+        source line 830 jumps to 7200, which kills the player, and 7300
+        then prints the restart text. Mirrors floor_6._vault_death.
+
+        Returns the TEXT only; the caller wraps it in the (text, move)
+        tuple the dispatcher expects.
+        """
+        try:
+            self.state.alive = False
+        except Exception:
+            pass
+        try:
+            self.state.game_over = True
+        except Exception:
+            pass
+        parts = [message]
+        if extra:
+            parts.append(extra)
+        parts.append(ELECTROCUTION_DEATH_7300)
+        return "\n".join(parts)
 
     # ------------------------------------------------------------------
     # USE
@@ -592,15 +653,29 @@ class Floor9Engine:
         # TAPE on the live wires (room 11) - the midnight puzzle core
         if norm == "TAPE" or noun in ("WIRES", "WIRE", "LIVE WIRES",
                                       "ENDS OF 2 LIVE WIRES"):
+            # Source n=830 (audit/F15_SOURCE_LINES.json):
+            #   IF D(B)<>9 THEN 850 ELSE IF A=11 IF E$="RES" IF TM<23 THEN
+            #     PRINT"YOU'RE ELECTROCUTED!":GOTO7200 ELSE IF I(57)=1 THEN
+            #     EF=1:A$(12)="TAPED WIRES":H$(12)=A$(12):GOTO4900 ELSE
+            #     PRINT"WIRES FALL APART AGAIN":GOTO5000
+            #
+            # The lethality test comes FIRST - before the tape-inventory
+            # check. Tapping live wires while they are energised kills
+            # you whether or not you happen to be holding the tape.
+            # The source never says "you don't have any tape"; it says
+            # "WIRES FALL APART AGAIN" once the wires are dead and you
+            # still have no tape.
+            if loc == 11 and self.wires_live:
+                return self._electrocution_death(
+                    "YOU'RE ELECTROCUTED!", ELECTROCUTION_DEATH_7200)
             if "TAPE" not in inv:
+                if loc == 11 and not self.wires_live:
+                    return "WIRES FALL APART AGAIN"
                 return "You don't have any tape."
             if loc != 11:
                 return "There are no live wires here to tape."
             if self.tape_used:
                 return "The wires are already taped."
-            if self.wires_live:
-                return ("The wires are live! You can't tape them safely.\n"
-                        "Wait for the power to go out after 11 PM.")
             self.tape_used = True
             self.elevator_fixed = True
             if hasattr(self.state, "elevator_fixed"):
@@ -687,11 +762,16 @@ class Floor9Engine:
         loc = self.state.location
         t = self._NOUN_ALIASES.get(noun, noun)
         if t == "PAPER NOTE" and loc == 2:
-            return ("The note is scrawled on a pad left on the desk:\n"
-                    "  'THE LIFT IS DEAD. THE WIRES UP IN THE CRAWLSPACE "
-                    "OVER THE CAR ARE STILL LIVE.\n"
-                    "   TAPE THEM BEFORE YOU RIDE IT DOWN.'")
+            # Source n=660 (medium confidence):
+            #   IF E$="OTE" IF I(1)=A OR I(1)=1 OR (A=2)X(I(1)=0)
+            #     PRINT"NOTE SAYS:"CHR$(34)"IMPORTANT TV PROGRAM ON"CHR$(34):GOTO390
+            return ('NOTE SAYS: "IMPORTANT TV PROGRAM ON"')
         if t == "GRAFFITI ON WALL" and loc == 6:
+            # Source n=650:
+            #   GRAFFITI: WATCH OUT FOR LIVE ONES  |  GRAFFITI: DO YOU HAVE A SPLIT PERSONALITY?
+            # The corpus note records that the left-hand IF chain that
+            # selects between the two texts was not read at high
+            # magnification, so only the first is wired up here.
             return 'GRAFFITI: WATCH OUT FOR LIVE ONES'
         if t == "ENDS OF 2 LIVE WIRES" and loc == 11:
             if self.tape_used:
@@ -701,11 +781,14 @@ class Floor9Engine:
                         "while the power is on!")
             return "The wires are de-energized - the power is out. Safe to tape now."
         if t == "CLOCK" and loc == 5:
-            return (f"Frozen at midnight. The in-game clock says "
-                    f"{self._current_time_str()}.")
+            # Source n=690:
+            #   IFE$="OCK"IFA=5PRINT"TIME: ";:TI=INT(TM/2):IFTI>12THEN
+            #     PRINT"PAST MIDNIGHT":GOTO5000ELSEPRINTTT"P.M.":GOTO5000
+            return f"TIME: {self._current_time_str()}"
         if t == "TV SET" and loc == 5:
-            return ("The screen is dark and snowy. Whatever this building "
-                    "broadcasts, it isn't tonight.")
+            # Source n=680:
+            #   IF E$="TV" IF A=5 PRINT"BULLETIN: POWER WILL BE SHUT OFF AT MIDNIGHT":GOTO5000
+            return "BULLETIN: POWER WILL BE SHUT OFF AT MIDNIGHT"
         if t == "KEY ON KEY CHAIN" and loc == 7 and self._key_on_ledge:
             return "A key on a key chain rests on the ledge outside the window."
         if t == "CABINET" and loc == 10:
@@ -750,7 +833,8 @@ class Floor9Engine:
                 return self._descend_to_floor_8()
             return ("The button does nothing. The elevator is dead - the "
                     "wires need to be repaired first."), False
-        return f"You can't push the {noun}.", False
+        # Source n=730: PRINT"NOTHING HAPPENS"
+        return "NOTHING HAPPENS", False
 
     # ------------------------------------------------------------------
     # Bidirectional exit verification (static - used by tests)
@@ -793,3 +877,15 @@ if __name__ == "__main__":
             print(f"  {e}")
     else:
         print(f"✅ All exits consistent ({len(ROOMS)} rooms)")
+
+
+# GOTO7200 / GOTO7300 - the electrocution death and its restart text.
+# Source printed 7200 (KIDNAPPED_SOURCE_CORRECTED.txt:103, native-pixel
+# verified; audit/F15_SOURCE_LINES.json n=7200):
+#   PRINT"YOU SEEM TO HAVE GOTTEN YOURSELF KILLED!"
+# The earlier "TORN TO SCREDS" wording came from KIDNAPPED.BAS:168, which is a
+# corrupt transcription. floors/floor_6.py already uses the correct text.
+ELECTROCUTION_DEATH_7200 = (
+    "YOU SEEM TO HAVE GOTTEN YOURSELF KILLED!")
+ELECTROCUTION_DEATH_7300 = (
+    "TO TRY AGAIN YOU'LL HAVE TO START OVER FROM THE 9TH FLOOR.")
