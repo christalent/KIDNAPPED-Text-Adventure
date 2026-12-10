@@ -515,9 +515,9 @@ class Floor5Engine:
 
     def _v_climb(self, noun, loc):
         if "STAIR" in noun:
-            if not self.flags.get("clothed"):
-                return ("You are soaking wet and in nothing but your skin. The kidnapper's\n"
-                        "building is no place to be seen undressed - knit some clothes first."), False
+            # printed 612: IF E$="IRS" IF A=25 OR A=44 OR A=62 THEN A=A+1:
+            # GOTO8000 - no clothing (FR) test.  The old "naked" refusal was a
+            # walkthrough interpretation with no source line; removed.
             return ("TRANSITION:floor_4:45", True)
         return self._orig__v_climb(noun, loc)
 

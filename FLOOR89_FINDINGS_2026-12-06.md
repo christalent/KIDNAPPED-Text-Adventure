@@ -217,3 +217,5 @@ escape cleanly.
 * Not verified: exactly when 390 tests DT=2 relative to the command (I modelled it as "next command"); whether 24 vs 29 digits misread (24 read once by vision, not cross-checked).
 
 * **Floor 5 line 710 (room 42 sprinkler):** logic already ported; message text was invented, now verbatim ("SPRINKLER TURNED ON. FIRE OUT. BUT YOUR CLOTHES ARE VERY WET. YOU TAKE THEM OFF. YOU ARE NOW NAKED.").  Item 57 rename to WET CLOTHES not ported.
+
+* **Floor 5 stairs (printed 612):** `IF E$="IRS" IF A=25/44/62 THEN A=A+1:GOTO8000` - no FR/clothing test.  The port's naked-player stairs refusal had no source line (only the walkthroughs, which knit anyway); removed 2026-12-10 at Chris's direction.  Walkthroughs (Gunness/Atari) both KNIT CLOTHES before CLIMB STAIRS, so published routes are unchanged.

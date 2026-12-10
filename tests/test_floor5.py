@@ -212,13 +212,12 @@ def test_knit_needs_needles_and_yarn():
     print("  ok: knitting needs needles and yarn")
 
 
-# --- 9. the stairs refuse a naked player -----------------------------
-def test_stairs_refuse_undressed_player():
+# --- 9. the stairs do not check clothing (printed 612) --------------
+def test_stairs_do_not_check_clothing():
     state, engine = fresh_engine(location=44)
     text, transition = cmd(engine, "CLIMB", "STAIRS")
-    assert transition is False, text
-    assert "clothes" in text.lower(), text
-    print("  ok: stairs refuse an undressed player")
+    assert transition is True and "TRANSITION:floor_4:45" in text, text
+    print("  ok: stairs take an undressed player (no FR test in 612)")
 
 
 # --- 10. the locked door ---------------------------------------------
@@ -344,7 +343,7 @@ def main():
     test_button_only_in_room_42()
     test_fire_blocks_north_until_doused()
     test_knit_needs_needles_and_yarn()
-    test_stairs_refuse_undressed_player()
+    test_stairs_do_not_check_clothing()
     test_locked_door_needs_key()
     test_here_sees_fixed_scenery()
     print()
