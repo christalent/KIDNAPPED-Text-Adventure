@@ -158,10 +158,10 @@ escape cleanly.
 1. **OPEN — `TI`/`TM` is documented as a 9th-floor-only variable** (`KIDNAPPED_OCR.txt:44`).
    Consistent with the fixes above, but the line-1050 reading has not been cross-checked
    against a second raster or the corrected transcription.
-2. **OPEN — line 362's `DF=0` vs `DP=0`.** The `DF`/`DP` piranha-dead lifecycle is not
+2. **RESOLVED 2026-12-10 — line 362 is `IF (A=16)*(DP=0) THEN 366 ELSE IF E>0 PRINT" EAST"...` (pixel-read) and printed 545 is `IF A=16 IF DP=0 IF E$="NHA"`: DP (doberman-dead) throughout, never DF.** Original note: The `DF`/`DP` piranha-dead lifecycle is not
    established; the floor-8 `piranha_dead` flag is a reasonable model but unproven.
-3. **OPEN — source line 1505** (early `GET PIRANHA` being fatal) has not been read.
-4. **OPEN — `state.add_item` and the source's seven-slot carry limit.** Unverified whether
+3. **RESOLVED 2026-12-10 — line 1505 is not a fatal GET.** Pixel-read: `388 IF(A=16)*(DP=0)THEN1500ELSEIF(A=14)*(PF=0)THEN1505ELSEIF(A=25)*(SC=0)THEN1510ELSEIF(A=35)*(PM=0)THEN1515...` (A=14, NOT 11 - the OCR was wrong) and `1505 PRINT"AQUARIUM IS FULL OF PIRANHA FISH.":GOTO390`. It is a room-14 notice shown while PF=0. The port has no equivalent text; PF's setter is unread (port gap, see follow-up).
+4. **RESOLVED 2026-12-10 — carry cap = 7 (printed 480, pixel-read); commits a661a7c, 3e1e58f.** Original note: Unverified whether
    the harness honours it.
 5. **OPEN — `KIDNAPPED.BAS:461` / `:805` printed lines** remain unlocated.
 6. **OPEN — transcription queue Q1, Q2, Q4** (`/home/chris/projects/kidnap-decoder/audit/OPEN_REGION_QUEUE.json`).

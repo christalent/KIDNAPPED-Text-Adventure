@@ -377,8 +377,9 @@ class Floor8Engine:
         #        BLOCKS YOUR WAY.":GOTO390
         #
         # DP is the DOBERMAN flag, not the piranha flag.  Source line 545
-        # (audit/F15_SOURCE_LINES.json n=545) reads:
-        #   IF A=16 IF DF=0 IF E$="NHA" PRINT"PIRANHA DEVOURS DOBERMAN PINCHEN
+        # (audit/F15_SOURCE_LINES.json n=545; re-read from the 600 dpi raster
+        # 2026-12-10: the flag is DP, not DF) reads:
+        #   IF A=16 IF DP=0 IF E$="NHA" PRINT"PIRANHA DEVOURS DOBERMAN PINCHEN
         #   THEN DIES OF OVEREATING":DP=1:...
         # i.e. the PIRANHA eats the DOBERMAN, which sets DP=1 and clears
         # the blocker.  The blocker is the snarling Doberman, and the
@@ -514,7 +515,7 @@ class Floor8Engine:
             self._room_items.setdefault(loc, []).append("PIRANHA")
             if loc == 16:
                 # Source line 545 (audit/F15_SOURCE_LINES.json n=545):
-                #   IF A=16 IF DF=0 IF E$="NHA" PRINT"PIRANHA DEVOURS
+                #   IF A=16 IF DP=0 IF E$="NHA" PRINT"PIRANHA DEVOURS
                 #   DOBERMAN PINCHEN THEN DIES OF OVEREATING":DP=1:...
                 # The PIRANHA devours the DOBERMAN, and DP=1 is the
                 # DOBERMAN flag that unblocks the east path out of room
