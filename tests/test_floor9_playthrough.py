@@ -93,6 +93,7 @@ def fresh_engine(location=1):
     engine = Floor9Engine(state)
     engine.on_enter()
     state.location = location
+    state.flashlight_on = True  # source 300: dark after TM>24 unless DK=1
     return state, engine
 
 
@@ -294,13 +295,13 @@ def test_wait_advances_tm_by_six():
     line 1050 then adds 5 more and prints "3 HOURS PASS".
     """
     state, engine = fresh_engine(location=11)
-    assert engine._turn == 0, f"TM should start at 0, got {engine._turn}"
+    assert engine._turn == -2, f"TM should start at -2 (printed 220), got {engine._turn}"
 
     cmd(engine, "LOOK")
-    assert engine._turn == 1, f"one command should give TM=1, got {engine._turn}"
+    assert engine._turn == -1, f"one command should give TM=-1, got {engine._turn}"
 
     msg, _ = cmd(engine, "WAIT")
-    assert engine._turn == 7, f"a WAIT should give TM=7 (1+6), got {engine._turn}"
+    assert engine._turn == 5, f"a WAIT should give TM=5 (-1+6), got {engine._turn}"
     assert "3 HOURS PASS" in msg, f"WAIT should announce 3 HOURS PASS: {msg!r}"
 
 

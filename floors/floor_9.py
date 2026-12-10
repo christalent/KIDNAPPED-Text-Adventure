@@ -55,6 +55,7 @@ Note: room 12 ("ON A VERY NARROW LEDGE.") is deliberately NOT here. It is
 a verb-only special room: it is on no map and in neither walkthrough.
 """
 
+import math
 from floors.carry import carry_full, CARRY_FULL_MESSAGE
 
 FLOOR_NUMBER = 9
@@ -314,7 +315,10 @@ class Floor9Engine:
         # Per-room mutable items (start from the room table)
         self._room_items = self._init_room_items()
         # Time state
-        self._turn = 0
+        # Source printed 220 (pixel-read 700 dpi, 2026-12-10):
+        #   220 A=1:G=1:FL=9:TM=-2:J$=...  -> TM starts at -2, not 0.
+        self._turn = -2
+        self._dark = 0   # source DT: 1 = power failure pending, 2 = dead next command
         self._midnight_announced = False
 
     # ------------------------------------------------------------------
@@ -382,14 +386,14 @@ class Floor9Engine:
         # A modulo would wrap TI=48 back to 0 and print "0 P.M." on a
         # clock that should read PAST MIDNIGHT, and would disagree with
         # _is_past_midnight() which has no modulo either.
-        ti = int(self._turn / 2)
+        ti = math.floor(self._turn / 2)  # BASIC INT floors
         if ti > 12:
             return "PAST MIDNIGHT"
         return f"{ti} P.M."
 
     def _is_past_midnight(self):
         """Source n=690: PAST MIDNIGHT is printed when TI>12."""
-        return int(self._turn / 2) > 12
+        return math.floor(self._turn / 2) > 12
 
     def _advance_time(self, bonus=0):
         """Advance the source's clock variable TM.
@@ -448,7 +452,37 @@ class Floor9Engine:
     # ------------------------------------------------------------------
     # Command dispatcher
     # ------------------------------------------------------------------
+    POWER_FAILURE = "POWER FAILURE! IT'S TOO DARK TO SEE!"
+
     def handle_command(self, verb, noun=""):
+        """Source printed 300/10/320/390 darkness rule wraps every command.
+
+        300: IF DK=0 AND TM>24 THEN DT=1     (flashlight off after TM 24)
+         10: ... ELSE IF DT=1 THEN 320
+        320: PRINT CHR$(29)"POWER FAILURE! IT'S TOO DARK TO SEE!":DT=2:GOTO390
+        390: ... IF DT=2 THEN 7200           (the NEXT command kills you)
+        """
+        from floors.traps import DEATH_7200, DEATH_7300
+        if self._dark == 2:
+            self._advance_time()
+            for attr, val in (("alive", False), ("game_over", True)):
+                try:
+                    setattr(self.state, attr, val)
+                except Exception:
+                    pass
+            return DEATH_7200 + "\n" + DEATH_7300, False
+        res = self._handle_command_inner(verb, noun)
+        if res is None or res[1]:
+            return res
+        text = res[0]
+        lit = getattr(self.state, "flashlight_on", False)
+        if (self._turn > 24 and not lit and getattr(self.state, "alive", True)
+                and self.state.floor == FLOOR_NUMBER):
+            self._dark = 2
+            text = text + "\n" + self.POWER_FAILURE
+        return text, res[1]
+
+    def _handle_command_inner(self, verb, noun=""):
         verb = (verb or "").upper().strip()
         noun = (noun or "").upper().strip()
         if verb in ("TAKE", "GRAB", "PICK"):

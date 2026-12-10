@@ -208,3 +208,10 @@ escape cleanly.
 
 * 540: `A=14, E$="ILL"` -> `YOU DROP PILL IN THE AQUARIUM`, PF=1, pill vanishes (K3=15), tank piranha renamed `SLEEPING PIRANHA`.  Port logic matched; prose was invented - now the source text.
 * 545: `A=16, DP=0, E$="NHA"` -> `PIRANHA DEVOURS DOBERMAN PINCHER THEN DIES OF OVEREATING`, DP=1, piranha renamed `GLUTTONOUS DEAD PIRANHA`, item 57 `EATEN DOBERMAN` becomes fixed scenery in room 16.  Port logic matched (DP=1); prose now source text.  NOT ported: the item renames and the EATEN DOBERMAN scenery (cosmetic).  Note the spelling is PINCHER (earlier comments said PINCHEN).
+
+## 2026-12-10 floor 9 time/darkness (pixel-read 600-700 dpi)
+
+* **220:** `A=1:G=1:FL=9:TM=-2` - the clock starts at **-2**, not 0.  Port started at 0 (wires went dead 2 commands early).  Fixed; `TI=INT(TM/2)` now floors for negatives.
+* **300:** `...IF DK=0 AND TM>24 THEN DT=1`; **320:** `PRINT CHR$(29)"POWER FAILURE! IT'S TOO DARK TO SEE!":DT=2:GOTO390`; **390** (pixel-read) `IF DT=2 THEN 7200` per the existing kidnapped.py comment.  The port had NO darkness mechanic.  Added: with the flashlight off and TM>24, the command prints POWER FAILURE and the next command is fatal (7200/7300).  Both published solutions light the flashlight, so they still replay.
+* **1050:** `3 HOURS PASS`, TM=TM+5 (+1 from 390 = +6) - matched.  **830:** `IF TM<23 -> ELECTROCUTED` - matched; with TM from -2 the wires die after command 25 not 23.
+* Not verified: exactly when 390 tests DT=2 relative to the command (I modelled it as "next command"); whether 24 vs 29 digits misread (24 read once by vision, not cross-checked).

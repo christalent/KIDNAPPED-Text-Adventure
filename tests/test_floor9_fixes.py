@@ -66,6 +66,7 @@ def fresh_engine(location=1):
     engine = Floor9Engine(state)
     engine.on_enter()
     state.location = location
+    state.flashlight_on = True  # source 300: dark after TM>24 unless DK=1
     return state, engine
 
 
@@ -417,3 +418,21 @@ def main():
 
 if __name__ == "__main__":
     sys.exit(main())
+
+
+def test_power_failure_without_flashlight_kills_next_command():
+    """printed 300/320/390: DK=0 AND TM>24 -> POWER FAILURE, then death."""
+    state, engine = fresh_engine(location=9)
+    state.flashlight_on = False
+    engine._turn = 24
+    text, _ = engine.handle_command("LOOK", "")
+    assert "POWER FAILURE! IT'S TOO DARK TO SEE!" in text and state.alive
+    text, _ = engine.handle_command("LOOK", "")
+    assert "KILLED" in text and state.alive is False
+
+
+def test_flashlight_on_prevents_power_failure():
+    state, engine = fresh_engine(location=9)
+    engine._turn = 40
+    text, _ = engine.handle_command("LOOK", "")
+    assert "POWER FAILURE" not in text and state.alive
