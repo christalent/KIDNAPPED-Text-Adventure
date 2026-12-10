@@ -200,13 +200,27 @@ class Floor1Engine:
         if item in self.state.inventory:
             self.state.inventory.remove(item)
         self._room_items.setdefault(self.state.location, []).append(item)
-    def _find_item(self, noun):
+    def _find_item(self, noun, scope="any"):
         """Match a typed noun against the listing's item names.
 
         The original matches on the first three letters for GET and DROP
         and the last three for everything else; the published walkthroughs
         also use short forms such as GET BOOK for SMALL BOOK, so both
         conventions and whole-word matches are accepted here.
+
+        scope says which pool is searched:
+
+          "any"       - the room's items plus what the player carries
+                        (the default; EXAMINE and the other soft verbs
+                        use it)
+          "room"      - only the current room's items.  GET uses this:
+                        the source's GET (printed 480) takes the item
+                        out of the world array when it is picked up, so a
+                        carried item is no longer "here" and a second GET
+                        is refused.
+          "inventory" - only what the player carries.  DROP uses this:
+                        the source's DROP handler (printed 500) scans the
+                        seven carry slots C$(1..7) and nothing else.
         """
         n = (noun or "").strip().upper()
         if not n:
@@ -218,8 +232,14 @@ class Floor1Engine:
         # and still carries it on floor 1, where the listing's rope is
         # the LONG ROPE.  Room-first keeps "GET ROPE" on floor 1 from
         # matching the stale floor-8 ROPE.
-        for pool in (list(self._room_items.get(self.state.location, [])),
-                     list(self.state.inventory)):
+        if scope == "room":
+            pools = (list(self._room_items.get(self.state.location, [])),)
+        elif scope == "inventory":
+            pools = (list(self.state.inventory),)
+        else:
+            pools = (list(self._room_items.get(self.state.location, [])),
+                     list(self.state.inventory))
+        for pool in pools:
             for item in pool:
                 if item == n:
                     return item
@@ -274,7 +294,11 @@ class Floor1Engine:
 
     # -- items ---------------------------------------------------------
     def _orig__do_get(self, noun, loc):
-        item = self._find_item(noun)
+        # GET searches the CURRENT ROOM only.  The source (printed 480)
+        # removes the item from the world array when it is picked up, so
+        # an item the player already carries is no longer "here" and a
+        # second GET is refused.
+        item = self._find_item(noun, scope="room")
         if item is None:
             return "You don't see that here.", False
         if item in FIXED_ITEMS:
@@ -288,7 +312,10 @@ class Floor1Engine:
         return f"You pick up the {item}.", False
 
     def _do_drop(self, noun, loc):
-        item = self._find_item(noun)
+        # DROP searches the CARRY SLOTS only: the source's DROP handler
+        # (printed 500) scans C$(1..7) and nothing else, so an item that
+        # is not carried cannot be dropped.
+        item = self._find_item(noun, scope="inventory")
         if item is None:
             return "You aren't carrying that.", False
         self._drop(item)
