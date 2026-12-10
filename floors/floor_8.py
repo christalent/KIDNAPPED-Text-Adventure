@@ -164,10 +164,30 @@ _ROPE_ROOM = 17
 _TANK_ROOM = 14
 
 
+# Source 7200 / 7300 (same death text as floor 9's electrocution).  The
+# 7000 line itself is a graphics-only banner ("AH" + block glyphs) with no
+# readable message, so it is not reproduced.
+DEATH_7200 = "YOU SEEM TO HAVE GOTTEN YOURSELF KILLED!"
+DEATH_7300 = "TO TRY AGAIN YOU'LL HAVE TO START OVER FROM THE 9TH FLOOR."
+
+# Source 1505, shown after the exits of room 14 while PF=0 (printed 388:
+# ELSEIF(A=14)*(PF=0)THEN1505).
+AQUARIUM_NOTICE = "AQUARIUM IS FULL OF PIRANHA FISH."
+
+
 # --------------------------------------------------------------------
 # Floor 8 Engine
 # --------------------------------------------------------------------
 class Floor8Engine:
+    def _piranha_death(self):
+        """GOTO7000 -> 7200/7300: the player is dead and the game is over."""
+        for attr in ("alive", "game_over"):
+            try:
+                setattr(self.state, attr, attr == "game_over")
+            except Exception:
+                pass
+        return DEATH_7200 + "\n" + DEATH_7300
+
     def __init__(self, state):
         self.state = state
         self._room_items = self._init_items()
@@ -449,6 +469,12 @@ class Floor8Engine:
 
         # ---- PIRANHA (lying in a room, or asleep in the tank) ----
         if item == "PIRANHA":
+            # Source printed 466 (pixel-read, 2026-12-10):
+            #   IF((A=14)*(E$="NHA")*(PF=0))+... THEN7000
+            # Taking a piranha out of the full tank before the pill has
+            # been dropped (PF=0) is fatal: 7000 -> 7200/7300.
+            if loc == _TANK_ROOM and not self.pill_in_tank:
+                return self._piranha_death()
             if "PIRANHA" in room_items:
                 if carry_full(self.state, "PIRANHA"):
                     # Source printed 480: all seven carry slots are full.
@@ -759,4 +785,7 @@ class Floor8Engine:
                     exit_list.append(f"{d} to {t}")
         if exit_list:
             desc += "\n\nExits: " + ", ".join(exit_list) + "."
+        # Source 388 -> 1505: room 14 carries a notice while PF=0.
+        if room_id == _TANK_ROOM and not self.pill_in_tank:
+            desc += "\n" + AQUARIUM_NOTICE
         return desc
