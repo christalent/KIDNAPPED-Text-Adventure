@@ -656,7 +656,7 @@ class Floor9Engine:
                 return "The key is gone."
             has_broom = "LONG BROOM" in self.state.inventory
             if not has_broom:
-                return "YOUR ARM IS TOO SHORT TO REACH IT"
+                return "YOUR ARM IS TOO SHORT TO REACH IT."
             self._key_on_ledge = False
             self._broom_used_for_key = True
             self.state.add_item("KEY ON KEY CHAIN")
