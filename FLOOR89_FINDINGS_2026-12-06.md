@@ -196,3 +196,10 @@ escape cleanly.
 * Ported in `floors/traps.py` (wired into floor 2 and floor 8 `handle_command`); tests in `tests/test_fatal_noun_traps.py`.
 * **Inference, not source:** TOR@58 = ALLIGATOR (Gunness walkthrough), MAN = DOBERMAN.  The source only gives the 3-letter tail, so ANY noun ending MAN/TOR in those rooms kills, as in the original.
 * **Also ported (cae50c4+1):** 41/IRE (floor 5, "the fire roars" - inferred FIRE) and 64/AND (floor 1) -> 7200; room 25 `IRS` + SC=0 -> "STEP IS MISSING! YOU FELL DOWN THE STAIRS" + 7200 (floor 7). Floor-to-room mapping is from the port's room tables, noun targets are inferred (source gives only the 3-letter tail).
+
+## 2026-12-10 floor 6 review
+
+* **JUMP (printed 800)** was too lenient: the port let you jump from ledge 34 with no balloon and refused ledge 36.  Source: from A=34 or A=36 you survive only with `I(25)=1 AND BO=2` (inflated balloon tied to string, carried); otherwise 7100 `YOU LOOK LIKE A PANCAKE!` (death).  Fixed in `Floor6Engine._jump`; both ledges land on floor 5 room 43.  7100's follow-up is read as the 7300 restart text - not pixel-confirmed.
+* **PUT/DROP/GIVE DOLLAR at room 32 (printed 550)** is in verb-code-2 (DROP, PUT, GIVE, PAY).  kidnapped.py folds PUT->DROP before the engine, so the string purchase was unreachable by `PUT DOLLAR`; the Gunness replay only passed because JUMP was lax.  Fixed: noun ending LAR in the store room buys the string for any of PUT/DROP/GIVE/PAY.
+* Port extension kept, not in source: `GO DOWN` from a ledge (608 is `E$="DOW"` = WINDOW, not a direction).
+* Floor 6 vault, balloon inflate/tie (950/835), ledge climbing (610) and gun (960) already matched the source.

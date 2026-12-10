@@ -598,6 +598,13 @@ class Floor6Engine:
             return self._wrap(self._tie(loc, noun))
         if verb == "PAY":
             return self._wrap(self._buy_string(loc, noun))
+        # Printed 550 sits in the verb-code-2 group (DATA 2100/2110: DROP,
+        # PUT, GIVE, PAY), ahead of the plain DROP handler: at room 32 a
+        # noun ending LAR buys the string.  kidnapped.py folds PUT into
+        # DROP before we see it, so catch all four spellings here.
+        if (verb in ("PUT", "DROP", "GIVE") and loc == _STORE_ROOM
+                and noun[-3:] == "LAR"):
+            return self._wrap(self._buy_string(loc, noun))
         if verb == "PUT" and "DOLLAR" in noun:
             return self._wrap(self._buy_string(loc, noun))
 
@@ -672,23 +679,30 @@ class Floor6Engine:
         return "There's no window here."
 
     def _jump(self, loc):
-        """JUMP off the right-hand ledge (room 34) drops to floor 5.
+        """JUMP, source printed 800 (pixel-read, F15 audit round 2):
 
-        With a tied balloon the source prints "BALLOON CARRIES YOU DOWN
-        ONE FLOOR" (handler 800); without one you simply jump.
+            800 IF A=60 OR A=61 OR A=64 THEN 7100 ELSE IF A=34 OR A=36
+                IF I(25)=1 AND BO=2 THEN PRINT"BALLOON CARRIES YOU DOWN
+                ONE FLOOR":A=43:GOTO8000 ELSE 7100
+            7100 PRINT"YOU LOOK LIKE A PANCAKE!"  (then a delay loop)
+
+        From either ledge (34 or 36) you only survive while CARRYING the
+        inflated balloon tied to the string (I(25)=1, BO=2).  Otherwise
+        you hit 7100 and die.  Both ledges land on floor 5, room 43.
+        7100's exit is read as the 7300 restart text (not pixel-confirmed).
         """
-        if loc != _LEDGE_RIGHT:
+        if loc not in (_LEDGE_RIGHT, _LEDGE_LEFT):
             return "There's nothing to jump from here."
+        if not (self.balloon_state == "tied"
+                and self._carrying("INFLATED BALLOON WITH STRING")):
+            return self._vault_death("YOU LOOK LIKE A PANCAKE!")
         landing = SPECIAL_ROOMS.get("floor_5", {}).get("landing_room", 43)
         # The marker has to be the WHOLE result: the dispatcher in
         # kidnapped.py only parses a result that starts with
         # "TRANSITION:floor_N:room", and it suppresses any result that
         # starts with "TRANSITION:" when printing.  The flavour line is
         # kept on the engine for the arrival side to use.
-        if self.balloon_state == "tied":
-            self.last_transition_note = "BALLOON CARRIES YOU DOWN ONE FLOOR"
-        else:
-            self.last_transition_note = "YOU JUMP DOWN TO THE NEXT FLOOR"
+        self.last_transition_note = "BALLOON CARRIES YOU DOWN ONE FLOOR"
         return f"TRANSITION:floor_5:{landing}"
 
     # ------------------------------------------------------------------

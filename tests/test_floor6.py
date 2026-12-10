@@ -221,9 +221,42 @@ def test_inflate_and_tie_need_the_right_things():
     assert "INFLATED BALLOON WITH STRING" in engine.state.inventory
 
 
+def _tie_balloon(engine):
+    # Source printed 800: JUMP only survives with the inflated, string-tied
+    # balloon in hand (I(25)=1 AND BO=2).
+    engine.balloon_state = "tied"
+    engine._add_to_inventory("INFLATED BALLOON WITH STRING")
+
+
+def test_jump_without_tied_balloon_is_fatal_pancake():
+    for loc in (34, 36):
+        engine = make_engine()
+        engine.state.location = loc
+        text, transition = engine.handle_command("JUMP", "")
+        assert "YOU LOOK LIKE A PANCAKE!" in text, text
+        assert not transition and engine.state.alive is False
+
+
+def test_jump_from_ledge_36_with_tied_balloon_transitions():
+    engine = make_engine()
+    engine.state.location = 36
+    _tie_balloon(engine)
+    text, transition = engine.handle_command("JUMP", "")
+    assert transition is True and text == "TRANSITION:floor_5:43", text
+
+
+def test_drop_dollar_in_store_room_buys_string():
+    engine = make_engine()
+    engine.state.location = 32
+    engine._add_to_inventory("DOLLAR")
+    text, _ = engine.handle_command("DROP", "DOLLAR")
+    assert "string" in text.lower() and not engine._carrying("DOLLAR"), text
+
+
 def test_jump_from_ledge_34_transitions_to_floor_5():
     engine = make_engine()
     engine.state.location = 34
+    _tie_balloon(engine)
     text, transition = engine.handle_command("JUMP", "")
     assert transition is True
     # The marker must be the whole result: the dispatcher parses a
