@@ -59,6 +59,7 @@ Cross-floor convention used here (identical to floors 6, 7 and 9):
   * A transition is a text that starts with ``"TRANSITION:floor_N:room"``.
 """
 
+from floors.traps import fatal_noun
 from floors.carry import carry_full, CARRY_FULL_MESSAGE
 
 FLOOR_NUMBER = 8
@@ -249,6 +250,10 @@ class Floor8Engine:
         verb = (verb or "").upper().strip()
         noun = (noun or "").upper().strip()
         loc = self.state.location
+
+        _dead = fatal_noun(self.state, verb, noun)  # printed 466/600
+        if _dead:
+            return self._wrap(_dead)
 
         # Verb spellings that mean the same thing.
         if verb in ("TAKE", "GRAB", "PICK"):
