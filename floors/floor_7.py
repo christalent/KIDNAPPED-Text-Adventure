@@ -39,6 +39,7 @@ TRANSITIONS
     There is no way back up: the chain runs 9 -> 8 -> 7 -> 6 -> 5.
 """
 
+from floors.traps import stair_fall
 from floors.carry import carry_full, CARRY_FULL_MESSAGE
 
 FLOOR_NUMBER = 7
@@ -220,6 +221,11 @@ class Floor7Engine:
             first, rest = verb.split(None, 1)
             noun = (rest + " " + noun).strip()
             verb = first
+        # printed 600: CLIMB/GO/ENTER + a noun ending IRS in room 25 with the
+        # stair step still missing (SC=0) is fatal.
+        _fall = stair_fall(self.state, verb, noun, self.stairs_fixed)
+        if _fall:
+            return (_fall, False)
         result = self._dispatch(verb, noun)
         if isinstance(result, tuple):
             return result

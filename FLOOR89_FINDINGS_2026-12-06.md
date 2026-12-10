@@ -195,4 +195,4 @@ escape cleanly.
 * **600 (D(B)=3 = CLIMB/GO/ENTER):** `(A=16,MAN)+(A=58,TOR) -> 7000`, `(A=41,IRE)+(A=64,AND) -> 7200`, `A=25,IRS,SC=0 -> "STEP IS MISSING"` (pixel-read, 800 dpi).
 * Ported in `floors/traps.py` (wired into floor 2 and floor 8 `handle_command`); tests in `tests/test_fatal_noun_traps.py`.
 * **Inference, not source:** TOR@58 = ALLIGATOR (Gunness walkthrough), MAN = DOBERMAN.  The source only gives the 3-letter tail, so ANY noun ending MAN/TOR in those rooms kills, as in the original.
-* **NOT ported:** 41/IRE and 64/AND (-> 7200), and the room-25 stair fall for CLIMB/GO/ENTER.
+* **Also ported (cae50c4+1):** 41/IRE (floor 5, "the fire roars" - inferred FIRE) and 64/AND (floor 1) -> 7200; room 25 `IRS` + SC=0 -> "STEP IS MISSING! YOU FELL DOWN THE STAIRS" + 7200 (floor 7). Floor-to-room mapping is from the port's room tables, noun targets are inferred (source gives only the 3-letter tail).

@@ -62,6 +62,7 @@ WALKTHROUGH REPLAY
     the magazine.  See audit/FLOORS_1_5_SOURCE_HANDLERS.md.
 """
 
+from floors.traps import fatal_noun
 from floors.carry import carry_full, CARRY_FULL_MESSAGE
 
 FLOOR_NUMBER = 1
@@ -384,6 +385,9 @@ class Floor1Engine:
     def handle_command(self, verb, noun):
         verb = (verb or "").upper()
         noun = (noun or "").upper()
+        _dead = fatal_noun(self.state, verb, noun)  # printed 466/600
+        if _dead:
+            return _dead, False
         if verb in ("LOOK", "L"):
             return self._look(), False
         if verb in ("INVENTORY", "INV", "I"):

@@ -77,6 +77,7 @@ room 43 and Gunness at the same room, then they diverge and rejoin.
     book.  FR=2 afterwards means the knitted suit is being worn.
 """
 
+from floors.traps import fatal_noun
 from floors.carry import carry_full, CARRY_FULL_MESSAGE
 
 FLOOR_NUMBER = 5
@@ -421,6 +422,9 @@ class Floor5Engine:
     def handle_command(self, verb, noun):
         verb = (verb or "").upper()
         noun = (noun or "").upper()
+        _dead = fatal_noun(self.state, verb, noun)  # printed 466/600
+        if _dead:
+            return _dead, False
         if verb in ("LOOK", "L"):
             return self._look(), False
         if verb in ("INVENTORY", "INV", "I"):

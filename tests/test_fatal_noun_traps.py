@@ -51,6 +51,32 @@ def test_floor8_wrong_room_or_verb_not_fatal():
         assert st.alive
 
 
+def test_floor5_fire_and_floor1_and_are_7200_traps():
+    for fl, room, noun in ((5, 41, "FIRE"), (1, 64, "SAND")):
+        for verb in ("CLIMB", "GO", "ENTER"):
+            st, e = w.make_engine(fl); st.location = room
+            out = _t(e.handle_command(verb, noun))
+            assert DEATH_7200 in out and st.alive is False, (fl, verb, out)
+    st, e = w.make_engine(5); st.location = 41
+    assert DEATH_7200 not in _t(e.handle_command("GET", "FIRE"))
+
+
+def test_floor7_stairs_fall_only_while_step_missing():
+    from floors.floor_7 import Floor7Engine
+    from floors.traps import STAIR_FALL
+    class S:
+        location = 25; floor = 7; inventory = []; alive = True; game_over = False
+        def add_item(self, i): self.inventory.append(i)
+        def remove_item(self, i): self.inventory.remove(i)
+    for verb in ("CLIMB", "GO", "ENTER"):
+        st = S(); e = Floor7Engine(st)
+        out = _t(e.handle_command(verb, "STAIRS"))
+        assert STAIR_FALL in out and DEATH_7200 in out and st.alive is False, out
+    st = S(); e = Floor7Engine(st); e.stairs_fixed = True
+    out = _t(e.handle_command("CLIMB", "STAIRS"))
+    assert STAIR_FALL not in out and st.alive
+
+
 if __name__ == "__main__":
     for n, f in sorted(globals().items()):
         if n.startswith("test_"): f(); print("PASS", n)

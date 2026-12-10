@@ -19,6 +19,10 @@ GET_VERBS = ("GET", "TAKE", "GRAB", "PICK")
 MOVE_VERBS = ("CLIMB", "GO", "ENTER")   # D(B)=3
 GET_TRAPS = ((17, "MAN"), (58, "TOR"))
 MOVE_TRAPS = ((16, "MAN"), (58, "TOR"))
+# printed 600 second clause -> 7200 (same death text): fire on floor 5 room 41
+# (IRE = FIRE, "the fire roars"), room 64 on floor 1 (AND).
+MOVE_TRAPS_7200 = ((41, "IRE"), (64, "AND"))
+STAIR_FALL = "STEP IS MISSING! YOU FELL DOWN THE STAIRS"
 
 
 def fatal_noun(state, verb, noun):
@@ -26,7 +30,8 @@ def fatal_noun(state, verb, noun):
     verb = (verb or "").upper().strip()
     e = (noun or "").upper().strip()[-3:]
     a = state.location
-    table = GET_TRAPS if verb in GET_VERBS else MOVE_TRAPS if verb in MOVE_VERBS else ()
+    table = (GET_TRAPS if verb in GET_VERBS
+             else MOVE_TRAPS + MOVE_TRAPS_7200 if verb in MOVE_VERBS else ())
     if (a, e) in table:
         for attr, val in (("alive", False), ("game_over", True)):
             try:
@@ -34,4 +39,19 @@ def fatal_noun(state, verb, noun):
             except Exception:
                 pass
         return DEATH_7200 + "\n" + DEATH_7300
+    return None
+
+
+def stair_fall(state, verb, noun, stairs_fixed):
+    """printed 600: A=25, E$="IRS", SC=0 -> STEP IS MISSING ... GOTO7200."""
+    verb = (verb or "").upper().strip()
+    if (verb in MOVE_VERBS and state.location == 25
+            and (noun or "").upper().strip()[-3:] == "IRS"
+            and not stairs_fixed):
+        for attr, val in (("alive", False), ("game_over", True)):
+            try:
+                setattr(state, attr, val)
+            except Exception:
+                pass
+        return STAIR_FALL + "\n" + DEATH_7200 + "\n" + DEATH_7300
     return None
