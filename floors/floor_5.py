@@ -463,8 +463,9 @@ class Floor5Engine:
         self.flags["doused"] = True
         self.flags["soaked"] = True
         self.flags.pop("clothed", None)
-        return ("The sprinklers go off. The fire dies in a hiss of steam, and you are\n"
-                "soaked through - your clothes are ruined. You strip them off."), False
+        # printed 710 (pixel-read 700 dpi), verbatim:
+        return ("SPRINKLER TURNED ON. FIRE OUT. BUT YOUR CLOTHES ARE VERY WET.\n"
+                "YOU TAKE THEM OFF. YOU ARE NOW NAKED."), False
 
     def _v_push(self, noun, loc):
         """PUSH and PRESS are the same action (DATA object: PUSH BUTTON ON WALL)."""

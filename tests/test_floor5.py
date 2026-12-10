@@ -161,7 +161,7 @@ def test_takeable_items_in_correct_rooms():
 def test_button_douses_fire_and_is_one_time():
     state, engine = fresh_engine(location=42)
     text, _ = cmd(engine, "PRESS", "BUTTON")
-    assert "sprinklers" in text.lower(), text
+    assert "sprinkler turned on" in text.lower(), text
     assert engine.flags.get("doused") is True
     assert engine.flags.get("soaked") is True
     assert "clothed" not in engine.flags

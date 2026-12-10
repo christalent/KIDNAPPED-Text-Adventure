@@ -215,3 +215,5 @@ escape cleanly.
 * **300:** `...IF DK=0 AND TM>24 THEN DT=1`; **320:** `PRINT CHR$(29)"POWER FAILURE! IT'S TOO DARK TO SEE!":DT=2:GOTO390`; **390** (pixel-read) `IF DT=2 THEN 7200` per the existing kidnapped.py comment.  The port had NO darkness mechanic.  Added: with the flashlight off and TM>24, the command prints POWER FAILURE and the next command is fatal (7200/7300).  Both published solutions light the flashlight, so they still replay.
 * **1050:** `3 HOURS PASS`, TM=TM+5 (+1 from 390 = +6) - matched.  **830:** `IF TM<23 -> ELECTROCUTED` - matched; with TM from -2 the wires die after command 25 not 23.
 * Not verified: exactly when 390 tests DT=2 relative to the command (I modelled it as "next command"); whether 24 vs 29 digits misread (24 read once by vision, not cross-checked).
+
+* **Floor 5 line 710 (room 42 sprinkler):** logic already ported; message text was invented, now verbatim ("SPRINKLER TURNED ON. FIRE OUT. BUT YOUR CLOTHES ARE VERY WET. YOU TAKE THEM OFF. YOU ARE NOW NAKED.").  Item 57 rename to WET CLOTHES not ported.
