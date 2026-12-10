@@ -219,3 +219,10 @@ escape cleanly.
 * **Floor 5 line 710 (room 42 sprinkler):** logic already ported; message text was invented, now verbatim ("SPRINKLER TURNED ON. FIRE OUT. BUT YOUR CLOTHES ARE VERY WET. YOU TAKE THEM OFF. YOU ARE NOW NAKED.").  Item 57 rename to WET CLOTHES not ported.
 
 * **Floor 5 stairs (printed 612):** `IF E$="IRS" IF A=25/44/62 THEN A=A+1:GOTO8000` - no FR/clothing test.  The port's naked-player stairs refusal had no source line (only the walkthroughs, which knit anyway); removed 2026-12-10 at Chris's direction.  Walkthroughs (Gunness/Atari) both KNIT CLOTHES before CLIMB STAIRS, so published routes are unchanged.
+
+## 2026-12-10 message sweep, pages 4-5 (pixel-read)
+
+* **7000** is NOT graphics-only: it prints the banner, then `YOU DIE A HORRIBLE AND GRIZZLY DEATH, YOUR BODY TORN TO SHREDS.` and `GOTO7300` (skips 7200).  MAN/TOR traps and the early GET PIRANHA now use this text; 41/IRE, 64/AND and the stair fall (-> 7200) keep "KILLED!".
+* **7100** = `YOU NOW LOOK LIKE A PANCAKE!` (no GOTO; falls into 7200/7300).  Port had "YOU LOOK LIKE...".
+* **1500** spells it `VISCIOUS` (source misspelling) - port had VISCOUS.
+* Subagent (MiniMax Flash, Tesseract-assisted) transcribed pages 4-5; port strings still to be diffed: floor 3 Hyde text, 985/990/993/995 rope/plant texts, 1530/1540 pool texts, 5000 YOU NEED A KEY, 6000 OUT. YOU'VE MADE IT.

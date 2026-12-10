@@ -10,9 +10,12 @@ printed 600 (D(B)=3 = CLIMB / GO / ENTER, DATA 2110 code 3):
     IF D(B)<>3 THEN620 ELSE IF((A=16)*(E$="MAN"))+((A=58)*(E$="TOR"))
     THEN7000 ELSE IF((A=41)*(E$="IRE"))+((A=64)*(E$="AND"))THEN7200 ...
 (Only the MAN/TOR clauses are ported; 41/IRE and 64/AND are not.)
-Line 7000 is a graphics-only banner; the text comes from 7200/7300.
+Line 7000 prints a graphic banner, then (pixel-read 2026-12-10)
+"YOU DIE A HORRIBLE AND GRIZZLY DEATH, YOUR BODY TORN TO SHREDS." and
+GOTO7300 (skipping 7200).  7200 is the "KILLED!" line used by 41/IRE etc.
 """
 DEATH_7200 = "YOU SEEM TO HAVE GOTTEN YOURSELF KILLED!"
+DEATH_7000 = "YOU DIE A HORRIBLE AND GRIZZLY DEATH, YOUR BODY TORN TO SHREDS."  # printed 7000 text, then GOTO7300
 DEATH_7300 = "TO TRY AGAIN YOU'LL HAVE TO START OVER FROM THE 9TH FLOOR."
 
 GET_VERBS = ("GET", "TAKE", "GRAB", "PICK")
@@ -33,12 +36,13 @@ def fatal_noun(state, verb, noun):
     table = (GET_TRAPS if verb in GET_VERBS
              else MOVE_TRAPS + MOVE_TRAPS_7200 if verb in MOVE_VERBS else ())
     if (a, e) in table:
+        text = DEATH_7200 if (a, e) in MOVE_TRAPS_7200 else DEATH_7000
         for attr, val in (("alive", False), ("game_over", True)):
             try:
                 setattr(state, attr, val)
             except Exception:
                 pass
-        return DEATH_7200 + "\n" + DEATH_7300
+        return text + "\n" + DEATH_7300
     return None
 
 

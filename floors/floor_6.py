@@ -684,18 +684,18 @@ class Floor6Engine:
             800 IF A=60 OR A=61 OR A=64 THEN 7100 ELSE IF A=34 OR A=36
                 IF I(25)=1 AND BO=2 THEN PRINT"BALLOON CARRIES YOU DOWN
                 ONE FLOOR":A=43:GOTO8000 ELSE 7100
-            7100 PRINT"YOU LOOK LIKE A PANCAKE!"  (then a delay loop)
+            7100 PRINT"YOU NOW LOOK LIKE A PANCAKE!" (falls into 7200/7300)
 
         From either ledge (34 or 36) you only survive while CARRYING the
         inflated balloon tied to the string (I(25)=1, BO=2).  Otherwise
         you hit 7100 and die.  Both ledges land on floor 5, room 43.
-        7100's exit is read as the 7300 restart text (not pixel-confirmed).
+        7100 has no GOTO; it falls through to 7200/7300 (pixel-read).
         """
         if loc not in (_LEDGE_RIGHT, _LEDGE_LEFT):
             return "There's nothing to jump from here."
         if not (self.balloon_state == "tied"
                 and self._carrying("INFLATED BALLOON WITH STRING")):
-            return self._vault_death("YOU LOOK LIKE A PANCAKE!")
+            return self._vault_death("YOU NOW LOOK LIKE A PANCAKE!", VAULT_DEATH_7200)
         landing = SPECIAL_ROOMS.get("floor_5", {}).get("landing_room", 43)
         # The marker has to be the WHOLE result: the dispatcher in
         # kidnapped.py only parses a result that starts with

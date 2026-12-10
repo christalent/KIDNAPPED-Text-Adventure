@@ -168,6 +168,7 @@ _TANK_ROOM = 14
 # Source 7200 / 7300 (same death text as floor 9's electrocution).  The
 # 7000 line itself is a graphics-only banner ("AH" + block glyphs) with no
 # readable message, so it is not reproduced.
+DEATH_7000 = "YOU DIE A HORRIBLE AND GRIZZLY DEATH, YOUR BODY TORN TO SHREDS."
 DEATH_7200 = "YOU SEEM TO HAVE GOTTEN YOURSELF KILLED!"
 DEATH_7300 = "TO TRY AGAIN YOU'LL HAVE TO START OVER FROM THE 9TH FLOOR."
 
@@ -187,7 +188,7 @@ class Floor8Engine:
                 setattr(self.state, attr, attr == "game_over")
             except Exception:
                 pass
-        return DEATH_7200 + "\n" + DEATH_7300
+        return DEATH_7000 + "\n" + DEATH_7300  # 7000 -> GOTO7300
 
     def __init__(self, state):
         self.state = state
@@ -398,7 +399,7 @@ class Floor8Engine:
             return f"You can't go {direction} from here."
         # Source line 388 (audit/F15_ROUND4_LISTING_FINDINGS.md:160) and line 1500:
         #   IF(A=16)AND(DP=0)THEN1500
-        #   1500 PRINT"THERE IS A PATH EAST, BUT A VISCOUS, SNARLING DOBERMAN
+        #   1500 PRINT"THERE IS A PATH EAST, BUT A VISCIOUS, SNARLING DOBERMAN
         #        BLOCKS YOUR WAY.":GOTO390
         #
         # DP is the DOBERMAN flag, not the piranha flag.  Source line 545
@@ -411,7 +412,7 @@ class Floor8Engine:
         # source's text names the Doberman - not a "viscous, sharp
         # invertebrate".
         if loc == 16 and direction in ("E", "EAST") and not self.doberman_dead:
-            return ("THERE IS A PATH EAST, BUT A VISCOUS, SNARLING DOBERMAN "
+            return ("THERE IS A PATH EAST, BUT A VISCIOUS, SNARLING DOBERMAN "
                     "BLOCKS YOUR WAY.")
         if isinstance(next_target, str):
             # No directional exit leaves floor 8 (the rope crossing is a

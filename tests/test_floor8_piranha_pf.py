@@ -2,7 +2,7 @@
 """Floor 8: source printed 466 (fatal early GET PIRANHA) and 388->1505 (PF=0 notice)."""
 import os, sys
 sys.path.insert(0, os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
-from floors.floor_8 import Floor8Engine, AQUARIUM_NOTICE, DEATH_7200
+from floors.floor_8 import Floor8Engine, AQUARIUM_NOTICE, DEATH_7000
 
 
 class State:
@@ -26,7 +26,7 @@ def _text(r):
 def test_early_get_piranha_is_fatal():
     st, e = engine()
     out = _text(e.handle_command("GET", "PIRANHA"))
-    assert DEATH_7200 in out, out
+    assert DEATH_7000 in out, out
     assert st.alive is False and st.game_over is True
     assert "PIRANHA" not in st.inventory
 
@@ -46,7 +46,7 @@ def test_get_piranha_after_pill_is_safe():
     st.inventory.append("SLEEPING PILL")
     e.handle_command("DROP", "PILL")
     out = _text(e.handle_command("GET", "PIRANHA"))
-    assert DEATH_7200 not in out and st.alive and "PIRANHA" in st.inventory, out
+    assert DEATH_7000 not in out and st.alive and "PIRANHA" in st.inventory, out
 
 
 if __name__ == "__main__":

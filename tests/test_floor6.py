@@ -233,7 +233,7 @@ def test_jump_without_tied_balloon_is_fatal_pancake():
         engine = make_engine()
         engine.state.location = loc
         text, transition = engine.handle_command("JUMP", "")
-        assert "YOU LOOK LIKE A PANCAKE!" in text, text
+        assert "YOU NOW LOOK LIKE A PANCAKE!" in text, text
         assert not transition and engine.state.alive is False
 
 

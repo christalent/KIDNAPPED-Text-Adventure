@@ -405,7 +405,7 @@ if __name__ == "__main__":
 def test_east_path_from_16_is_blocked_until_the_piranha_is_dead():
     """Source line 388: room 16's east path is gated on DP (piranha alive).
 
-    `IF(A=16)AND(DP=0)THEN1500` prints "THERE IS A PATH EAST, BUT A VISCOUS,
+    `IF(A=16)AND(DP=0)THEN1500` prints "THERE IS A PATH EAST, BUT A VISCIOUS,
     SHARP INVERMIN... BLOCKS YOUR WAY."  Line 545 sets DP=1 when the piranha
     is dropped in room 16, which is what opens the path.
     """
@@ -414,7 +414,7 @@ def test_east_path_from_16_is_blocked_until_the_piranha_is_dead():
     text, _ = engine.handle_command("E", "")
     assert state.location == 16, (
         "east out of room 16 must be blocked while the piranha is alive")
-    assert "invertebrate" in text.lower() or "viscous" in text.lower(), (
+    assert "invertebrate" in text.lower() or "viscious" in text.lower(), (
         f"the blocked path must print the source message, got {text!r}")
 
     # Drop the piranha in room 16 -> the piranha dies -> DP=1 -> east opens.
