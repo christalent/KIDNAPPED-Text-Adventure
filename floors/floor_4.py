@@ -84,6 +84,8 @@ WALKTHROUGH REPLAY
     having read a book.  BR (book read) is a separate flag, set at 696.
 """
 
+from floors.carry import carry_full, CARRY_FULL_MESSAGE
+
 FLOOR_NUMBER = 4
 NEXT_FLOOR_DOWN = 3
 ENTRY_ROOM = 45
@@ -223,11 +225,22 @@ class Floor4Engine:
         return item in self.state.inventory
 
     def _take(self, item):
+        """Take an item.  Returns False if the player is already
+        carrying seven things, in which case the item stays put.
+
+        Source printed 480 scans seven carry slots and, if none is
+        free, the loop falls out into the verb dispatch chain and lands
+        on printed 1000:
+        PRINT"YOU CAN'T DO THAT NOW."
+        """
+        if carry_full(self.state, item):
+            return False
         items = self._room_items.setdefault(self.state.location, [])
         if item in items:
             items.remove(item)
         if item not in self.state.inventory:
             self.state.inventory.append(item)
+        return True
     def _drop(self, item):
         if item in self.state.inventory:
             self.state.inventory.remove(item)
@@ -305,7 +318,12 @@ class Floor4Engine:
             return "You don't see that here.", False
         if item in FIXED_ITEMS:
             return f"The {item} is fixed in place.", False
-        self._take(item)
+        if not self._take(item):
+            # Source printed 480: all seven carry slots are full, so the
+            # GET finds no free slot.  The loop falls out into the verb
+            # dispatch chain and lands on printed 1000:
+            # PRINT"YOU CAN'T DO THAT NOW."
+            return CARRY_FULL_MESSAGE, False
         return f"You pick up the {item}.", False
 
     def _do_drop(self, noun, loc):
@@ -488,4 +506,3 @@ class Floor4Engine:
         if not self.flags.get("umbrella_open"):
             return ("Jumping without the umbrella would kill you. Open the umbrella first."), False
         return ("TRANSITION:floor_3:52", True)
-

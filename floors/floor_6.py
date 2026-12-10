@@ -80,6 +80,8 @@ UNRESOLVED / PENDING
 * The exact floor-5 landing room is marked in ``SPECIAL_ROOMS`` below.
 """
 
+from floors.carry import carry_full, CARRY_FULL_MESSAGE
+
 FLOOR_NUMBER = 6
 NEXT_FLOOR_DOWN = 5
 
@@ -363,12 +365,21 @@ class Floor6Engine:
         return text, text.startswith("TRANSITION:")
 
     def _add_to_inventory(self, item):
+        """Add an item to the player's inventory.
+
+        Returns False if the seven carry slots are full - source printed
+        480 falls out into the dispatch chain and lands on printed 1000
+        in that case.
+        """
+        if carry_full(self.state, item):
+            return False
         add = getattr(self.state, "add_item", None)
         if callable(add):
             add(item)
         inv = getattr(self.state, "inventory", None)
         if inv is not None and item not in inv:
             inv.append(item)
+        return True
 
     def _remove_from_inventory(self, item):
         remove = getattr(self.state, "remove_item", None)
@@ -711,6 +722,8 @@ class Floor6Engine:
                 return "You already have the balloon tied to a string."
             if "LARGE DEFLATED BALLOON" not in room_items:
                 return "No balloon here."
+            if carry_full(self.state, "LARGE DEFLATED BALLOON"):
+                return CARRY_FULL_MESSAGE
             room_items.remove("LARGE DEFLATED BALLOON")
             self._room_items[loc] = room_items
             self._add_to_inventory("LARGE DEFLATED BALLOON")
@@ -718,6 +731,8 @@ class Floor6Engine:
 
         if "STRING" in noun and "VENDING" not in noun and "SIGN" not in noun:
             if self.string_bought and "LONG STRING" in room_items:
+                if carry_full(self.state, "LONG STRING"):
+                    return CARRY_FULL_MESSAGE
                 room_items.remove("LONG STRING")
                 self._room_items[loc] = room_items
                 self._add_to_inventory("LONG STRING")
@@ -730,6 +745,9 @@ class Floor6Engine:
             return f"No {noun} here."
         if item in FIXED_ITEMS:
             return f"The {item} can't be taken - it's fixed in place."
+        if carry_full(self.state, item):
+            # Source printed 480: all seven carry slots are full.
+            return CARRY_FULL_MESSAGE
         room_items.remove(item)
         self._room_items[loc] = room_items
         self._add_to_inventory(item)

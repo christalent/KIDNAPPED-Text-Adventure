@@ -9,6 +9,10 @@ import sys
 import importlib
 import argparse
 
+# The source's carry limit is house-wide; it lives in floors/carry.py so
+# the floor modules can share it without importing this one.
+from floors.carry import CARRY_SLOTS, CARRY_FULL_MESSAGE, carry_full
+
 
 class GameState:
     def __init__(self, floor=9):
@@ -19,19 +23,46 @@ class GameState:
         self.alive = True
         self.pm_scared = False
 
+    # The source has exactly seven carry slots:
+    #   printed 480  FOR K=1 TO 7:IF C$(K)="" THEN C$(K)=A$(J):...
+    #   printed 394  PRINT"YOU ARE CARRYING:":FOR K=1 TO 7:PRINT...C$(K)
+    # and when all seven are full the GET falls out of printed 480 into
+    # the verb dispatch chain, which has no GET branch, and lands on
+    #   printed 1000  PRINT"YOU CAN'T DO THAT NOW.":GOTO390
+    # so the item stays where it was and the game continues.
+    # The constants live in floors/carry.py so the floor modules can
+    # share them without importing this module.
+    CARRY_SLOTS = CARRY_SLOTS
+    CARRY_FULL_MESSAGE = CARRY_FULL_MESSAGE
+
     def add_item(self, item):
         # The source stores each item in a single slot, so taking the
         # same thing twice cannot stack two copies.  Dedupe here: the
         # test fakes already did this, and a mismatch between the fake
         # and the real GameState was masking double-adds.
+        #
+        # The seven-slot cap is enforced too: with every slot full the
+        # source's GET finds no free slot and lands on printed 1000.
         if item in self.inventory:
-            return
+            return False
+        if len(self.inventory) >= self.CARRY_SLOTS:
+            return False
         self.inventory.append(item)
         print(f"  → You now have: {item}")
+        return True
 
     def remove_item(self, item):
         if item in self.inventory:
             self.inventory.remove(item)
+
+    def carrying_full(self, item=None):
+        """True if a new item cannot be taken.
+
+        Re-taking something already carried is not blocked: the
+        source's C$(K) lookup finds the existing slot first, so it
+        never needs a free one.
+        """
+        return carry_full(self, item)
 
     def show_inventory(self):
         if not self.inventory:

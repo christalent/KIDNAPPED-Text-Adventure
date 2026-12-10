@@ -39,6 +39,8 @@ TRANSITIONS
     There is no way back up: the chain runs 9 -> 8 -> 7 -> 6 -> 5.
 """
 
+from floors.carry import carry_full, CARRY_FULL_MESSAGE
+
 FLOOR_NUMBER = 7
 NEXT_FLOOR_DOWN = 6
 
@@ -291,6 +293,10 @@ class Floor7Engine:
             return "Get what?"
         match = self._match_item(noun, self.room_items.get(loc, []))
         if match:
+            if carry_full(self.state, match):
+                # Source printed 480: all seven carry slots are full, so
+                # the GET finds no free slot and lands on printed 1000.
+                return CARRY_FULL_MESSAGE
             self.room_items[loc].remove(match)
             self.state.add_item(match)
             return "You take the {0}.".format(match)

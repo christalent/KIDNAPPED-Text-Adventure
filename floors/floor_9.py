@@ -55,6 +55,8 @@ Note: room 12 ("ON A VERY NARROW LEDGE.") is deliberately NOT here. It is
 a verb-only special room: it is on no map and in neither walkthrough.
 """
 
+from floors.carry import carry_full, CARRY_FULL_MESSAGE
+
 FLOOR_NUMBER = 9
 NEXT_FLOOR_DOWN = 8
 
@@ -674,6 +676,11 @@ class Floor9Engine:
         items = self._room_items.get(loc, [])
         if t not in items:
             return f"No {t} here."
+        if carry_full(self.state, t):
+            # Source printed 480: all seven carry slots are full, so the
+            # GET finds no free slot, the item stays put, and the player
+            # gets printed 1000.
+            return CARRY_FULL_MESSAGE
         items.remove(t)
         self._room_items[loc] = items
         self.state.add_item(t)

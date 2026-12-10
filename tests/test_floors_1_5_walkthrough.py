@@ -104,7 +104,10 @@ def run_route(label, route):
                 failures.append(
                     "step %d (%s %s): transition flag not set" % (index, verb, noun))
             else:
-                carried = list(state.inventory)
+                # Source line 8000 (every descent): FOR G=1 TO 7:C$(G)="":NEXT
+                # -- the carry array is emptied on each floor change, so
+                # nothing is carried between floors.  kidnapped.py does the same.
+                carried = []
                 floor = expect[1]
                 state, engine = make_engine(floor, carried)
                 state.location = expect[2]

@@ -57,6 +57,8 @@ WALKTHROUGH REPLAY
     the magazine.  See audit/FLOORS_1_5_SOURCE_HANDLERS.md.
 """
 
+from floors.carry import carry_full, CARRY_FULL_MESSAGE
+
 FLOOR_NUMBER = 2
 NEXT_FLOOR_DOWN = 1
 ENTRY_ROOM = 58
@@ -185,11 +187,22 @@ class Floor2Engine:
         return item in self.state.inventory
 
     def _take(self, item):
+        """Take an item.  Returns False if the player is already
+        carrying seven things, in which case the item stays put.
+
+        Source printed 480 scans seven carry slots and, if none is
+        free, the loop falls out into the verb dispatch chain and lands
+        on printed 1000:
+        PRINT"YOU CAN'T DO THAT NOW."
+        """
+        if carry_full(self.state, item):
+            return False
         items = self._room_items.setdefault(self.state.location, [])
         if item in items:
             items.remove(item)
         if item not in self.state.inventory:
             self.state.inventory.append(item)
+        return True
     def _drop(self, item):
         if item in self.state.inventory:
             self.state.inventory.remove(item)
@@ -267,7 +280,12 @@ class Floor2Engine:
             return "You don't see that here.", False
         if item in FIXED_ITEMS:
             return f"The {item} is fixed in place.", False
-        self._take(item)
+        if not self._take(item):
+            # Source printed 480: all seven carry slots are full, so the
+            # GET finds no free slot.  The loop falls out into the verb
+            # dispatch chain and lands on printed 1000:
+            # PRINT"YOU CAN'T DO THAT NOW."
+            return CARRY_FULL_MESSAGE, False
         return f"You pick up the {item}.", False
 
     def _do_drop(self, noun, loc):
@@ -427,4 +445,3 @@ class Floor2Engine:
         if "STAIR" in noun:
             return ("TRANSITION:floor_1:63", True)
         return self._orig__v_go(noun, loc)
-

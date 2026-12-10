@@ -59,6 +59,8 @@ Cross-floor convention used here (identical to floors 6, 7 and 9):
   * A transition is a text that starts with ``"TRANSITION:floor_N:room"``.
 """
 
+from floors.carry import carry_full, CARRY_FULL_MESSAGE
+
 FLOOR_NUMBER = 8
 NEXT_FLOOR_DOWN = 7
 
@@ -329,13 +331,21 @@ class Floor8Engine:
     def _add_to_inventory(self, item):
         """Add an item to the player's inventory (tolerates either a
         real GameState with add_item/remove_item or a plain test double
-        that only carries an inventory list)."""
+        that only carries an inventory list).
+
+        Returns False if the seven carry slots are full - source printed
+        480 falls out into the dispatch chain and lands on printed 1000
+        in that case.
+        """
+        if carry_full(self.state, item):
+            return False
         add = getattr(self.state, "add_item", None)
         if callable(add):
             add(item)
         inv = getattr(self.state, "inventory", None)
         if inv is not None and item not in inv:
             inv.append(item)
+        return True
 
     def _remove_from_inventory(self, item):
         """Remove an item from the player's inventory."""
@@ -411,6 +421,9 @@ class Floor8Engine:
         # ---- SLEEPING PILL (room 16) ----
         if item == "SLEEPING PILL":
             if "SLEEPING PILL" in room_items:
+                if carry_full(self.state, "SLEEPING PILL"):
+                    # Source printed 480: all seven carry slots are full.
+                    return CARRY_FULL_MESSAGE
                 room_items.remove("SLEEPING PILL")
                 self._room_items[loc] = room_items
                 self._add_to_inventory("SLEEPING PILL")
@@ -423,6 +436,9 @@ class Floor8Engine:
         # ---- ROPE (room 15) ----
         if item == "ROPE":
             if "ROPE" in room_items:
+                if carry_full(self.state, "ROPE"):
+                    # Source printed 480: all seven carry slots are full.
+                    return CARRY_FULL_MESSAGE
                 room_items.remove("ROPE")
                 self._room_items[loc] = room_items
                 self._add_to_inventory("ROPE")
@@ -433,6 +449,9 @@ class Floor8Engine:
         # ---- PIRANHA (lying in a room, or asleep in the tank) ----
         if item == "PIRANHA":
             if "PIRANHA" in room_items:
+                if carry_full(self.state, "PIRANHA"):
+                    # Source printed 480: all seven carry slots are full.
+                    return CARRY_FULL_MESSAGE
                 room_items.remove("PIRANHA")
                 self._room_items[loc] = room_items
                 self._add_to_inventory("PIRANHA")
@@ -453,6 +472,9 @@ class Floor8Engine:
         # Generic: any other item lying in the room.
         for candidate in list(room_items):
             if noun.lower() in candidate.lower() or candidate.lower() in noun.lower():
+                if carry_full(self.state, "candidate"):
+                    # Source printed 480: all seven carry slots are full.
+                    return CARRY_FULL_MESSAGE
                 room_items.remove(candidate)
                 self._room_items[loc] = room_items
                 self._add_to_inventory(candidate)
