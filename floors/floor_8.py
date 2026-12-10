@@ -531,10 +531,7 @@ class Floor8Engine:
                 # Into the aquarium. The pill is spent; the piranha sleeps.
                 self.pill_in_tank = True
                 self.piranha_asleep = True
-                return ("You drop the SLEEPING PILL into the aquarium. It "
-                        "sinks through the green water and settles on the "
-                        "gravel. Something at the bottom of the tank stops "
-                        "moving.")
+                return "YOU DROP PILL IN THE AQUARIUM"  # printed 540
             self._room_items.setdefault(loc, []).append("SLEEPING PILL")
             return "You drop the SLEEPING PILL on the floor."
 
@@ -552,8 +549,7 @@ class Floor8Engine:
                 # DOBERMAN flag that unblocks the east path out of room
                 # 16.  The piranha is what dies, of overeating.
                 self.doberman_dead = True
-                return ("You drop the piranha on the office floor. It hits "
-                        "the carpet and lies still, out of your hands.")
+                return "PIRANHA DEVOURS DOBERMAN PINCHER THEN DIES OF OVEREATING"  # printed 545
             return ("You drop the piranha. It flops once and goes stiff on "
                     "the floor.")
 

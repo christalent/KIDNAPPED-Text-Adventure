@@ -203,3 +203,8 @@ escape cleanly.
 * **PUT/DROP/GIVE DOLLAR at room 32 (printed 550)** is in verb-code-2 (DROP, PUT, GIVE, PAY).  kidnapped.py folds PUT->DROP before the engine, so the string purchase was unreachable by `PUT DOLLAR`; the Gunness replay only passed because JUMP was lax.  Fixed: noun ending LAR in the store room buys the string for any of PUT/DROP/GIVE/PAY.
 * Port extension kept, not in source: `GO DOWN` from a ledge (608 is `E$="DOW"` = WINDOW, not a direction).
 * Floor 6 vault, balloon inflate/tie (950/835), ledge climbing (610) and gun (960) already matched the source.
+
+## 2026-12-10 floor 8 second pass (printed 540 / 545, pixel-read 700 dpi)
+
+* 540: `A=14, E$="ILL"` -> `YOU DROP PILL IN THE AQUARIUM`, PF=1, pill vanishes (K3=15), tank piranha renamed `SLEEPING PIRANHA`.  Port logic matched; prose was invented - now the source text.
+* 545: `A=16, DP=0, E$="NHA"` -> `PIRANHA DEVOURS DOBERMAN PINCHER THEN DIES OF OVEREATING`, DP=1, piranha renamed `GLUTTONOUS DEAD PIRANHA`, item 57 `EATEN DOBERMAN` becomes fixed scenery in room 16.  Port logic matched (DP=1); prose now source text.  NOT ported: the item renames and the EATEN DOBERMAN scenery (cosmetic).  Note the spelling is PINCHER (earlier comments said PINCHEN).
