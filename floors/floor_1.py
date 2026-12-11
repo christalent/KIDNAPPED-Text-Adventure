@@ -343,6 +343,8 @@ class Floor1Engine:
         return self._v_press(noun, loc)
 
     def _v_play(self, noun, loc):
+        if loc == 63 and noun.strip()[-3:] == "AND":  # printed 993 (GRAND piano)
+            return "LIBERACE YOU'RE NOT!", False
         return "You can't do that here.", False
 
     def _v_pour(self, noun, loc):

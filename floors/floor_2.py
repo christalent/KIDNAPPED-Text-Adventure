@@ -436,8 +436,7 @@ class Floor2Engine:
         if self.flags.get("grown"):
             return "The plant has already grown as far as it can.", False
         self.flags["grown"] = True
-        return ("You pour the water on the plant. It drinks, and drinks, and then its stem\n"
-                "keeps going - right up past the ceiling. There is a way up now."), False
+        return "PLANT GROWS TO CEILING", False  # printed 985 (item renamed HUGE PLANT)
 
     def _v_climb(self, noun, loc):
         if "PLANT" in noun:
@@ -463,8 +462,7 @@ class Floor2Engine:
             if not self._has("FLUTE"):
                 return "You do not have the flute.", False
             self.flags["magic_rope"] = True
-            return ("You play the flute. The note hangs in the air, and a rope snakes down\n"
-                    "out of the dark and coils at your feet."), False
+            return "INDIAN ROPE RISES UP TO YOU", False  # printed 990
         return self._orig__v_play(noun, loc)
 
     def _v_go(self, noun, loc):

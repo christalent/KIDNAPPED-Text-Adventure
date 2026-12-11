@@ -434,14 +434,13 @@ class Floor3Engine:
                 return "You do not have the fluid.", False
             self.flags["hyde"] = True
             self.flags.pop("normal", None)
-            return ("You drink the fluid. Your hands double in size, your shoulders broaden,\n"
-                    "and you feel like Mr. Hyde. You are very strong now."), False
+            return "YOU'VE CHANGED INTO MR. HYDE! YOU ARE VERY STRONG!", False  # printed 982
         if "SOLUTION" in noun:
             if not self._has("JAR OF YELLOW SOLUTION"):
                 return "You do not have the solution.", False
             self.flags["normal"] = True
             self.flags.pop("hyde", None)
-            return "You drink the solution. Your strength drains away. You are yourself again.", False
+            return "YOU'VE CHANGED BACK!", False  # printed 980
         return self._orig__v_drink(noun, loc)
 
     def _v_open(self, noun, loc):

@@ -255,3 +255,10 @@ escape cleanly.
 * **835** balloon+string -> `INFLATED BALLOON WITH STRING`, BO=2: matches floor 6.
 * **840** (floor 1, `OPE`=ROPE, A=64, I(54)=1): sets RS=1, renames item `END OF ROPE TIED TO STAKE`, GOTO4900 -> `OK!`.  No book test: port's `know_rope` gate removed; success text now `OK!`.
 * **845** (floor 8, A=17, I(14)=1): `ROPE TIED TO DESK`, item renamed `ROPE HANGING OUT WINDOW` (rename not ported).  Port text replaced.
+
+## 2026-12-10 verbatim sweep, 980-993 (800 dpi)
+* **980** DRINK (verb 18) `ION`+I(44) with JK=1 -> `YOU'VE CHANGED BACK!` JK=0.  **982** `UID`+I(45) -> `YOU'VE CHANGED INTO MR. HYDE! YOU ARE VERY STRONG!` JK=1.  Port prose replaced (floor 3).  Port still lets you drink solution when not Hyde (980's JK=1 gate not ported).
+* **985** POUR (verb 19) `TER`, A=59, I(57)=1 -> `PLANT GROWS TO CEILING`, item 49 renamed `HUGE PLANT`.  Replaced (floor 2); rename not ported.
+* **990** PLAY (verb 20) `UTE`, A=61, I(50)=1, R1=0 -> `INDIAN ROPE RISES UP TO YOU`, item 56 = `END OF ROPE` placed in room 61.  Text replaced (floor 2); port's rope still lives in room 62 - not re-modelled.
+* **993** `AND`, A=63 -> `LIBERACE YOU'RE NOT!` (floor 1).  Added PLAY handler; noun matched on last-3 `AND` (GRAND?) - exact noun not pinned; PLAY PIANO will NOT trigger it.
+* Still open: 995 THROW text, 1000, 1050, 1500-1540, pages 1-2.
