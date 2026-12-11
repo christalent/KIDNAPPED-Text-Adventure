@@ -641,9 +641,7 @@ class Floor8Engine:
         if self.rope_tied:
             return "The rope is already knotted around the window frame."
         self.rope_tied = True
-        return ("You tie one end of the rope around the window frame and "
-                "feed the rest out into the dark. The knot holds. The "
-                "rope hangs down into the stairwell.")
+        return "ROPE TIED TO DESK"  # printed 845, verbatim
 
     def _climb_rope(self, noun, loc):
         if noun and not self._is_rope(noun):

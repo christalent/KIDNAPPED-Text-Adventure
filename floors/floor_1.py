@@ -445,12 +445,11 @@ class Floor1Engine:
             return "You can't tie that.", False
         if not self._has("LONG ROPE"):
             return "You do not have the rope.", False
-        if not self.flags.get("know_rope"):
-            return "You have no idea how to tie a rope for this.", False
+        # printed 840 has no book/know-how test: IF A=64 IF I(54)=1 -> RS=1.
         if self.flags.get("tied"):
             return "The rope is already tied.", False
         self.flags["tied"] = True
-        return "You tie one end of the rope around a post, tight and true.", False
+        return "OK!", False  # printed 840 -> GOTO4900
 
     def _v_throw(self, noun, loc):
         if "ROPE" not in noun:

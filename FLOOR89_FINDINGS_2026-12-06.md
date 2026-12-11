@@ -249,3 +249,9 @@ escape cleanly.
 * **710** `A$(57)="WET CLOTHES"` etc. confirmed (not ported, cosmetic).
 * **830** TIE (A=11 floor 9, noun tail `RES` e.g. WIRES, TM<23): message starts `YOU'RE` - crop cut off; line still to read.
 * **630** umbrella OPEN prints nothing itself (GOSUB11); the port's "You open the umbrella..." text is invented and unchanged.
+
+## 2026-12-10 verbatim sweep, 830-845 TIE (800 dpi)
+* **830** (floor 9 wires, `RES`): `YOU'RE ELECTROCUTED!` (TM<23) / tape I(57)=1 -> EF=1, `A$(12)="TAPED WIRES "`, GOTO4900 / else `WIRES FALL APART AGAIN`.  Port matches.
+* **835** balloon+string -> `INFLATED BALLOON WITH STRING`, BO=2: matches floor 6.
+* **840** (floor 1, `OPE`=ROPE, A=64, I(54)=1): sets RS=1, renames item `END OF ROPE TIED TO STAKE`, GOTO4900 -> `OK!`.  No book test: port's `know_rope` gate removed; success text now `OK!`.
+* **845** (floor 8, A=17, I(14)=1): `ROPE TIED TO DESK`, item renamed `ROPE HANGING OUT WINDOW` (rename not ported).  Port text replaced.
