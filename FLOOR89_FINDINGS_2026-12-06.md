@@ -242,3 +242,10 @@ escape cleanly.
 * **630** OPEN umbrella: `IF I(39)=1 IF E$="LLA"  K3=39:R$="OPEN POPPIN'S UMBRELLA":GOSUB11` (GOSUB11 = standard item-update, no message line read; port's "You open the umbrella..." is invented, not yet replaced).
 * **650** graffiti: A=6 `GRAFFITI: WATCH OUT FOR LIVE ONES`, A=53 `GRAFFITI: DO YOU HAVE A SPLIT PERSONALITY?` - port matches both.
 * 830 line partially cropped; next crops: 660-696 READ, 700-850.
+
+## 2026-12-10 verbatim sweep, 660-830 (800 dpi pixel reads)
+* **660** note text, **670** `SIGN: STRING COSTS $1.00`, **650** graffiti, **720** `CLICK`, **730** `NOTHING HAPPENS`: match the port.
+* **805** (JUMP, floor 4): `IF I(39)=1 IF UM=1 THEN "YOU FLOAT DOWN ONE FLOOR":A=52:GOTO8000 ELSE "UMBRELLA WASN'T OPEN!":GOTO7100`.  Port refused politely without dying; now fatal (message + 7100 pancake text + 7200/7300).  Also dropped the port's room 50/51-only restriction: the source read shows no room test on 805 (800 sends other rooms to 7100).  UNVERIFIED: 800's tail may be `ELSE805` not `ELSE7100` (digits misread-prone); if so 805 is reached from every non-ledge room.  "YOU FLOAT DOWN ONE FLOOR" is not printed (TRANSITION protocol cannot carry text).
+* **710** `A$(57)="WET CLOTHES"` etc. confirmed (not ported, cosmetic).
+* **830** TIE (A=11 floor 9, noun tail `RES` e.g. WIRES, TM<23): message starts `YOU'RE` - crop cut off; line still to read.
+* **630** umbrella OPEN prints nothing itself (GOSUB11); the port's "You open the umbrella..." text is invented and unchanged.

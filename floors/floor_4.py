@@ -527,8 +527,20 @@ class Floor4Engine:
         return self._orig__v_open(noun, loc)
 
     def _v_jump(self, noun, loc):
-        if loc not in (50, 51):
-            return "There is nothing to jump from here.", False
-        if not self.flags.get("umbrella_open"):
-            return ("Jumping without the umbrella would kill you. Open the umbrella first."), False
-        return ("TRANSITION:floor_3:52", True)
+        # printed 805 (pixel-read 800 dpi):
+        #   IF I(39)=1 IF UM=1 THEN PRINT"YOU FLOAT DOWN ONE FLOOR":A=52:GOTO8000
+        #   ELSE PRINT"UMBRELLA WASN'T OPEN!":GOTO7100   (7100 -> 7200/7300)
+        if self._has("MARY POPPIN'S UMBRELLA") and self.flags.get("umbrella_open"):
+            return ("TRANSITION:floor_3:52", True)  # text "YOU FLOAT DOWN ONE FLOOR" not carried
+        from floors.traps import DEATH_7200, DEATH_7300
+        for attr in ("alive",):
+            try:
+                setattr(self.state, attr, False)
+            except Exception:
+                pass
+        try:
+            self.state.game_over = True
+        except Exception:
+            pass
+        return ("UMBRELLA WASN'T OPEN!\nYOU NOW LOOK LIKE A PANCAKE!\n"
+                + DEATH_7200 + "\n" + DEATH_7300), False
