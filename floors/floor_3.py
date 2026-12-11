@@ -450,7 +450,7 @@ class Floor3Engine:
                 if not self.flags.get("hyde"):
                     return "IT'S STUCK! YOU'RE NOT STRONG ENOUGH TO OPEN IT!", False  # printed 616
                 self.flags["steel_open"] = True
-                return "You grip the steel door and pull. It grinds open like a trap.", False
+                return "OK!", False  # printed 620 GOSUB4000 ... GOTO4900
         return self._orig__v_open(noun, loc)
 
     def _v_go(self, noun, loc):

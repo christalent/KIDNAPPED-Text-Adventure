@@ -194,8 +194,8 @@ def test_cabinet_needs_the_key():
     state.add_item("KEY ON KEY CHAIN")
     result, _ = engine.handle_command("OPEN", "CABINET")
     assert engine.cabinet_open, "the cabinet should be open now"
-    assert "FLASHLIGHT" in result and "TAPE" in result, \
-        f"Opening the cabinet should reveal the FLASHLIGHT and TAPE, got: {result}"
+    assert result == "CABINET'S OPEN", result   # printed 625
+    assert "FLASHLIGHT" in engine._room_items[10] and "ELECTRIC TAPE" in engine._room_items[10]
     room10 = engine._room_items.get(10, [])
     # The source creates the tape as "ELECTRIC TAPE" (printed 461).
     assert "FLASHLIGHT" in room10 and "ELECTRIC TAPE" in room10, \

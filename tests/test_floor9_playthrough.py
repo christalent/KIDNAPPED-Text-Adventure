@@ -160,8 +160,8 @@ def test_solve_floor_9():
     go("E", expect=8)
     go("S", expect=10)
     msg, _ = go("OPEN", "CABINET", note=" in room 10")
-    assert "FLASHLIGHT" in msg and "TAPE" in msg, \
-        f"OPEN CABINET did not reveal the flashlight and tape: {msg!r}"
+    assert "CABINET'S OPEN" in msg, msg   # printed 625; items spawn on GET (461)
+    assert "FLASHLIGHT" in engine._room_items[10] and "ELECTRIC TAPE" in engine._room_items[10]
     go("GET", "FLASHLIGHT", note=" in room 10")
     go("GET", "TAPE", note=" in room 10")
     assert "FLASHLIGHT" in state.inventory, "no flashlight"

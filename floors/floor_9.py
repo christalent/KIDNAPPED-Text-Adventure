@@ -876,8 +876,7 @@ class Floor9Engine:
             return "The cabinet is already open."
         self.cabinet_open = True
         self._add_cabinet_items()
-        return ("You unlock the cabinet with the KEY ON KEY CHAIN. Inside: "
-                "a FLASHLIGHT and a roll of TAPE.")
+        return "CABINET'S OPEN"  # printed 625, verbatim
 
     def _add_cabinet_items(self):
         """Reveal FLASHLIGHT and TAPE inside the cabinet in room 10."""

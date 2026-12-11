@@ -235,3 +235,10 @@ escape cleanly.
 * 617 `YOU SLIDE THROUGH HOLE IN FLOOR` (A=58 transition): port's TRANSITION protocol can't carry text; not printed.
 * 618 chair text -> fixed (prefix before room look).  Failure `YOU CAN'T REACH IT` already matched.
 * Still to read: 620-630 OPEN handlers, 800-850 handlers (805 = `UMBRELLA WASN'T OPEN!`), 975-1050 and 1500-1540 texts, pages 1-2.
+
+## 2026-12-10 verbatim sweep, 620-650 (800 dpi pixel reads)
+* **620** OPEN door: A=55 (floor 3 steel door) needs JK=1 (Hyde) else 616 "stuck"; success is GOSUB4000, G(1)=1, SD=1, GOTO4900 -> prints "OK!".  A=43/24/65 etc with key item: `DOOR'S OPEN`, else `YOU NEED A KEY`.  Port texts replaced (floor 1 front door, floor 3 steel door "OK!"). Other doors' key-item test (I(56)/I(42)) not compared.
+* **625** cabinet (floor 9 room 10, I(58)=1 key): prints only `CABINET'S OPEN`.  Port's extra "Inside: flashlight and tape" removed; items still spawn in the room.  Locked message on missing key in the port ("The cabinet is locked. You need a key.") has no read source; 461 says `CABINET IS LOCKED` for GET - not unified.
+* **630** OPEN umbrella: `IF I(39)=1 IF E$="LLA"  K3=39:R$="OPEN POPPIN'S UMBRELLA":GOSUB11` (GOSUB11 = standard item-update, no message line read; port's "You open the umbrella..." is invented, not yet replaced).
+* **650** graffiti: A=6 `GRAFFITI: WATCH OUT FOR LIVE ONES`, A=53 `GRAFFITI: DO YOU HAVE A SPLIT PERSONALITY?` - port matches both.
+* 830 line partially cropped; next crops: 660-696 READ, 700-850.

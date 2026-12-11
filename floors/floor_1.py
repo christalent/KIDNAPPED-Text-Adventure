@@ -487,7 +487,7 @@ class Floor1Engine:
         if "DOOR" in noun:
             if self._here("FRONT DOOR"):
                 if not self._has("KEY"):
-                    return "The front door is locked. You need a key.", False
+                    return "YOU NEED A KEY", False  # printed 620, verbatim
                 self.flags["front_open"] = True
-                return "The piano key fits the lock. The front door swings open.", False
+                return "DOOR'S OPEN", False  # printed 620, verbatim
         return self._orig__v_open(noun, loc)
