@@ -447,5 +447,8 @@ def test_ledge_breaks_in_room_7_is_fatal():
 
 def test_chair_climb_prints_source_text():
     state, engine = fresh_engine(location=9)
+    engine._room_items.setdefault(9, [])
+    if "CHAIR" not in engine._room_items[9]:
+        engine._room_items[9].append("CHAIR")
     text, _ = engine.handle_command("CLIMB", "CHAIR")
     assert text.startswith("YOU STEP ON THE CHAIR AND JUST MANAGE TO REACH THE TRAP DOOR")
