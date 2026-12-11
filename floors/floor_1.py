@@ -327,16 +327,16 @@ class Floor1Engine:
 
     # -- generic verbs (overridden per floor) --------------------------
     def _v_use(self, noun, loc):
-        return "You can't do that here.", False
+        return "YOU CAN'T DO THAT NOW.", False
 
     def _orig__v_open(self, noun, loc):
-        return "You can't do that here.", False
+        return "YOU CAN'T DO THAT NOW.", False
 
     def _orig__v_read(self, noun, loc):
-        return "You can't do that here.", False
+        return "YOU CAN'T DO THAT NOW.", False
 
     def _v_press(self, noun, loc):
-        return "You can't do that here.", False
+        return "YOU CAN'T DO THAT NOW.", False
 
     def _v_push(self, noun, loc):
         """PUSH and PRESS are the same action (DATA object: PUSH BUTTON ON WALL)."""
@@ -345,43 +345,43 @@ class Floor1Engine:
     def _v_play(self, noun, loc):
         if loc == 63 and noun.strip()[-3:] == "AND":  # printed 993 (GRAND piano)
             return "LIBERACE YOU'RE NOT!", False
-        return "You can't do that here.", False
+        return "YOU CAN'T DO THAT NOW.", False
 
     def _v_pour(self, noun, loc):
-        return "You can't do that here.", False
+        return "YOU CAN'T DO THAT NOW.", False
 
     def _v_knit(self, noun, loc):
-        return "You can't do that here.", False
+        return "YOU CAN'T DO THAT NOW.", False
 
     def _orig__v_tie(self, noun, loc):
-        return "You can't do that here.", False
+        return "YOU CAN'T DO THAT NOW.", False
 
     def _orig__v_throw(self, noun, loc):
-        return "You can't do that here.", False
+        return "YOU CAN'T DO THAT NOW.", False
 
     def _orig__v_climb(self, noun, loc):
-        return "You can't do that here.", False
+        return "YOU CAN'T DO THAT NOW.", False
 
     def _v_swim(self, noun, loc):
-        return "You can't do that here.", False
+        return "YOU CAN'T DO THAT NOW.", False
 
     def _v_drink(self, noun, loc):
-        return "You can't do that here.", False
+        return "YOU CAN'T DO THAT NOW.", False
 
     def _v_make(self, noun, loc):
-        return "You can't do that here.", False
+        return "YOU CAN'T DO THAT NOW.", False
 
     def _v_jump(self, noun, loc):
-        return "You can't do that here.", False
+        return "YOU CAN'T DO THAT NOW.", False
 
     def _orig__v_go(self, noun, loc):
-        return "You can't do that here.", False
+        return "YOU CAN'T DO THAT NOW.", False
 
     # -- dispatch ------------------------------------------------------
     def _dispatch(self, verb, noun, loc):
         handler = getattr(self, "_v_" + verb.lower(), None)
         if handler is None:
-            return "You can't do that here.", False
+            return "YOU CAN'T DO THAT NOW.", False
         return handler(noun, loc)
 
     def handle_command(self, verb, noun):
@@ -415,7 +415,7 @@ class Floor1Engine:
                     "KNIT", "TIE", "THROW", "CLIMB", "SWIM", "DRINK", "MAKE",
                     "JUMP", "PUT", "PAY", "LIGHT", "TAPE", "INFLATE"):
             return self._dispatch(verb, noun, self.state.location)
-        return "You can't do that here.", False
+        return "YOU CAN'T DO THAT NOW.", False
 
     # -- floor 1: piano key, rope, book, tightrope, the front door ------
     def _do_get(self, noun, loc):
@@ -454,16 +454,16 @@ class Floor1Engine:
         return "OK!", False  # printed 840 -> GOTO4900
 
     def _v_throw(self, noun, loc):
-        if "ROPE" not in noun:
-            return "You can't throw that.", False
+        # printed 995: IF E$="OPE" IF A=64: RS=0 -> "TIE THE OTHER END FIRST";
+        # RS=1 -> hook text, RS=2.  Other nouns fall to 1000.
+        if noun.strip()[-3:] != "OPE" or loc != 64:
+            return "YOU CAN'T DO THAT NOW.", False
         if not self.flags.get("tied"):
-            return "The rope is not tied to anything yet.", False
+            return "TIE THE OTHER END FIRST", False
         if self.flags.get("hooked"):
-            return "The rope is already thrown.", False
+            return "YOU CAN'T DO THAT NOW.", False
         self.flags["hooked"] = True
-        return ("You throw the rope across the pit. It catches on a hook in the far wall\n"
-                "with a thwap that echoes."), False
-        return None
+        return ("HOOK ON ROPE CATCHES HOOK NEAR ENTRANCE AND STRETCHES TIGHT"), False
 
     def _v_climb(self, noun, loc):
         if "ROPE" in noun:

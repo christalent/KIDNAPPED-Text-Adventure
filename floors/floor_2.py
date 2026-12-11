@@ -327,59 +327,59 @@ class Floor2Engine:
 
     # -- generic verbs (overridden per floor) --------------------------
     def _v_use(self, noun, loc):
-        return "You can't do that here.", False
+        return "YOU CAN'T DO THAT NOW.", False
 
     def _v_open(self, noun, loc):
-        return "You can't do that here.", False
+        return "YOU CAN'T DO THAT NOW.", False
 
     def _v_read(self, noun, loc):
-        return "You can't do that here.", False
+        return "YOU CAN'T DO THAT NOW.", False
 
     def _v_press(self, noun, loc):
-        return "You can't do that here.", False
+        return "YOU CAN'T DO THAT NOW.", False
 
     def _v_push(self, noun, loc):
         """PUSH and PRESS are the same action (DATA object: PUSH BUTTON ON WALL)."""
         return self._v_press(noun, loc)
 
     def _orig__v_play(self, noun, loc):
-        return "You can't do that here.", False
+        return "YOU CAN'T DO THAT NOW.", False
 
     def _orig__v_pour(self, noun, loc):
-        return "You can't do that here.", False
+        return "YOU CAN'T DO THAT NOW.", False
 
     def _v_knit(self, noun, loc):
-        return "You can't do that here.", False
+        return "YOU CAN'T DO THAT NOW.", False
 
     def _v_tie(self, noun, loc):
-        return "You can't do that here.", False
+        return "YOU CAN'T DO THAT NOW.", False
 
     def _v_throw(self, noun, loc):
-        return "You can't do that here.", False
+        return "YOU CAN'T DO THAT NOW.", False
 
     def _orig__v_climb(self, noun, loc):
-        return "You can't do that here.", False
+        return "YOU CAN'T DO THAT NOW.", False
 
     def _v_swim(self, noun, loc):
-        return "You can't do that here.", False
+        return "YOU CAN'T DO THAT NOW.", False
 
     def _v_drink(self, noun, loc):
-        return "You can't do that here.", False
+        return "YOU CAN'T DO THAT NOW.", False
 
     def _v_make(self, noun, loc):
-        return "You can't do that here.", False
+        return "YOU CAN'T DO THAT NOW.", False
 
     def _v_jump(self, noun, loc):
-        return "You can't do that here.", False
+        return "YOU CAN'T DO THAT NOW.", False
 
     def _orig__v_go(self, noun, loc):
-        return "You can't do that here.", False
+        return "YOU CAN'T DO THAT NOW.", False
 
     # -- dispatch ------------------------------------------------------
     def _dispatch(self, verb, noun, loc):
         handler = getattr(self, "_v_" + verb.lower(), None)
         if handler is None:
-            return "You can't do that here.", False
+            return "YOU CAN'T DO THAT NOW.", False
         return handler(noun, loc)
 
     def handle_command(self, verb, noun):
@@ -413,7 +413,7 @@ class Floor2Engine:
                     "KNIT", "TIE", "THROW", "CLIMB", "SWIM", "DRINK", "MAKE",
                     "JUMP", "PUT", "PAY", "LIGHT", "TAPE", "INFLATE"):
             return self._dispatch(verb, noun, self.state.location)
-        return "You can't do that here.", False
+        return "YOU CAN'T DO THAT NOW.", False
 
     # -- floor 2: the plant, the flute, the magic rope ------------------
     def _do_get(self, noun, loc):

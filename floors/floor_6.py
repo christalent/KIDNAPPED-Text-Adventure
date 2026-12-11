@@ -918,15 +918,15 @@ class Floor6Engine:
 # --------------------------------------------------------------------
 VAULT_DESC_COUNTING = (
     "A vault, small and square, its door standing open. A single "
-    "desk sits inside it, with a fat roll of money on top. A "
-    "KIDNAPPER IS COUNTING MONEY, HE DOESN'T SEE YOU YET."
+    "desk sits inside it, with a fat roll of money on top. "
+    "KIDNAPPER IS COUNTING MONEY. HE DOESN'T SEE YOU YET."  # printed 1515
 )
 VAULT_DEATH_7200 = 'YOU SEEM TO HAVE GOTTEN YOURSELF KILLED!'
 VAULT_DEATH_7300 = "TO TRY AGAIN YOU'LL HAVE TO START OVER FROM THE 9TH FLOOR."
 
 VAULT_DESC_SCARED = (
     "A vault, small and square, its door standing open. The money is "
-    "gone. The KIDNAPPER IS SCARED."
+    "gone. KIDNAPPER IS SCARED"  # printed 1516
 )
 
 if isinstance(ROOMS.get(35), dict):

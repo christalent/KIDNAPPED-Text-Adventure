@@ -262,3 +262,11 @@ escape cleanly.
 * **990** PLAY (verb 20) `UTE`, A=61, I(50)=1, R1=0 -> `INDIAN ROPE RISES UP TO YOU`, item 56 = `END OF ROPE` placed in room 61.  Text replaced (floor 2); port's rope still lives in room 62 - not re-modelled.
 * **993** `AND`, A=63 -> `LIBERACE YOU'RE NOT!` (floor 1).  Added PLAY handler; noun matched on last-3 `AND` (GRAND?) - exact noun not pinned; PLAY PIANO will NOT trigger it.
 * Still open: 995 THROW text, 1000, 1050, 1500-1540, pages 1-2.
+
+## 2026-12-10 verbatim sweep, 995-1540 (800 dpi pixel reads)
+* **995** (floor 1, `OPE`, A=64): RS=0 -> `TIE THE OTHER END FIRST`; RS=1 -> `HOOK ON ROPE CATCHES HOOK NEAR ENTRANCE AND STRETCHES TIGHT`, RS=2.  Port THROW rewritten to this (rope noun must end OPE, room 64).
+* **1000** `YOU CAN'T DO THAT NOW.` is the universal fall-through; port's "You can't do that here." replaced everywhere.  **1050** matches.
+* **1500** VISCIOUS (done). **1505** matches. **1510** floor 7 stairs text replaced. **1515/1516** floor 6 vault desc: period after MONEY (not comma), `KIDNAPPER IS SCARED` (no period). **1520** floor 5 fire text replaced.
+* **1530/1540** (floor 4 pool room, A=49): `A LARGE SWIMMING POOL SPANS ACROSS THE ENTIRE ROOM, DIVIDING IT IN HALF. IT IS VERY DEEP AND IT IS EMPTY.` / `SWIMMING POOL IS FULL OF WATER.`  NOT ported: port's room 49 has a static "A swim room..." desc and the button message is invented.  (Subagent's comma after HALF was wrong; pixel read has a period.)
+* 1515/1516 sit in the source's description path; the port still prefixes its own vault prose - cosmetic.
+* Still open: pool-room dynamic desc, pages 1-2 (room descriptions, 1-69 and 200-590 handlers).

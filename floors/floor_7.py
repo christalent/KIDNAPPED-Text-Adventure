@@ -258,7 +258,7 @@ class Floor7Engine:
             return self._descend(loc)
         if v == "GO" or v in self._DIRWORDS:
             return self._go(v, n, loc)
-        return "You can't do that here."
+        return "YOU CAN'T DO THAT NOW."
 
     # ------------------------------------------------------------------
     def _go(self, verb, noun, loc):
@@ -375,8 +375,7 @@ class Floor7Engine:
         if loc != 25:
             return "There are no stairs here."
         if not self.stairs_fixed:
-            return ("The staircase is rotten and one wooden step is missing. "
-                    "Glue a step into place before you try to climb down.")
+            return "THE STAIRCASE IS VERY ROTTEN AND ONE WOODEN STEP IS MISSING."  # printed 1510
         return "TRANSITION:floor_6:26", True
 
     # ------------------------------------------------------------------
