@@ -602,6 +602,9 @@ class Floor9Engine:
         n = (noun or "").upper().strip()
         if not n:
             return "You can't climb that.", False
+        if n[-3:] == "DGE" and loc == 7:
+            # printed 610: IF E$="DGE" IF A=7 THEN PRINT"LEDGE BREAKS!":GOTO7200
+            return self._electrocution_death("LEDGE BREAKS!"), False
         if n not in ("CHAIR", "TRAP DOOR", "TRAP DOOR IN CEILING"):
             return f"You can't climb the {n}.", False
         if loc != 9:
@@ -618,7 +621,8 @@ class Floor9Engine:
         if not chair_here:
             return "YOU CAN'T REACH IT", False
         self.state.location = 11
-        return self._look(), False
+        return ("YOU STEP ON THE CHAIR AND JUST MANAGE TO REACH THE TRAP DOOR\n"
+                + self._look()), False  # printed 618, verbatim
 
     def _descend_to_floor_8(self):
         """PRESS BUTTON in the elevator (room 9) -> floor 8, room 13.

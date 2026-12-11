@@ -226,3 +226,12 @@ escape cleanly.
 * **7100** = `YOU NOW LOOK LIKE A PANCAKE!` (no GOTO; falls into 7200/7300).  Port had "YOU LOOK LIKE...".
 * **1500** spells it `VISCIOUS` (source misspelling) - port had VISCOUS.
 * Subagent (MiniMax Flash, Tesseract-assisted) transcribed pages 4-5; port strings still to be diffed: floor 3 Hyde text, 985/990/993/995 rope/plant texts, 1530/1540 pool texts, 5000 YOU NEED A KEY, 6000 OUT. YOU'VE MADE IT.
+
+## 2026-12-10 verbatim sweep, page 3 handlers 605-618 (800 dpi pixel reads)
+* 607 (`E$="OPE"` rope, floor 1): else-branch `YOU DON'T KNOW HOW TO WALK A TIGHTROPE`.  Port had "There is no rope to climb." -> fixed.
+* 610 (`DGE`, A=7): `LEDGE BREAKS!` -> 7200 (floor 9 room 7).  Port had none -> added fatal.
+* 612/615: 612 matches (done earlier).  615 `IFE$="OOR" IF A=24/43/30/65 ... IF G(...)=0 THEN PRINT"THE DOOR'S LOCKED":GOTO5000 ELSE A=A+1` - NOT ported/checked.
+* 616 (`IT'S STUCK! YOU'RE NOT STRONG ENOUGH TO OPEN IT!`, floor 3 steel door) -> fixed text.  Source tests A=55 and a flag then goes A=57 (GO DOOR, no OPEN needed); port still requires OPEN first - logic not changed.
+* 617 `YOU SLIDE THROUGH HOLE IN FLOOR` (A=58 transition): port's TRANSITION protocol can't carry text; not printed.
+* 618 chair text -> fixed (prefix before room look).  Failure `YOU CAN'T REACH IT` already matched.
+* Still to read: 620-630 OPEN handlers, 800-850 handlers (805 = `UMBRELLA WASN'T OPEN!`), 975-1050 and 1500-1540 texts, pages 1-2.

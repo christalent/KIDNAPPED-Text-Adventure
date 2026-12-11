@@ -436,3 +436,16 @@ def test_flashlight_on_prevents_power_failure():
     engine._turn = 40
     text, _ = engine.handle_command("LOOK", "")
     assert "POWER FAILURE" not in text and state.alive
+
+
+def test_ledge_breaks_in_room_7_is_fatal():
+    """printed 610: IF E$="DGE" IF A=7 -> LEDGE BREAKS! -> 7200."""
+    state, engine = fresh_engine(location=7)
+    text, _ = engine.handle_command("CLIMB", "LEDGE")
+    assert "LEDGE BREAKS!" in text and state.alive is False
+
+
+def test_chair_climb_prints_source_text():
+    state, engine = fresh_engine(location=9)
+    text, _ = engine.handle_command("CLIMB", "CHAIR")
+    assert text.startswith("YOU STEP ON THE CHAIR AND JUST MANAGE TO REACH THE TRAP DOOR")

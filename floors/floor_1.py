@@ -467,7 +467,8 @@ class Floor1Engine:
     def _v_climb(self, noun, loc):
         if "ROPE" in noun:
             if not self.flags.get("hooked"):
-                return "There is no rope to climb.", False
+                # printed 607 (pixel-read), verbatim:
+                return "YOU DON'T KNOW HOW TO WALK A TIGHTROPE", False
             self.state.location = 65
             return self._look(), False
         return self._orig__v_climb(noun, loc)

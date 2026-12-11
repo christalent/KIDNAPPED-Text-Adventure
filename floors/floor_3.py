@@ -448,8 +448,7 @@ class Floor3Engine:
         if "DOOR" in noun:
             if self._here("STEEL DOOR"):
                 if not self.flags.get("hyde"):
-                    return ("The steel door does not give. Whoever built it wanted somebody\n"
-                            "strong to open it, and you are not strong enough."), False
+                    return "IT'S STUCK! YOU'RE NOT STRONG ENOUGH TO OPEN IT!", False  # printed 616
                 self.flags["steel_open"] = True
                 return "You grip the steel door and pull. It grinds open like a trap.", False
         return self._orig__v_open(noun, loc)
@@ -469,5 +468,5 @@ class Floor3Engine:
         if "SLIDE" in noun:
             if not self._here("CHILD'S SLIDE"):
                 return "There is no slide here.", False
-            return ("TRANSITION:floor_2:58", True)
+            return ("TRANSITION:floor_2:58", True)  # printed 617 prints "YOU SLIDE THROUGH HOLE IN FLOOR" (transition protocol cannot carry text)
         return self._orig__v_climb(noun, loc)
