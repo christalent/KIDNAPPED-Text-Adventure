@@ -287,7 +287,7 @@ class GameRunner:
         verb = apply_verb_alias((verb or "").upper().strip())
         _res = self.engine.handle_command(verb, noun)
         if _res is None:
-            result, transition = "You can't do that here.", False
+            result, transition = "YOU CAN'T DO THAT NOW.", False
         else:
             result, transition = _res
 

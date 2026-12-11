@@ -133,7 +133,7 @@ ROOMS = {
     },
     48: {
         "name": "A SWIM ROOM",
-        "desc": "A swim room. An empty pool.",
+        "desc": "A LARGE SWIMMING POOL SPANS ACROSS THE ENTIRE ROOM, DIVIDING IT IN HALF. IT IS VERY DEEP AND IT IS EMPTY.",
         "exits": {"W": 45},
         "items": [],
     },
@@ -309,7 +309,10 @@ class Floor4Engine:
         room = self._room()
         if not room:
             return "You are nowhere."
-        out = [room.get("desc", room.get("name", ""))]
+        desc = room.get("desc", room.get("name", ""))
+        if self.state.location == 48 and self.flags.get("filled"):
+            desc = "SWIMMING POOL IS FULL OF WATER."  # source line 1540
+        out = [desc]
         exits = room.get("exits", {})
         dirs = [d for d in ("N", "S", "E", "W") if d in exits]
         out.append("Exits: " + ", ".join(f"{d} to {exits[d]}" for d in dirs)
