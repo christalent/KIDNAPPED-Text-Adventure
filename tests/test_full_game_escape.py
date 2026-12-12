@@ -131,7 +131,7 @@ REFUSALS = (
     "The wires are live! You can't tape them safely.\\\\n",
     "The {0} is part of the building. You can't take it.",
     "You aren't carrying a gun.",
-    "You aren't carrying that.",
+    "YOU'RE NOT CARRYING IT.",
     "You can't buy the {noun}.",
     "You can't climb the {noun.lower()}.",
     "You can't climb the {noun}.",

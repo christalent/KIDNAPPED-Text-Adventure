@@ -34,7 +34,7 @@ Two rules from the listing are checked here.
 
    so DROP only ever finds what the player is carrying; anything else
    gets printed 510's refusal, which the port words as
-   "You aren't carrying that.".
+   "YOU'RE NOT CARRYING IT.".
 
 The floor-1 KEY is a special case worth its own test: it is not an item
 in the listing at all but is worked loose from the piano, so a second
@@ -178,7 +178,7 @@ def test_floor5_second_get_is_refused():
 def test_floor5_drop_of_an_item_not_held_is_refused():
     state, engine = make_engine(5, 40)
     text = cmd(engine, "DROP", "KNITTING NEEDLES")
-    assert text == "You aren't carrying that.", text
+    assert text == "YOU'RE NOT CARRYING IT.", text
     # The item is still lying in the room; a refused DROP takes nothing.
     assert "KNITTING NEEDLES" in engine._room_items[40]
     assert "KNITTING NEEDLES" not in state.inventory
@@ -224,7 +224,7 @@ def test_drop_of_an_item_not_held_is_refused_on_every_floor():
     for floor, (room, item) in sorted(FLOOR_TAKEABLE.items()):
         state, engine = make_engine(floor, room)
         text = cmd(engine, "DROP", item)
-        assert text == "You aren't carrying that.", (floor, text)
+        assert text == "YOU'RE NOT CARRYING IT.", (floor, text)
         assert item not in state.inventory, (floor, state.inventory)
         assert item in engine._room_items[room], (floor, engine._room_items[room])
 

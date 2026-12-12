@@ -302,12 +302,12 @@ class Floor5Engine:
     def _orig__go(self, direction, loc):
         target = self._room().get("exits", {}).get(direction)
         if target is None:
-            return "You can't go that way."
+            return "YOU CAN'T MOVE THAT WAY."
         self.state.location = target
         return self._look()
 
     def _go_up(self, loc):
-        return "You can't go that way."
+        return "YOU CAN'T MOVE THAT WAY."
 
     def _look(self):
         room = self._room()
@@ -359,7 +359,7 @@ class Floor5Engine:
         # is not carried cannot be dropped.
         item = self._find_item(noun, scope="inventory")
         if item is None:
-            return "You aren't carrying that.", False
+            return "YOU'RE NOT CARRYING IT.", False
         self._drop(item)
         return f"You drop the {item}.", False
 

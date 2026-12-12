@@ -650,7 +650,7 @@ class Floor6Engine:
             return "There's no way up from here."
         dest = r["exits"].get(d)
         if dest is None:
-            return "You can't go that way."
+            return "YOU CAN'T MOVE THAT WAY."
         self.state.location = dest
         return self._describe_room(dest)
 

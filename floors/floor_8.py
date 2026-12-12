@@ -526,7 +526,7 @@ class Floor8Engine:
         # ---- SLEEPING PILL ----
         if item == "SLEEPING PILL":
             if not self._carrying("SLEEPING PILL"):
-                return "You're not carrying that."
+                return "YOU'RE NOT CARRYING IT."
             self._remove_from_inventory("SLEEPING PILL")
             if loc == _TANK_ROOM:
                 # Into the aquarium. The pill is spent; the piranha sleeps.
@@ -539,7 +539,7 @@ class Floor8Engine:
         # ---- PIRANHA ----
         if item == "PIRANHA":
             if not self._carrying("PIRANHA"):
-                return "You're not carrying that."
+                return "YOU'RE NOT CARRYING IT."
             self._remove_from_inventory("PIRANHA")
             self._room_items.setdefault(loc, []).append("PIRANHA")
             if loc == 16:
@@ -557,7 +557,7 @@ class Floor8Engine:
         # ---- ROPE ----
         if item == "ROPE":
             if not self._carrying("ROPE"):
-                return "You're not carrying that."
+                return "YOU'RE NOT CARRYING IT."
             self._remove_from_inventory("ROPE")
             self._room_items.setdefault(loc, []).append("ROPE")
             return "You drop the coil of ROPE."
@@ -569,7 +569,7 @@ class Floor8Engine:
                 self._remove_from_inventory(candidate)
                 self._room_items.setdefault(loc, []).append(candidate)
                 return f"You drop the {candidate}."
-        return "You're not carrying that."
+        return "YOU'RE NOT CARRYING IT."
 
     # ------------------------------------------------------------------
     # USE

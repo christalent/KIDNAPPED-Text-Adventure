@@ -272,16 +272,16 @@ class Floor7Engine:
                 return self._do_door(loc)
             if "STAIR" in target or target == "STEP":
                 return self._descend(loc)
-            return "You can't go that way."
+            return "YOU CAN'T MOVE THAT WAY."
         return self._move(self._DIRWORDS[verb], loc)
 
     def _move(self, direction, loc):
         exits = ROOMS.get(loc, {}).get("exits", {})
         if direction not in exits:
-            return "You can't go that way."
+            return "YOU CAN'T MOVE THAT WAY."
         target = exits[direction]
         if isinstance(target, str):
-            return "You can't go that way."
+            return "YOU CAN'T MOVE THAT WAY."
         self.state.location = target
         return self._describe_room(target)
 
@@ -314,7 +314,7 @@ class Floor7Engine:
     def _do_drop(self, noun, loc):
         match = self._match_item(noun, list(self.state.inventory))
         if not match:
-            return "You aren't carrying that."
+            return "YOU'RE NOT CARRYING IT."
         self.state.remove_item(match)
         self.room_items.setdefault(loc, []).append(match)
         return "You drop the {0}.".format(match)
