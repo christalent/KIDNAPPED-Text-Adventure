@@ -310,7 +310,8 @@ class Floor1Engine:
             # dispatch chain and lands on printed 1000:
             # PRINT"YOU CAN'T DO THAT NOW."
             return CARRY_FULL_MESSAGE, False
-        return f"You pick up the {item}.", False
+        # Source printed 480: PRINT"OK!" then the carry-slot scan.
+        return "OK!", False
 
     def _do_drop(self, noun, loc):
         # DROP searches the CARRY SLOTS only: the source's DROP handler

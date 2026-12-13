@@ -305,7 +305,7 @@ class Floor7Engine:
                 return CARRY_FULL_MESSAGE
             self.room_items[loc].remove(match)
             self.state.add_item(match)
-            return "You take the {0}.".format(match)
+            return "OK!"  # printed 480
         fixed = self._match_item(noun, self.room_fixed.get(loc, []))
         if fixed:
             return "The {0} is part of the building. You can't take it.".format(fixed)

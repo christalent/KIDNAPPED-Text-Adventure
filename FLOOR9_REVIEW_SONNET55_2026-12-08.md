@@ -337,8 +337,9 @@ The GET **message prose** is deliberately NOT changed:
 
 1. **Line 1050 (`TM=TM+5`)** - still PROBABLE.  A raster read of page 4
    left column is the only way to close it.
-2. **The seven-slot carry limit** (source: `FOR K=1 TO 7`) is not
-   implemented in `kidnapped.py`.  Latent on every floor.
+2. **CLOSED - the seven-slot carry limit** (source: `FOR K=1 TO 7`) is
+   enforced in `floors/carry.py` (commit a661a7c): a full inventory makes
+   the GET fall through to printed 1000, "YOU CAN'T DO THAT NOW."
 3. **The GET message prose** - see the F13 note above.
 
 ---

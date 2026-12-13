@@ -48,7 +48,11 @@ class GameState:
         if len(self.inventory) >= self.CARRY_SLOTS:
             return False
         self.inventory.append(item)
-        print(f"  → You now have: {item}")
+        # No stdout side-effect: engine text has to flow through the
+        # return path, which is what the darkness wrapper and the
+        # transition logic read.  The floor's own GET text is returned
+        # by the floor; what that text SHOULD be (printed 480) is still
+        # open - see the note in floors/carry.py.
         return True
 
     def remove_item(self, item):

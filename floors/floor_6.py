@@ -741,7 +741,7 @@ class Floor6Engine:
             room_items.remove("LARGE DEFLATED BALLOON")
             self._room_items[loc] = room_items
             self._add_to_inventory("LARGE DEFLATED BALLOON")
-            return "You take the large deflated balloon."
+            return "OK!"  # printed 480
 
         if "STRING" in noun and "VENDING" not in noun and "SIGN" not in noun:
             if self.string_bought and "LONG STRING" in room_items:
@@ -750,7 +750,7 @@ class Floor6Engine:
                 room_items.remove("LONG STRING")
                 self._room_items[loc] = room_items
                 self._add_to_inventory("LONG STRING")
-                return "You take the long string."
+                return "OK!"  # printed 480
             if self.string_bought:
                 return "You already have the string."
             return "No string here."
@@ -765,7 +765,7 @@ class Floor6Engine:
         room_items.remove(item)
         self._room_items[loc] = room_items
         self._add_to_inventory(item)
-        return f"You take the {item}."
+        return "OK!"  # printed 480
 
     def _do_drop(self, noun, loc):
         inv = getattr(self.state, "inventory", None) or []

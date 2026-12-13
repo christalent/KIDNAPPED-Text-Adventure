@@ -159,7 +159,7 @@ def test_floor5_dropping_one_item_frees_a_slot():
     assert len(state.inventory) == CARRY_SLOTS - 1
     # Now there is a free slot, so the GET succeeds.
     text = cmd(engine, "GET", "KNITTING NEEDLES")
-    assert text == "You pick up the KNITTING NEEDLES.", text
+    assert text == "OK!", text  # printed 480
     assert "KNITTING NEEDLES" in state.inventory, state.inventory
     assert "KNITTING NEEDLES" not in engine._room_items[40]
 
@@ -167,7 +167,7 @@ def test_floor5_dropping_one_item_frees_a_slot():
 def test_floor5_second_get_is_refused():
     state, engine = make_engine(5, 40)
     text = cmd(engine, "GET", "KNITTING NEEDLES")
-    assert text == "You pick up the KNITTING NEEDLES.", text
+    assert text == "OK!", text  # printed 480
     # The source removes the item from the world array when it is taken,
     # so the second GET no longer finds it.
     text = cmd(engine, "GET", "KNITTING NEEDLES")
@@ -186,7 +186,7 @@ def test_floor5_drop_of_an_item_not_held_is_refused():
 
 def test_floor5_retaking_a_carried_item_never_trips_the_cap():
     state, engine = make_engine(5, 40)
-    assert cmd(engine, "GET", "KNITTING NEEDLES") == "You pick up the KNITTING NEEDLES."
+    assert cmd(engine, "GET", "KNITTING NEEDLES") == "OK!"  # printed 480
     # Fill the remaining six slots.
     state.inventory.extend(JUNK[:CARRY_SLOTS - 1])
     assert len(state.inventory) == CARRY_SLOTS
@@ -214,7 +214,7 @@ def test_second_get_is_refused_on_every_floor():
         room, item = FLOOR_TAKEABLE[floor]
         state, engine = make_engine(floor, room)
         text = cmd(engine, "GET", item)
-        assert text == "You pick up the %s." % item, (floor, text)
+        assert text == "OK!", (floor, text)  # printed 480
         text = cmd(engine, "GET", item)
         assert text == "You don't see that here.", (floor, text)
         assert state.inventory.count(item) == 1, (floor, state.inventory)
@@ -233,7 +233,7 @@ def test_retaking_a_carried_item_never_trips_the_cap_on_every_floor():
     for floor in UNAMBIGUOUS_FLOORS:
         room, item = FLOOR_TAKEABLE[floor]
         state, engine = make_engine(floor, room)
-        assert cmd(engine, "GET", item) == "You pick up the %s." % item, floor
+        assert cmd(engine, "GET", item) == "OK!", floor  # printed 480
         state.inventory.extend(JUNK[:CARRY_SLOTS - 1])
         assert len(state.inventory) == CARRY_SLOTS
         text = cmd(engine, "GET", item)
@@ -248,9 +248,8 @@ def test_retaking_a_carried_item_never_trips_the_cap_on_every_floor():
 # ---------------------------------------------------------------------
 def test_floor3_second_get_refuses():
     state, engine = make_engine(3, 56)
-    assert cmd(engine, "GET", "JAR OF FLUID") == "You pick up the JAR OF FLUID."
-    assert cmd(engine, "GET", "JAR OF YELLOW SOLUTION") == \
-        "You pick up the JAR OF YELLOW SOLUTION."
+    assert cmd(engine, "GET", "JAR OF FLUID") == "OK!"  # printed 480
+    assert cmd(engine, "GET", "JAR OF YELLOW SOLUTION") == "OK!"  # printed 480
     text = cmd(engine, "GET", "JAR OF FLUID")
     assert text == "You don't see that here.", text
     assert state.inventory.count("JAR OF FLUID") == 1, state.inventory
@@ -262,9 +261,8 @@ def test_floor3_reget_with_a_full_inventory_refuses_not_full():
     # It must not be reported as a full inventory: the cap is only hit
     # when there is something in the room to pick up.
     state, engine = make_engine(3, 56)
-    assert cmd(engine, "GET", "JAR OF FLUID") == "You pick up the JAR OF FLUID."
-    assert cmd(engine, "GET", "JAR OF YELLOW SOLUTION") == \
-        "You pick up the JAR OF YELLOW SOLUTION."
+    assert cmd(engine, "GET", "JAR OF FLUID") == "OK!"  # printed 480
+    assert cmd(engine, "GET", "JAR OF YELLOW SOLUTION") == "OK!"  # printed 480
     state.inventory.extend(JUNK[:CARRY_SLOTS - 2])
     assert len(state.inventory) == CARRY_SLOTS
     text = cmd(engine, "GET", "JAR OF FLUID")

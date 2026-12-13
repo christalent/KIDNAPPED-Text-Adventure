@@ -455,7 +455,8 @@ class Floor9Engine:
     POWER_FAILURE = "POWER FAILURE! IT'S TOO DARK TO SEE!"
 
     def handle_command(self, verb, noun=""):
-        """Source printed 300/10/320/390 darkness rule wraps every command.
+        """Source printed 300/10/320/390 darkness rule wraps every command,
+        including ones this floor does not parse (only a transition escapes it).
 
         300: IF DK=0 AND TM>24 THEN DT=1     (flashlight off after TM 24)
          10: ... ELSE IF DT=1 THEN 320
@@ -472,15 +473,21 @@ class Floor9Engine:
                     pass
             return DEATH_7200 + "\n" + DEATH_7300, False
         res = self._handle_command_inner(verb, noun)
-        if res is None or res[1]:
+        if res is not None and res[1]:
+            # A transition leaves floor 9 via GOTO8000 out of dispatch,
+            # so printed 300 never sees that command.
             return res
-        text = res[0]
         lit = getattr(self.state, "flashlight_on", False)
         if (self._turn > 24 and not lit and getattr(self.state, "alive", True)
                 and self.state.floor == FLOOR_NUMBER):
             self._dark = 2
-            text = text + "\n" + self.POWER_FAILURE
-        return text, res[1]
+            if res is None:
+                # Printed 300/10: DT=1 pre-empts dispatch, so a command
+                # the floor does not parse never reaches printed 1000 -
+                # the player sees only the power failure.
+                return self.POWER_FAILURE, False
+            return res[0] + "\n" + self.POWER_FAILURE, res[1]
+        return res
 
     def _handle_command_inner(self, verb, noun=""):
         verb = (verb or "").upper().strip()
@@ -722,7 +729,7 @@ class Floor9Engine:
         items.remove(t)
         self._room_items[loc] = items
         self.state.add_item(t)
-        return f"You take the {t}."
+        return "OK!"  # printed 480
 
     def _drop(self, noun):
         inv = getattr(self.state, "inventory", [])

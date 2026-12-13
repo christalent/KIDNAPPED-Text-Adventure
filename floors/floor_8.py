@@ -454,7 +454,7 @@ class Floor8Engine:
                 room_items.remove("SLEEPING PILL")
                 self._room_items[loc] = room_items
                 self._add_to_inventory("SLEEPING PILL")
-                return "You take the SLEEPING PILL."
+                return "OK!"  # printed 480
             if self.pill_in_tank and loc == _TANK_ROOM:
                 return ("The pill is at the bottom of the tank, dissolving "
                         "in the green water. It is gone for good.")
@@ -488,7 +488,7 @@ class Floor8Engine:
                 room_items.remove("PIRANHA")
                 self._room_items[loc] = room_items
                 self._add_to_inventory("PIRANHA")
-                return "You take the piranha."
+                return "OK!"  # printed 480
             if self.piranha_asleep and loc == _TANK_ROOM:
                 self.piranha_asleep = False
                 self._add_to_inventory("PIRANHA")
@@ -511,7 +511,7 @@ class Floor8Engine:
                 room_items.remove(candidate)
                 self._room_items[loc] = room_items
                 self._add_to_inventory(candidate)
-                return f"You take the {candidate}."
+                return "OK!"  # printed 480
         return "You don't see that here."
 
     # ------------------------------------------------------------------

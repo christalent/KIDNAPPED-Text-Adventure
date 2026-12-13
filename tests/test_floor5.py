@@ -137,7 +137,7 @@ def test_fixed_items_cannot_be_taken():
     assert "SEXY, YOUNG GIRL OFFICE WORKERS" not in state.inventory
     state, engine = fresh_engine(location=42)
     text, _ = cmd(engine, "GET", "BUTTON")
-    assert not text.startswith("You pick up"), text
+    assert text != "OK!", text  # printed 480: fixed scenery is never taken
     assert "PUSH BUTTON ON WALL" not in state.inventory
     print("  ok: fixed scenery cannot be taken")
 
@@ -152,7 +152,7 @@ def test_takeable_items_in_correct_rooms():
     for item, room in ITEM_ROOMS.items():
         state, engine = fresh_engine(location=room)
         text, _ = cmd(engine, "GET", item)
-        assert text.startswith("You pick up"), (item, text)
+        assert text == "OK!", (item, text)  # printed 480
         assert item in state.inventory, (item, state.inventory)
     print("  ok: takeable items sit where the listing puts them")
 
