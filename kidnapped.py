@@ -22,6 +22,11 @@ class GameState:
         self.game_over = False
         self.alive = True
         self.pm_scared = False
+        # Source JK: 1 = transformed into Mr. Hyde (printed 982).
+        # Printed 8000 tests it on EVERY descent, so it cannot live on
+        # a floor engine's own flags dict - that is discarded at
+        # transition.
+        self.hyde = False
 
     # The source has exactly seven carry slots:
     #   printed 480  FOR K=1 TO 7:IF C$(K)="" THEN C$(K)=A$(J):...
@@ -202,6 +207,9 @@ class GameRunner:
     # Source printed 8000: the descent message.
     DESCENT_MESSAGE = ("YOU MADE IT DOWN TO THE NEXT FLOOR BUT YOU DROP "
                        "ANYTHING YOU WERE CARRYING.")
+    # Source printed 8000: what 8000 prints INSTEAD of descending when
+    # JK=1 - the player is still Mr. Hyde and never took the antidote.
+    ANTIDOTE_DEATH = "YOU FORGOT THE ANTIDOTE, FLUID POISONS YOU."
 
     def _drop_carried_on_descent(self):
         """Clear the player's inventory on a floor descent.
@@ -331,6 +339,22 @@ class GameRunner:
         # handler.  Applied here in the one place all transitions pass
         # through.
         # ------------------------------------------------------------------
+        # Printed 8000 tests JK BEFORE it clears the carry slots:
+        #   8000 I(38)=0:G(1)=0:IF JK=1 THEN PRINT"YOU FORGOT THE
+        #   ANTIDOTE, FLUID POISONS YOU.":GOTO7200 ELSE BR=0:FL=FL-1:...
+        # JK=1 is the transformed Mr. Hyde state (floor 3, printed 982);
+        # the yellow SOLUTION (printed 980) is the antidote and reverts
+        # it.  The only way off floor 3 is the slide in room 57, and the
+        # steel door in room 55 needs Hyde's strength (printed 616/620),
+        # so the player is necessarily Hyde on the way to the slide and
+        # must drink the antidote first or die here.
+        if getattr(self.state, "hyde", False):
+            from floors.traps import DEATH_7200, DEATH_7300
+            self.state.alive = False
+            self.state.game_over = True
+            return (self.ANTIDOTE_DEATH + "\n" + DEATH_7200 + "\n"
+                    + DEATH_7300, False, False)
+
         self._drop_carried_on_descent()
 
         engine_class = load_floor_engine(next_floor)

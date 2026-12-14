@@ -435,12 +435,16 @@ class Floor3Engine:
                 return "You do not have the fluid.", False
             self.flags["hyde"] = True
             self.flags.pop("normal", None)
+            # Source JK=1.  Mirrored onto state because printed 8000
+            # tests it after this engine has been swapped out.
+            self.state.hyde = True
             return "YOU'VE CHANGED INTO MR. HYDE! YOU ARE VERY STRONG!", False  # printed 982
         if "SOLUTION" in noun:
             if not self._has("JAR OF YELLOW SOLUTION"):
                 return "You do not have the solution.", False
             self.flags["normal"] = True
             self.flags.pop("hyde", None)
+            self.state.hyde = False   # source JK=0 (printed 980)
             return "YOU'VE CHANGED BACK!", False  # printed 980
         return self._orig__v_drink(noun, loc)
 
