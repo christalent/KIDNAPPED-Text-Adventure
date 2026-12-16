@@ -425,9 +425,11 @@ def test_power_failure_without_flashlight_kills_next_command():
     state, engine = fresh_engine(location=9)
     state.flashlight_on = False
     engine._turn = 24
-    text, _ = engine.handle_command("LOOK", "")
+    text, _ = engine.handle_command("LOOK", "")      # crosses TM 24, arms DT=1
+    assert "POWER FAILURE" not in text and state.alive
+    text, _ = engine.handle_command("LOOK", "")      # 10 -> 320
     assert "POWER FAILURE! IT'S TOO DARK TO SEE!" in text and state.alive
-    text, _ = engine.handle_command("LOOK", "")
+    text, _ = engine.handle_command("LOOK", "")      # 390: DT=2 -> 7200
     assert "KILLED" in text and state.alive is False
 
 

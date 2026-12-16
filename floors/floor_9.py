@@ -318,7 +318,7 @@ class Floor9Engine:
         # Source printed 220 (pixel-read 700 dpi, 2026-12-10):
         #   220 A=1:G=1:FL=9:TM=-2:J$=...  -> TM starts at -2, not 0.
         self._turn = -2
-        self._dark = 0   # source DT: 1 = power failure pending, 2 = dead next command
+        self._dark = 0   # source DT: 1 = armed (next cmd -> POWER FAILURE), 2 = next cmd dies
         self._midnight_announced = False
 
     # ------------------------------------------------------------------
@@ -461,9 +461,21 @@ class Floor9Engine:
         300: IF DK=0 AND TM>24 THEN DT=1     (flashlight off after TM 24)
          10: ... ELSE IF DT=1 THEN 320
         320: PRINT CHR$(29)"POWER FAILURE! IT'S TOO DARK TO SEE!":DT=2:GOTO390
-        390: ... IF DT=2 THEN 7200           (the NEXT command kills you)
+        390: ... INPUT A$:IF DT=2 THEN 7200
+
+        Timeline (raster-verified 2026-12-15: TM>24, DT=2 THEN 7200, 320's
+        GOTO390 re-prompts): the command that pushes TM past 24 completes
+        and 300 arms DT=1 (_dark=1).  The NEXT command never dispatches -
+        10 jumps to 320, which prints POWER FAILURE, sets DT=2 and
+        re-prompts (_dark=2).  The command AFTER that dies at 7200.
         """
         from floors.traps import DEATH_7200, DEATH_7300
+        if self._dark == 1:
+            # Printed 10: DT=1 pre-empts dispatch -> 320.  The typed
+            # command is swallowed; 390 prompts again with DT=2.
+            self._advance_time()
+            self._dark = 2
+            return self.POWER_FAILURE, False
         if self._dark == 2:
             self._advance_time()
             for attr, val in (("alive", False), ("game_over", True)):
@@ -478,15 +490,12 @@ class Floor9Engine:
             # so printed 300 never sees that command.
             return res
         lit = getattr(self.state, "flashlight_on", False)
-        if (self._turn > 24 and not lit and getattr(self.state, "alive", True)
+        if (self._dark == 0 and self._turn > 24 and not lit
+                and getattr(self.state, "alive", True)
                 and self.state.floor == FLOOR_NUMBER):
-            self._dark = 2
-            if res is None:
-                # Printed 300/10: DT=1 pre-empts dispatch, so a command
-                # the floor does not parse never reaches printed 1000 -
-                # the player sees only the power failure.
-                return self.POWER_FAILURE, False
-            return res[0] + "\n" + self.POWER_FAILURE, res[1]
+            # Printed 300: IF DK=0 AND TM>24 THEN DT=1.  Arms for the NEXT
+            # command; this command's result stands.
+            self._dark = 1
         return res
 
     def _handle_command_inner(self, verb, noun=""):

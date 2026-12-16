@@ -35,15 +35,25 @@ def _runner(turn, lit):
     return r
 
 
+def test_crossing_command_completes_and_arms():
+    r = _runner(24, False)                    # this command makes TM 25
+    text, _, _ = r.send("XYZZY", "")
+    assert POWER not in text, text
+    assert r.engine._dark == 1, r.engine._dark
+
+
 def test_unparsed_command_in_the_dark_trips_the_power_failure():
     r = _runner(30, False)
-    text, _, _ = r.send("XYZZY", "")          # no such verb anywhere
+    r.send("XYZZY", "")                       # 300 arms DT=1
+    text, _, _ = r.send("XYZZY", "")          # 10 -> 320
     assert POWER in text, text
     assert r.engine._dark == 2, r.engine._dark
+    assert r.state.alive
 
 
-def test_the_next_command_kills():
+def test_the_command_after_the_power_failure_kills():
     r = _runner(30, False)
+    r.send("XYZZY", "")
     r.send("XYZZY", "")
     text, _, _ = r.send("LOOK", "")
     assert KILLED in text, text
@@ -52,6 +62,7 @@ def test_the_next_command_kills():
 
 def test_a_parsed_command_still_trips_it():
     r = _runner(30, False)
+    r.send("LOOK", "")
     text, _, _ = r.send("LOOK", "")
     assert POWER in text, text
 

@@ -166,8 +166,9 @@ _TANK_ROOM = 14
 
 
 # Source 7200 / 7300 (same death text as floor 9's electrocution).  The
-# 7000 line itself is a graphics-only banner ("AH" + block glyphs) with no
-# readable message, so it is not reproduced.
+# 7000 is a banner ("AH" + block glyphs) followed, on the column-wrapped
+# continuation line, by the sentence below, then ":GOTO7300" (native raster,
+# PDF page 5, top of right column).
 DEATH_7000 = "YOU DIE A HORRIBLE AND GRIZZLY DEATH, YOUR BODY TORN TO SHREDS."
 DEATH_7200 = "YOU SEEM TO HAVE GOTTEN YOURSELF KILLED!"
 DEATH_7300 = "TO TRY AGAIN YOU'LL HAVE TO START OVER FROM THE 9TH FLOOR."

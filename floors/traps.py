@@ -10,13 +10,13 @@ printed 600 (D(B)=3 = CLIMB / GO / ENTER, DATA 2110 code 3):
     IF D(B)<>3 THEN620 ELSE IF((A=16)*(E$="MAN"))+((A=58)*(E$="TOR"))
     THEN7000 ELSE IF((A=41)*(E$="IRE"))+((A=64)*(E$="AND"))THEN7200 ...
 All four clauses are ported: MAN/TOR -> 7000, 41/IRE and 64/AND -> 7200.
-Line 7000 prints a graphic banner, then (pixel-read 2026-12-10)
+Line 7000 prints a graphic banner, then (native-raster read, PDF page 5 /
+SoftSide Dec 1980 p. 56; the banner ends the left column and the sentence
+wraps, unnumbered, to the top of the right column, closing ":GOTO7300)
 "YOU DIE A HORRIBLE AND GRIZZLY DEATH, YOUR BODY TORN TO SHREDS." and
 GOTO7300 (skipping 7200).  7200 is the "KILLED!" line used by 41/IRE etc.
-CAUTION: this 7000 wording has NO witness in KIDNAPPED_SOURCE_CORRECTED.txt
-(which carries 7200/7300 only).  KIDNAPPED.BAS:168's "TORN TO SCREDS" is a
-known corruption, so re-check this string against the audit crop before
-treating it as settled.
+Absent from KIDNAPPED_SOURCE_CORRECTED.txt only because of the column wrap;
+KIDNAPPED.BAS:168's "TORN TO SCREDS" is the known corruption.
 """
 DEATH_7200 = "YOU SEEM TO HAVE GOTTEN YOURSELF KILLED!"
 DEATH_7000 = "YOU DIE A HORRIBLE AND GRIZZLY DEATH, YOUR BODY TORN TO SHREDS."  # printed 7000 text, then GOTO7300
