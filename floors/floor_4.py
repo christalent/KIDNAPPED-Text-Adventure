@@ -458,8 +458,8 @@ class Floor4Engine:
         if self.flags.get("filled"):
             return "The pool is already full.", False
         self.flags["filled"] = True
-        return ("You press the button. Somewhere below, pipes shudder and the empty pool\n"
-                "begins to fill with water."), False
+        # Source printed 720: IF A=46 IF SP=0 PRINT"CLICK":SP=1:GOTO5000
+        return ("CLICK", False)
 
     def _v_push(self, noun, loc):
         """PUSH and PRESS are the same action (DATA object: PUSH BUTTON ON WALL)."""
@@ -470,8 +470,11 @@ class Floor4Engine:
             if not self._has("BOOK"):
                 return "You don't have the book.", False
             self.flags["can_swim"] = True
-            return ("The book is 'How To Walk A Tightrope', with a chapter on swimming\n"
-                    "wedged in the middle. Now you know how to swim."), False
+            # Source printed 474: PRINT"TITLE OF BOOK: HOW TO ";:
+            # IF A=47 THEN PRINT"SWIM" ELSE IF A=64 PRINT"WALK A TIGHTROPE"
+            # (colon after "BOOK" per F15_SOURCE_LINES/round-6; round-5
+            # pixel read showed a semicolon - terminator still disputed)
+            return "TITLE OF BOOK: HOW TO SWIM", False
         return self._orig__v_read(noun, loc)
 
 
@@ -535,7 +538,8 @@ class Floor4Engine:
         #   IF I(39)=1 IF UM=1 THEN PRINT"YOU FLOAT DOWN ONE FLOOR":A=52:GOTO8000
         #   ELSE PRINT"UMBRELLA WASN'T OPEN!":GOTO7100   (7100 -> 7200/7300)
         if self._has("MARY POPPIN'S UMBRELLA") and self.flags.get("umbrella_open"):
-            return ("TRANSITION:floor_3:52", True)  # text "YOU FLOAT DOWN ONE FLOOR" not carried
+            self.last_transition_note = "YOU FLOAT DOWN ONE FLOOR"  # printed 805
+            return ("TRANSITION:floor_3:52", True)
         from floors.traps import DEATH_7200, DEATH_7300
         for attr in ("alive",):
             try:

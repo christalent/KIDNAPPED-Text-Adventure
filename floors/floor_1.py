@@ -429,8 +429,8 @@ class Floor1Engine:
                         # on printed 1000.
                         return CARRY_FULL_MESSAGE, False
                     self.state.inventory.append("KEY")
-                    return ("You work a key loose from the piano. It is a small, black,\n"
-                            "ivory-tipped key - and it opens things."), False
+                    # Source printed 465: PRINT"WE ALL KNOW PIANOS HAVE KEYS"
+                    return ("WE ALL KNOW PIANOS HAVE KEYS"), False
             return self._orig__do_get(noun, loc)
         return self._orig__do_get(noun, loc)
 
@@ -439,8 +439,11 @@ class Floor1Engine:
             if not self._has("SMALL BOOK"):
                 return "You do not have the book.", False
             self.flags["know_rope"] = True
-            return ("'How To Walk A Tightrope', by a man with one eye. Chapter one:\n"
-                    "'Tie the rope to something solid. Throw it. Catch the hook.'"), False
+            # Source printed 474: PRINT"TITLE OF BOOK: HOW TO ";:
+            # IF A=47 THEN PRINT"SWIM" ELSE IF A=64 PRINT"WALK A TIGHTROPE"
+            # (colon after "BOOK" per F15_SOURCE_LINES/round-6; round-5
+            # pixel read showed a semicolon - terminator still disputed)
+            return ("TITLE OF BOOK: HOW TO WALK A TIGHTROPE"), False
         return self._orig__v_read(noun, loc)
 
     def _v_tie(self, noun, loc):

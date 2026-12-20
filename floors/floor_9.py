@@ -654,6 +654,7 @@ class Floor9Engine:
               ELSE PRINT"THE ELEVATOR ISN'T WORKING!":GOTO390
         EF=1 is the "elevator fixed" flag, set by the taping in room 11.
         """
+        self.last_transition_note = "ELEVATOR GOES DOWN!"  # printed 700
         return "TRANSITION:floor_8:13", True
 
     # ------------------------------------------------------------------

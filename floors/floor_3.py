@@ -302,6 +302,9 @@ class Floor3Engine:
 
     # -- items ---------------------------------------------------------
     def _do_get(self, noun, loc):
+        # Source printed 469: IF E$="JAR" PRINT"WHICH ONE?":GOTO5000
+        if noun.strip().endswith("JAR"):
+            return "WHICH ONE?", False
         # GET searches the CURRENT ROOM only.  The source (printed 480)
         # removes the item from the world array when it is picked up, so
         # an item the player already carries is no longer "here" and a
@@ -477,5 +480,8 @@ class Floor3Engine:
         if "SLIDE" in noun:
             if not self._here("CHILD'S SLIDE"):
                 return "There is no slide here.", False
-            return ("TRANSITION:floor_2:58", True)  # printed 617 prints "YOU SLIDE THROUGH HOLE IN FLOOR" (transition protocol cannot carry text)
+            # Printed 617: IF E$="IDE" IF A=57 PRINT"YOU SLIDE THROUGH
+            # HOLE IN FLOOR":A=58:GOTO8000
+            self.last_transition_note = "YOU SLIDE THROUGH HOLE IN FLOOR"
+            return ("TRANSITION:floor_2:58", True)
         return self._orig__v_climb(noun, loc)

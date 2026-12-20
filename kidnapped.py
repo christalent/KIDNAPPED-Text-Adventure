@@ -203,6 +203,11 @@ class GameRunner:
         self.engine.on_enter()
         ensure_valid_location(self.engine, self.state)
         self.escaped = False
+        # Source PRINTs attached to GOTO8000 transitions (printed 700, 617,
+        # 805).  Engines set last_transition_note on themselves; send()
+        # lifts it here so the REPL can print it without altering the
+        # bare TRANSITION:floor_N:room marker callers rely on.
+        self.last_transition_note = ""
 
     # Source printed 8000: the descent message.
     DESCENT_MESSAGE = ("YOU MADE IT DOWN TO THE NEXT FLOOR BUT YOU DROP "
@@ -296,6 +301,10 @@ class GameRunner:
         if getattr(self.state, "game_over", False):
             return ("You're dead. The game is over.", False, False)
 
+        self.last_transition_note = ""
+        if hasattr(self.engine, "last_transition_note"):
+            self.engine.last_transition_note = ""
+
         verb = apply_verb_alias((verb or "").upper().strip())
         _res = self.engine.handle_command(verb, noun)
         if _res is None:
@@ -305,6 +314,15 @@ class GameRunner:
 
         if not transition:
             return result, False, False
+
+        # Source handlers PRINT a message before GOTO8000 (printed 700
+        # ELEVATOR GOES DOWN!, 617 YOU SLIDE THROUGH HOLE IN FLOOR,
+        # 805 YOU FLOAT DOWN ONE FLOOR).  Engines keep the bare
+        # TRANSITION marker and put the message in last_transition_note;
+        # send() lifts it onto the runner, never into the marker text.
+        _note = getattr(self.engine, "last_transition_note", "") or ""
+        if hasattr(self.engine, "last_transition_note"):
+            self.engine.last_transition_note = ""
 
         target_floor = None
         landing_room = None
@@ -319,6 +337,7 @@ class GameRunner:
         next_floor = target_floor if target_floor is not None else self.state.floor - 1
         if next_floor < 1:
             # Floor 1's front door: the game is won.
+            self.last_transition_note = _note
             self.escaped = True
             return result, True, True
 
@@ -367,6 +386,7 @@ class GameRunner:
         self.engine = engine_class(self.state)
         self.engine.on_enter()
         ensure_valid_location(self.engine, self.state)
+        self.last_transition_note = _note
         return result, True, False
 
 
@@ -412,7 +432,7 @@ def main():
     while not state.game_over:
         print()
         try:
-            cmd = input("> ").strip()
+            cmd = input("WHAT DO YOU WANT TO DO").strip()  # printed 390 prompt
         except (EOFError, KeyboardInterrupt):
             print("\nGoodbye!")
             break
@@ -459,6 +479,8 @@ def main():
             break
         if not (isinstance(result, str) and result.startswith("TRANSITION:")):
             print(result)
+        if runner.last_transition_note:
+            print(runner.last_transition_note)
 
         # Handle floor transition
         if transitioned:
