@@ -1,525 +1,471 @@
 """
-KIDNAPPED! - Floor 7: The Bank Vault
-Hardest floor — wrest a dollar from a burglar.
+KIDNAPPED! - Floor 7: Tool Crib, Storage Room and the Narrow Stairway
 
-Entry from Floor 8 via stairs DOWN -> Room 31.
-Goal: Navigate the vault, deal with the burglar, descend to Floor 6.
+Source: SoftSide Vol 3 No 03 (March 1980), BASIC listing for
+"KIDNAPPED" by Peter Kirsch.  Floor 7 occupies listing lines 28-35,
+which are global rooms 18-25.  The room table below was transcribed
+from the printed PDF pixels (300 dpi), not from OCR.
 
-Based on:
-- BASIC source from SoftSide Vol 3 No 03 (clean PDF)
-- RetroGamesTroove review: https://www.retrogamestrove.com/game-149-kidnapped-1980/
-- Confirmed bidirectional pairs: 31↔32, 32↔39, 36↔37
+ROOM TABLE (listing lines 28-35)
+    18  IN A HALLWAY             W=20  N=19  E=24  S=21
+    19  IN AN OFFICE             S=18                 KEY MAKING MACHINE (item 18, fixed)
+    20  IN A TOOL CRIB           E=18                 SUPER GLUE (19), WOODEN STAIR STEP (20)
+    21  IN A HALLWAY             N=18  E=22
+    22  IN AN OFFICE             W=21  E=23
+    23  IN A SMALL STORAGE ROOM  W=22                 THICK COPPER SHEET (21)
+    24  IN A HALLWAY             W=18                 LOCKED DOOR (22, fixed)
+    25  IN A NARROW STAIRWAY     W=24                 WOODEN STAIRS (23, fixed)
+
+DATA (listing line 2010 onward, item numbers verified from pixels)
+    19 = SUPER GLUE            in room 20   (takeable)
+    20 = WOODEN STAIR STEP     in room 20   (takeable)
+    21 = THICK COPPER SHEET    in room 23   (takeable)
+    22 = LOCKED DOOR           in room 24   (fixed scenery)
+    23 = WOODEN STAIRS         in room 25   (fixed scenery)
+
+HANDLERS (listing lines 900 and 930)
+    900  IF D(B)<>11 THEN 930 ELSE IF A=19 IF E$="KEY" IF I(21)=1
+         A$(56)="CRUDE KEY":H$(56)=A$(56):A(56)=19:GOTO4900
+         -> "MAKE KEY" in room 19 with the THICK COPPER SHEET (item 21)
+            makes a CRUDE KEY in room 19 (A(56) is the room it lies in).
+    930  IF D(B)<>12 THEN 950 ELSE IF A=25 IF I(19)=1 IF I(20)=1
+         IF E$="TEP" OR E$="IRS" PRINT"STAIR'S FIXED":SC=1:RS="":K3=20:GOSUB1100
+         -> "GLUE STEP" in room 25 with SUPER GLUE (19) and WOODEN STAIR STEP (20)
+            fixes the staircase and consumes the step.
+
+TRANSITIONS
+    Floor 8 -> Floor 7 lands in room 18 (the stair descent from floor 8).
+    Floor 7 -> Floor 6 lands in room 26 (the top of floor 6).
+    There is no way back up: the chain runs 9 -> 8 -> 7 -> 6 -> 5.
 """
+
+from floors.traps import stair_fall
+from floors.carry import carry_full, CARRY_FULL_MESSAGE
 
 FLOOR_NUMBER = 7
 NEXT_FLOOR_DOWN = 6
 
-# --------------------------------------------------------------------
-# Room map (Floor 7, rooms 31-39 + vault 55-57):
-# Based on BASIC analysis + RetroGamesTroove review
-#
-# Layout (approximate, based on confirmed pairs):
-#   [33] --- [32] Bank Floor --- [31] Entry from Floor 8
-#    |          |                    |
-#   [39]      [36]---[37]          [35] Stairs UP
-#   (vault   (comb.
-#    office   office)
-#                |
-#               [38]---[34]---[33]
-#                       |
-#                      [35]
-#
-# Confirmed pairs: 31↔32, 32↔39, 36↔37
-# Items from BASIC DATA:
-# Room 37: SMALL KEY (takeable)
-# Room 39: BALL OF YARN (takeable), KNITTING NEEDLES (takeable, room 40)
-# Room 55: STEEL DOOR (fixed, locked)
-# Room 56: JAR OF YELLOW SOLUTION, JAR OF FLUID (takeable)
-# Room 57: KID'S SLIDE (fixed)
-# Room 32: STRING VENDING MACHINE (fixed), TIN FOIL (takeable, room 33)
-# Room 30: GUN (takeable)
-# Room 33: LOCKED DOOR (fixed)
-# --------------------------------------------------------------------
+# ---------------------------------------------------------------------
+# Rooms.  "items" are takeable; "fixed_items" are scenery (the source
+# gives them negative room numbers, which marks them immovable).
+# ---------------------------------------------------------------------
 ROOMS = {
-    # === FLOOR 7 LAYOUT ===
-    # Confirmed pairs: 31↔32, 36↔37, 37↔55, 55↔56
-    # The BASIC OCR is too garbled for full reconstruction.
-    # Layout built from confirmed pairs + RetroGamesTroove review.
-    #
-    #   [33 Storage]---[31 Entry]---[32 Main Bank]---[36 Comb. Office]---[37 Antechamber]
-    #                     |               |                              |
-    #                   [38 Corridor]---[39 Vault Office]              [55 Vault]---[56 Playroom]
-    #                                                (burglar here)
-    # --------------------------------------------------------------------
-    31: {
-        "name": "BANK ENTRY",
+    18: {
+        "name": "IN A HALLWAY",
         "desc": (
-            "You descend the stairs into a wide marble foyer. "
-            "The air smells of old money and dust. "
-            "Ornate frescoes line the ceiling, now cracked and peeling. "
-            "A sign reads 'FIRST NATIONAL BANK OF DESCENT.' "
-            "To the NORTH, the main bank floor stretches out. "
-            "To the WEST, a small storage room. "
-            "The stairs lead UP back to Floor 8."
+            "A grey corridor on the seventh floor. Paint the colour of old "
+            "dishwater, a ceiling of acoustic tiles, no windows. Something "
+            "heavy was dragged along this floor once - the carpet wears a "
+            "long bald stripe down the middle."
         ),
-        "exits": {"N": 32, "W": 33, "U": "floor_8"},
+        "exits": {"W": 20, "N": 19, "E": 24, "S": 21},
         "items": [],
+        "fixed_items": [],
     },
-    32: {
-        "name": "MAIN BANK FLOOR",
+    19: {
+        "name": "IN AN OFFICE",
         "desc": (
-            "You're in the heart of the old bank. "
-            "Rotting velvet ropes section off the former teller windows. "
-            "A STRING VENDING MACHINE stands against the west wall - "
-            "it takes bills, dispenses unknown items. "
-            "To the EAST, a combination office. "
-            "To the NORTH, a vault office. "
-            "The entry is to the SOUTH."
+            "A small office with a desk bolted to the floor. On the desk "
+            "sits a KEY MAKING MACHINE, the size of a heavy typewriter with "
+            "a crank on the side and a brass plate half worn away."
         ),
-        "exits": {"S": 31, "E": 36, "N": 39},
-        "items": ["STRING VENDING MACHINE"],
-    },
-    33: {
-        "name": "VAULT STORAGE",
-        "desc": (
-            "A small storage room adjacent to the vault. "
-            "Shelves of old bank records, rusted metal boxes. "
-            "A SMALL KEY lies on a shelf - someone dropped it. "
-            "A JAR OF YELLOW SOLUTION sits on another shelf. "
-            "To the EAST, the bank entry."
-        ),
-        "exits": {"E": 31},
-        "items": ["SMALL KEY", "JAR OF YELLOW SOLUTION"],
-    },
-    36: {
-        "name": "COMBINATION OFFICE",
-        "desc": (
-            "A cramped office lined with safety deposit boxes. "
-            "A single desk holds a TIN FOIL sheet and some papers. "
-            "The walls are covered in combination notes. "
-            "A BALL OF YARN sits on the desk - someone's hobby left behind. "
-            "To the WEST, the main bank floor. "
-            "To the EAST, the vault antechamber."
-        ),
-        "exits": {"W": 32, "E": 37},
-        "items": ["TIN FOIL", "BALL OF YARN"],
-    },
-    37: {
-        "name": "VAULT ANTECHAMBER",
-        "desc": (
-            "You stand in the vault antechamber. "
-            "A massive STEEL DOOR to the north is closed and locked. "
-            "The door has a keyhole - a SMALL KEY might open it. "
-            "Through a gap in the door, you glimpse gold inside. "
-            "To the WEST, the combination office. "
-            "To the SOUTH, the main bank floor."
-        ),
-        "exits": {"W": 36, "N": 55, "S": 32},
+        "exits": {"S": 18},
         "items": [],
+        "fixed_items": ["KEY MAKING MACHINE"],
     },
-    38: {
-        "name": "BANK CORRIDOR",
+    20: {
+        "name": "IN A TOOL CRIB",
         "desc": (
-            "A narrow corridor runs north-south through the old bank. "
-            "Faded photographs of prosperous merchants line the walls. "
-            "A heavy LOCKED DOOR blocks the east passage. "
-            "The corridor continues NORTH to the vault office and SOUTH to the entry."
+            "A closet the size of a phone box, shelves sagging under a "
+            "SUPER GLUE and a WOODEN STAIR STEP. Whoever left them here "
+            "was planning something."
         ),
-        "exits": {"S": 31, "N": 39},
+        "exits": {"E": 18},
+        "items": ["SUPER GLUE", "WOODEN STAIR STEP"],
+        "fixed_items": [],
+    },
+    21: {
+        "name": "IN A HALLWAY",
+        "desc": (
+            "Another stretch of corridor. The paint is a slightly different "
+            "grey here, which means somebody repainted one hallway and "
+            "never got round to this one."
+        ),
+        "exits": {"N": 18, "E": 22},
         "items": [],
+        "fixed_items": [],
     },
-    39: {
-        "name": "VAULT OFFICE",
+    22: {
+        "name": "IN AN OFFICE",
         "desc": (
-            "A private office inside the vault area. "
-            "A BURGLAR crouches behind the desk, clutching a DOLLAR BILL. "
-            "He's watching you warily. "
-            "On the desk: KNITTING NEEDLES and some documents. "
-            "The BURGLAR has the remains of the kidnapper in his mouth. "
-            "The corridor is to the SOUTH."
+            "A second office, smaller and more abused than the first. A "
+            "filing cabinet with no door, a swivel chair bolted down, and "
+            "paperwork spread across every available surface."
         ),
-        "exits": {"S": 38},
-        "items": ["KNITTING NEEDLES"],
-    },
-    33: {
-        "name": "OLD VAULT STORAGE",
-        "desc": (
-            "A small storage room adjacent to the vault. "
-            "Shelves of old bank records, rusted metal boxes. "
-            "A SMALL KEY lies on a shelf - someone dropped it. "
-            "A JAR OF YELLOW SOLUTION sits on another shelf. "
-            "To the EAST, the bank entry."
-        ),
-        "exits": {"E": 31},
-        "items": ["SMALL KEY", "JAR OF YELLOW SOLUTION"],
-    },
-    55: {
-        "name": "THE VAULT",
-        "desc": (
-            "You step inside the First National Bank vault. "
-            "Gold bars and cash stacks fill the space - millions untouched "
-            "since the bank closed. "
-            "A child's slide - a KID'S SLIDE - has been set up from the "
-            "vault to some lower level. "
-            "There's also a JAR OF FLUID here - unlabeled. "
-            "The antechamber is to the SOUTH."
-        ),
-        "exits": {"S": 37, "N": 56},
-        "items": ["JAR OF FLUID", "KID'S SLIDE"],
-    },
-    56: {
-        "name": "CHILD'S PLAYROOM",
-        "desc": (
-            "A small child's playroom connects to the vault area. "
-            "Toys scattered everywhere, a small bed in the corner. "
-            "Someone lived here after the bank closed. "
-            "The vault is to the SOUTH."
-        ),
-        "exits": {"S": 55},
+        "exits": {"W": 21, "E": 23},
         "items": [],
+        "fixed_items": [],
+    },
+    23: {
+        "name": "IN A SMALL STORAGE ROOM",
+        "desc": (
+            "A storage room barely wider than the door. Shelves, a broken "
+            "fan, and a THICK COPPER SHEET rolled against the back wall."
+        ),
+        "exits": {"W": 22},
+        "items": ["THICK COPPER SHEET"],
+        "fixed_items": [],
+    },
+    24: {
+        "name": "IN A HALLWAY",
+        "desc": (
+            "The corridor stops here at a LOCKED DOOR. Office issue steel, "
+            "with a brass keyhole worn shiny from use."
+        ),
+        "exits": {"W": 18},
+        "items": [],
+        "fixed_items": ["LOCKED DOOR"],
+    },
+    25: {
+        "name": "IN A NARROW STAIRWAY",
+        "desc": (
+            "A narrow stairway wedged between the walls, going down and "
+            "down. One of the wooden steps is missing and the rest has "
+            "gone soft with damp."
+        ),
+        "exits": {"W": 24},
+        "items": [],
+        "fixed_items": ["WOODEN STAIRS"],
     },
 }
 
-# --------------------------------------------------------------------
-# Special room targets
-# --------------------------------------------------------------------
+# The locked door is a verb transition, not a directional exit: you open
+# it with a key and then "GO DOOR" from room 24 into room 25.
+VERB_LINK_PAIRS = {(24, 25), (25, 24)}
+
 SPECIAL_ROOMS = {
-    "floor_8":  {"target": "floor_8",  "landing_room": 28},
-    "floor_6":  {"target": "floor_6",  "landing_room": 41},
+    "floor_6": {"target": "floor_6", "landing_room": 26},
+}
+
+FIXED_ITEM_TEXT = {
+    "KEY MAKING MACHINE": (
+        "A battered cast-iron machine with a crank and a feed slot. The "
+        "brass plate reads KEY MAKING MACHINE."
+    ),
+    "LOCKED DOOR": (
+        "A steel door with a brass keyhole. It is locked, and the frame "
+        "around it has been walked through more than once."
+    ),
+    "WOODEN STAIRS": (
+        "A wooden staircase going down, treads soft with damp. One step is "
+        "missing from the middle."
+    ),
 }
 
 
-# --------------------------------------------------------------------
-# Floor 7 Engine
-# --------------------------------------------------------------------
 class Floor7Engine:
+    """The seventh floor: make a key, unlock the door, glue a stair step."""
+
+    _DIRS = {"N": "NORTH", "S": "SOUTH", "E": "EAST", "W": "WEST",
+             "U": "UP", "D": "DOWN"}
+    _DIRWORDS = {
+        "NORTH": "N", "N": "N", "SOUTH": "S", "S": "S", "EAST": "E", "E": "E",
+        "WEST": "W", "W": "W", "UP": "U", "U": "U", "DOWN": "D", "D": "D",
+    }
+
     def __init__(self, state):
         self.state = state
-        self._room_items = self._init_items()
-        self.vault_unlocked = False
-        self.burglar_defeated = False
-        self.dollar_taken = False
-        self.gun_fired = False
+        self._init_items()
+        self.door_unlocked = False
+        self.stairs_fixed = False
 
+    # ------------------------------------------------------------------
+    # Item initialization (reset each time the player enters floor 7)
+    # ------------------------------------------------------------------
     def _init_items(self):
-        return {
-            31: [],
-            32: ["STRING VENDING MACHINE"],
-            33: ["SMALL KEY", "JAR OF YELLOW SOLUTION"],
-            36: ["TIN FOIL", "BALL OF YARN"],
-            37: [],
-            38: [],
-            39: ["KNITTING NEEDLES"],
-            55: ["JAR OF FLUID", "KID'S SLIDE"],
-            56: [],
+        self.room_items = {rid: list(r["items"]) for rid, r in ROOMS.items()}
+        self.room_fixed = {
+            rid: list(r.get("fixed_items", [])) for rid, r in ROOMS.items()
         }
 
     def on_enter(self):
-        self._room_items = self._init_items()
-        self.vault_unlocked = False
-        self.burglar_defeated = False
-        self.dollar_taken = False
-        self.gun_fired = False
+        self.state.floor = FLOOR_NUMBER
+        self.state.location = 18
 
     def on_leave(self):
         pass
 
+    # ------------------------------------------------------------------
     def get_room(self, room_id):
         return ROOMS.get(room_id)
 
     def get_current_room(self):
-        return ROOMS.get(self.state.location)
+        return getattr(self.state, "location", 18)
 
+    @staticmethod
+    def _wrap(text):
+        """Wrap a command result into the (text, transition) tuple the
+        dispatcher in kidnapped.py unpacks."""
+        return (text, False)
+
+    # ------------------------------------------------------------------
     def handle_command(self, verb, noun=""):
-        loc = self.state.location
-        verb = verb.upper().strip()
-        noun = noun.upper().strip() if noun else ""
+        """Public entry point.  Always returns (text, transition).
 
-        if verb in ("LOOK", "L"):
-            return self._describe_room(loc), False
-        if verb in ("INVENTORY", "I"):
-            return self._do_inventory(), False
-        if verb in ("GET", "TAKE", "GRAB"):
-            return self._do_get(noun, loc), False
-        if verb in ("DROP", "PUT", "PLACE"):
-            return self._do_drop(noun, loc), False
-        if verb in ("USE", "APPLY", "GIVE"):
-            return self._do_use(noun, loc), False
-        if verb in ("OPEN", "UNLOCK"):
-            return self._do_open(noun, loc), False
-        if verb in ("READ", "EXAMINE", "X", "CHECK"):
-            return self._examine(noun, loc), False
-        if verb in ("SHOOT", "FIRE", "KILL"):
-            return self._do_shoot(noun, loc), False
-        if verb in ("PAY", "INSERT", "PUT"):
-            return self._do_pay(noun, loc), False
+        The top-level parser may hand us either "MAKE" + "KEY" or the
+        whole phrase "MAKE KEY", so split a multi-word verb here.
+        """
+        verb = (verb or "").strip()
+        noun = (noun or "").strip()
+        if " " in verb:
+            first, rest = verb.split(None, 1)
+            noun = (rest + " " + noun).strip()
+            verb = first
+        # printed 600: CLIMB/GO/ENTER + a noun ending IRS in room 25 with the
+        # stair step still missing (SC=0) is fatal.
+        _fall = stair_fall(self.state, verb, noun, self.stairs_fixed)
+        if _fall:
+            return (_fall, False)
+        result = self._dispatch(verb, noun)
+        if isinstance(result, tuple):
+            return result
+        return (result, False)
 
-        # Movement
-        if verb in ("N", "NORTH") or (verb == "GO" and noun in ("N", "NORTH", "")):
-            return self._go("N", loc), False
-        if verb in ("S", "SOUTH") or (verb == "GO" and noun in ("S", "SOUTH", "")):
-            return self._go("S", loc), False
-        if verb in ("E", "EAST") or (verb == "GO" and noun in ("E", "EAST", "")):
-            return self._go("E", loc), False
-        if verb in ("W", "WEST") or (verb == "GO" and noun in ("W", "WEST", "")):
-            return self._go("W", loc), False
-        if verb in ("U", "UP") or (verb == "GO" and noun in ("U", "UP", "")):
-            return self._go_up(loc), False
-        if verb in ("D", "DOWN") or (verb == "GO" and noun in ("D", "DOWN", "")):
-            return self._go_down(loc), False
+    def _dispatch(self, verb, noun=""):
+        v = (verb or "").strip().upper()
+        n = (noun or "").strip().upper()
+        loc = self.get_current_room()
 
-        return None
+        if v in ("LOOK", "L"):
+            return self._describe_room(loc)
+        if v in ("INVENTORY", "I", "INV"):
+            return self._do_inventory()
+        if v in ("EXAMINE", "X"):
+            return self._examine(n, loc)
+        if v in ("GET", "TAKE"):
+            return self._do_get(n, loc)
+        if v in ("DROP", "DISCARD"):
+            return self._do_drop(n, loc)
+        if v in ("OPEN", "UNLOCK"):
+            return self._do_open(n, loc)
+        if v in ("USE", "APPLY", "PUT"):
+            return self._do_use(n, loc)
+        if v == "MAKE":
+            return self._do_make(n, loc)
+        if v == "GLUE":
+            return self._do_glue(n, loc)
+        if v in ("CLIMB", "DESCEND"):
+            return self._descend(loc)
+        if v == "GO" or v in self._DIRWORDS:
+            return self._go(v, n, loc)
+        return "YOU CAN'T DO THAT NOW."
 
-    def _go(self, direction, loc):
-        r = self.get_room(loc)
-        if not r:
-            return "You are nowhere."
-        exits = r.get("exits", {})
-        next_target = exits.get(direction)
-        if next_target is None:
-            return f"You can't go {direction} from here."
-        if isinstance(next_target, str):
-            if next_target == "floor_8":
-                return f"TRANSITION:{next_target}:28"
-            if next_target == "floor_6":
-                return f"TRANSITION:{next_target}:41"
-            if next_target == "vault_door":
-                if not self.vault_unlocked:
-                    return "The steel vault door is locked. You need a SMALL KEY."
-                return f"TRANSITION:vault:55"
-        self.state.location = next_target
-        return self._describe_room(next_target)
+    # ------------------------------------------------------------------
+    def _go(self, verb, noun, loc):
+        target = noun.strip().upper()
+        if verb == "GO":
+            if not target:
+                return "Go where?"
+            if target in self._DIRWORDS:
+                return self._move(self._DIRWORDS[target], loc)
+            if "DOOR" in target:
+                return self._do_door(loc)
+            if "STAIR" in target or target == "STEP":
+                return self._descend(loc)
+            return "YOU CAN'T MOVE THAT WAY."
+        return self._move(self._DIRWORDS[verb], loc)
 
-    def _go_up(self, loc):
-        if loc == 31:
-            return f"TRANSITION:floor_8:28"
-        return self._go("U", loc)
+    def _move(self, direction, loc):
+        exits = ROOMS.get(loc, {}).get("exits", {})
+        if direction not in exits:
+            return "YOU CAN'T MOVE THAT WAY."
+        target = exits[direction]
+        if isinstance(target, str):
+            return "YOU CAN'T MOVE THAT WAY."
+        self.state.location = target
+        return self._describe_room(target)
 
-    def _go_down(self, loc):
-        # Can only descend via the slide in the vault or other special exit
-        if loc == 55:
-            return (
-                "You climb onto the KID'S SLIDE and zoom down! "
-                "You land in a new area - Floor 6."
-            )
-        return self._go("D", loc)
+    def _do_door(self, loc):
+        if loc == 24:
+            if not self.door_unlocked:
+                return "The LOCKED DOOR is locked."
+            self.state.location = 25
+            return self._describe_room(25)
+        return "There is no door here."
 
+    # ------------------------------------------------------------------
     def _do_get(self, noun, loc):
         if not noun:
-            return "Take what?"
-        room_items = self._room_items.get(loc, [])
-
-        if "YARN" in noun:
-            if loc == 36:
-                if "BALL OF YARN" in room_items:
-                    room_items.remove("BALL OF YARN")
-                    self._room_items[36] = room_items
-                    self.state.add_item("BALL OF YARN")
-                    return "You take the BALL OF YARN."
-            return "No yarn here."
-
-        if "NEEDLE" in noun:
-            if loc == 39:
-                if "KNITTING NEEDLES" in room_items:
-                    room_items.remove("KNITTING NEEDLES")
-                    self._room_items[39] = room_items
-                    self.state.add_item("KNITTING NEEDLES")
-                    return "You take the KNITTING NEEDLES."
-            return "No knitting needles here."
-
-        if "TIN FOIL" in noun or "FOIL" in noun:
-            if loc == 36:
-                if "TIN FOIL" in room_items:
-                    room_items.remove("TIN FOIL")
-                    self._room_items[36] = room_items
-                    self.state.add_item("TIN FOIL")
-                    return "You take the TIN FOIL."
-            return "No tin foil here."
-
-        if "SOLUTION" in noun or "FLUID" in noun or "JAR" in noun:
-            for room, items in list(self._room_items.items()):
-                for item in list(items):
-                    if "JAR" in item and (noun in item or noun in ["JAR", "SOLUTION", "FLUID"]):
-                        items.remove(item)
-                        self._room_items[room] = items
-                        self.state.add_item(item)
-                        return f"You take the {item}."
-
-        if "DOLLAR" in noun or "BILL" in noun or "DOLLAR BILL" in noun:
-            if loc == 39 and not self.dollar_taken:
-                if self.burglar_defeated:
-                    self.dollar_taken = True
-                    self.state.add_item("DOLLAR BILL")
-                    return "You carefully take the DOLLAR BILL from the burglar's things."
-                return "The BURGLAR has the dollar. You'll need to deal with him first."
-
-        if "GUN" in noun:
-            if "GUN" in self.state.inventory:
-                return "You're already carrying the gun."
-            if loc == 30:  # Gun on floor 8 or somewhere
-                return "The gun isn't on this floor."
-
-        # General check
-        for item in list(room_items):
-            if noun.lower() in item.lower() or item.lower() in noun.lower():
-                room_items.remove(item)
-                self._room_items[loc] = room_items
-                self.state.add_item(item)
-                return f"You take the {item}."
+            return "Get what?"
+        match = self._match_item(noun, self.room_items.get(loc, []))
+        if match:
+            if carry_full(self.state, match):
+                # Source printed 480: all seven carry slots are full, so
+                # the GET finds no free slot and lands on printed 1000.
+                return CARRY_FULL_MESSAGE
+            self.room_items[loc].remove(match)
+            self.state.add_item(match)
+            return "OK!"  # printed 480
+        fixed = self._match_item(noun, self.room_fixed.get(loc, []))
+        if fixed:
+            return "The {0} is part of the building. You can't take it.".format(fixed)
         return "You don't see that here."
 
     def _do_drop(self, noun, loc):
-        if not noun:
-            return "Drop what?"
-        for item in list(self.state.inventory):
-            if noun.lower() in item.lower() or item.lower() in noun.lower():
-                self.state.remove_item(item)
-                self._room_items.setdefault(loc, []).append(item)
-                return f"You drop the {item}."
-        return "You're not carrying that."
-
-    def _do_use(self, noun, loc):
-        if not noun:
-            return "Use what?"
-        inv = self.state.inventory
-
-        # USE SMALL KEY on vault door
-        if "KEY" in noun or "VAULT" in noun or "DOOR" in noun:
-            if "SMALL KEY" not in inv:
-                return "You don't have a key."
-            if loc == 37:
-                self.vault_unlocked = True
-                return (
-                    "You insert the SMALL KEY into the vault door lock. "
-                    "It turns with a satisfying CLICK! "
-                    "The massive steel door swings open, revealing the vault beyond."
-                )
-            return "There's no lock to use the key on here."
-
-        # USE DOLLAR on vending machine
-        if "DOLLAR" in noun or "VENDING" in noun or "MACHINE" in noun:
-            if "DOLLAR BILL" not in inv:
-                return "You need a dollar bill for the vending machine."
-            if loc == 32:
-                self.state.remove_item("DOLLAR BILL")
-                self.state.add_item("UNKNOWN ITEM FROM VENDING MACHINE")
-                return (
-                    "You insert the DOLLAR BILL into the STRING VENDING MACHINE. "
-                    "Ka-chunk! Something tumbles out: an UNKNOWN ITEM. "
-                    "It might be useful... or not."
-                )
-            return "There's no vending machine here."
-
-        # USE YARN + NEEDLES (KNIT)
-        if ("YARN" in noun or "KNIT" in noun) and ("NEEDLE" in noun or "KNIT" in noun):
-            if "BALL OF YARN" not in inv or "KNITTING NEEDLES" not in inv:
-                return "You need both yarn and knitting needles to knit."
-            return (
-                "You sit down and KNIT a rough but serviceable SUIT from the yarn. "
-                "It's not pretty, but it'll do. You put it on."
-            )
-
-        return "You can't figure out how to use that here."
+        match = self._match_item(noun, list(self.state.inventory))
+        if not match:
+            return "YOU'RE NOT CARRYING IT."
+        self.state.remove_item(match)
+        self.room_items.setdefault(loc, []).append(match)
+        return "You drop the {0}.".format(match)
 
     def _do_open(self, noun, loc):
-        if "DOOR" in noun or "VAULT" in noun:
-            if loc == 37:
-                if self.vault_unlocked:
-                    return "The vault door is already open. Go NORTH."
-                return "The steel vault door is locked. You need the SMALL KEY."
-            if loc == 33:
-                return "The locked door won't budge. You need a key."
+        if "DOOR" in noun:
+            if loc != 24:
+                return "There is no door to open here."
+            if self.door_unlocked:
+                return "The door is already open."
+            if self._carries("CRUDE KEY"):
+                self.door_unlocked = True
+                return "The lock turns over and the LOCKED DOOR swings open."
+            return "You need a key to open this door."
         return "You can't open that."
 
-    def _do_shoot(self, noun, loc):
-        if "GUN" not in self.state.inventory and "GUN" not in noun:
-            return "You don't have a gun."
-        if loc == 39 and "BURGLAR" in noun or "HIM" in noun or noun == "":
-            if not self.burglar_defeated:
-                self.burglar_defeated = True
-                return (
-                    "BANG! The gun fires. The BURGLAR drops the dollar and "
-                    "collapses. He won't be bothering anyone anymore. "
-                    "You can now take the DOLLAR BILL."
-                )
-            return "The burglar is already down."
-        return "You can't shoot that."
+    def _do_use(self, noun, loc):
+        if loc == 24 and ("KEY" in noun or "DOOR" in noun):
+            return self._do_open("DOOR", loc)
+        if loc == 25 and ("STEP" in noun or "STAIR" in noun):
+            return self._do_glue("STEP", loc)
+        if loc == 19 and ("SHEET" in noun or "COPPER" in noun or "KEY" in noun):
+            return self._do_make("KEY", loc)
+        return "You can't use that here."
 
-    def _do_pay(self, noun, loc):
-        if "DOLLAR" in noun or "BILL" in noun:
-            return self._do_use("DOLLAR", loc)
-        return "You can't pay with that."
+    def _do_make(self, noun, loc):
+        if loc != 19:
+            return "There is no key-making machine here."
+        if "KEY" not in noun:
+            return "Make what?"
+        if self._carries("CRUDE KEY"):
+            return "You already have a crude key."
+        if not self._carries("THICK COPPER SHEET"):
+            return "You need a thick copper sheet to make a key."
+        if "CRUDE KEY" not in self.room_items[19]:
+            self.room_items[19].append("CRUDE KEY")
+        return "You feed the copper sheet into the machine. A CRUDE KEY appears."
 
+    def _do_glue(self, noun, loc):
+        if loc != 25:
+            return "There is nothing here to glue."
+        if not ("STEP" in noun or "STAIR" in noun):
+            return "Glue what?"
+        if self.stairs_fixed:
+            return "The step is already glued in place."
+        if not self._carries("SUPER GLUE"):
+            return "You need super glue to glue a step in place."
+        here = "WOODEN STAIR STEP" in self.room_items.get(25, [])
+        if not (self._carries("WOODEN STAIR STEP") or here):
+            return "You need a wooden stair step to fit in the gap."
+        self.state.remove_item("WOODEN STAIR STEP")
+        if here:
+            self.room_items[25].remove("WOODEN STAIR STEP")
+        self.stairs_fixed = True
+        return "STAIR'S FIXED"
+
+    def _descend(self, loc):
+        if loc != 25:
+            return "There are no stairs here."
+        if not self.stairs_fixed:
+            return "THE STAIRCASE IS VERY ROTTEN AND ONE WOODEN STEP IS MISSING."  # printed 1510
+        return "TRANSITION:floor_6:26", True
+
+    # ------------------------------------------------------------------
     def _examine(self, noun, loc):
-        if not noun:
-            return self._describe_room(loc)
-        noun = noun.upper()
-
-        if "BURGLAR" in noun or "MAN" in noun:
-            if loc == 39:
-                if self.burglar_defeated:
-                    return "The burglar lies defeated on the floor. A DOLLAR BILL sits near him."
-                return (
-                    "A rough-looking burglar, armed and dangerous. "
-                    "He's clutching a DOLLAR BILL and watching you intently. "
-                    "The remains of the kidnapper are in his mouth - he guards them fiercely. "
-                    "You could SHOOT him, or try to get the drop on him somehow."
-                )
-            return "No burglar here."
-
-        if "DOLLAR" in noun or "BILL" in noun:
-            if loc == 39:
-                return "A crisp dollar bill. The burglar is holding it."
-            return "You don't see a dollar here."
-
-        if "VAULT" in noun or "STEEL DOOR" in noun:
-            if loc == 37:
-                if self.vault_unlocked:
-                    return "The vault door stands open. GOLD gleams inside."
-                return "A massive steel door with a keyhole. It's locked."
-            return "No vault here."
-
-        if "VENDING" in noun or "MACHINE" in noun:
-            if loc == 32:
-                return "An old string vending machine. It takes dollar bills and dispenses... stuff. Worth a try?"
-            return "No vending machine here."
-
-        if "YARN" in noun:
-            if "BALL OF YARN" in self._room_items.get(loc, []) or "BALL OF YARN" in self.state.inventory:
-                return "A ball of knitting yarn. Red and white. You could KNIT something with it if you had needles."
-            return "No yarn here."
-
-        if "NEEDLE" in noun:
-            if "KNITTING NEEDLES" in self._room_items.get(loc, []) or "KNITTING NEEDLES" in self.state.inventory:
-                return "Sharp metal knitting needles. Long and thin."
-            return "No knitting needles here."
-
-        return "You don't see anything unusual."
+        present = list(self.room_items.get(loc, [])) + list(self.room_fixed.get(loc, []))
+        match = self._match_item(noun, present)
+        if not match:
+            return "You don't see that here."
+        if match in FIXED_ITEM_TEXT:
+            return FIXED_ITEM_TEXT[match]
+        return "It is a {0}.".format(match.lower())
 
     def _do_inventory(self):
-        items = self.state.inventory
-        if not items:
-            return "You are empty-handed."
-        return "You are carrying: " + ", ".join(items)
+        if not self.state.inventory:
+            return "You are carrying nothing."
+        return "You are carrying: " + ", ".join(self.state.inventory) + "."
 
     def _describe_room(self, room_id):
-        r = self.get_room(room_id)
-        if not r:
+        room = ROOMS.get(room_id)
+        if not room:
             return "You are nowhere."
-        desc = f"[{r['name']}]\n{r['desc']}"
-        items = self._room_items.get(room_id, [])
-        if items:
-            desc += "\n\nYou can see: " + ", ".join(items) + "."
-        exits = r.get("exits", {})
-        exit_list = []
-        for d in ("N", "S", "E", "W", "U", "D"):
-            if d in exits:
-                t = exits[d]
-                if isinstance(t, int):
-                    target_name = ROOMS.get(t, {}).get("name", f"Room {t}")
-                    exit_list.append(f"{d} to {target_name}")
-                else:
-                    exit_list.append(f"{d} to {t}")
-        if exit_list:
-            desc += "\n\nExits: " + ", ".join(exit_list) + "."
-        return desc
+        lines = [room["name"] + ".", room["desc"], ""]
+        exits = room.get("exits", {})
+        if exits:
+            lines.append("EXITS ARE: " + ", ".join(
+                self._DIRS[d] for d in sorted(exits) if d in self._DIRS))
+        else:
+            lines.append("NO EXIT")
+        lines.append("")
+        present = list(self.room_items.get(room_id, [])) + list(self.room_fixed.get(room_id, []))
+        if present:
+            lines.append("THINGS YOU SEE HERE:")
+            for item in present:
+                lines.append("  " + item)
+        if room_id == 25:
+            lines.append("")
+            if self.stairs_fixed:
+                lines.append("The glued step holds firm in its socket.")
+            else:
+                lines.append("A gap where a step should be.")
+        lines.append("")
+        return "\n".join(lines)
+
+    # ------------------------------------------------------------------
+    def _carries(self, keyword):
+        keyword = keyword.upper()
+        for item in self.state.inventory:
+            if keyword in item.upper():
+                return True
+        return False
+
+    @staticmethod
+    def _match_item(noun, items):
+        noun = (noun or "").strip().upper()
+        if not noun:
+            return None
+        for item in items:
+            if item.upper() == noun:
+                return item
+        for item in items:
+            if item.upper().endswith(noun):
+                return item
+        for item in items:
+            if noun in item.upper() or item.upper() in noun:
+                return item
+        return None
+
+    # ------------------------------------------------------------------
+    @staticmethod
+    def verify_exits():
+        """Return a list of exit problems (empty list when the map is
+        consistent).  Verb-linked pairs are allowed to be one-way."""
+        errors = []
+        opposite = {"N": "S", "S": "N", "E": "W", "W": "E"}
+        for rid, room in ROOMS.items():
+            for direction, target in room.get("exits", {}).items():
+                if isinstance(target, str):
+                    continue
+                if target not in ROOMS:
+                    errors.append(
+                        "Room {0}->{1}={2}: target room does not exist".format(rid, direction, target))
+                    continue
+                if (rid, target) in VERB_LINK_PAIRS:
+                    continue
+                rev = opposite.get(direction)
+                if not rev:
+                    continue
+                back = ROOMS[target].get("exits", {}).get(rev)
+                if back != rid:
+                    errors.append(
+                        "Room {0}->{1}={2}, but {2}->{3}={4} (expected {0})".format(
+                            rid, direction, target, rev, back))
+        return errors

@@ -5,7 +5,7 @@ A Python port of the classic **KIDNAPPED!** text adventure game by Peter Kirsch 
 ## Original Game
 - **Platform:** TRS-80 / S-80 (16K machines)
 - **Author:** Peter Kirsch, 1980
-- **Locations:** 65+ rooms across 9 floors
+- **Rooms:** 65 rooms across 9 floors (source numbering 1-65)
 - **Objective:** Escape a 9-story building as a kidnapping victim, floor by floor
 
 ## This Port
@@ -26,29 +26,38 @@ python3 kidnapped.py --floor 5
 
 Use 1-2 word commands like `LOOK`, `GET KEY`, `OPEN DOOR`, `N`, `S`, `E`, `W`, `U`, `D`, `INVENTORY` (or `I`), `HELP`, `QUIT`.
 
-## Floor Status (2026-06-04)
+## Floor Status (2026-11-17)
 
-All 9 floors implemented and passing bidirectional navigation tests.
+All 9 floors are playable and pass bidirectional navigation tests, but only floors 9,
+8 and 6 have been audited against the scanned source. Floors 7 and 1-5 still carry
+stale room numbering and are being rewritten floor-by-floor (floor 7 is next).
 
 | Floor | Theme | Rooms | Status |
 |-------|-------|-------|--------|
-| 9 | Roof — elevator & midnight blackout | 16 | ✅ Working |
-| 8 | Aquarium — piranhas & balloon | 6 | ✅ Working |
-| 7 | Bank Vault — combination locks | 10 | ✅ Working |
-| 6 | Office — balloon/vending puzzles | 9 | ✅ Working |
-| 5 | Weird (Mary Poppins) — knitting, umbrellas | 9 | ✅ Working |
-| 4 | Jekyll/Hyde Lab — transformation | 8 | ✅ Working |
-| 3 | Greenhouse — plants and traps | 5 | ✅ Working |
-| 2 | Quicksand — piano puzzle | 5 | ✅ Working |
-| 1 | Ground — escape! | 4 | ✅ Working |
+| 9 | Roof — elevator & midnight blackout | 1-11 (+12) | ✅ Pixel-audited 2026-11-03; room 12 is a verb-only special, not a map room |
+| 8 | Visitors' Lounge & Aquarium | 13-17 | ✅ Pixel-audited 2026-11-03 |
+| 7 | Tool Crib, Storage Room & Narrow Stairway | 18-25 | ✅ Rewritten from source audit — the old bank vault was fabricated |
+| 6 | Office complex — ledges & the vault | 26-36 | ✅ Pixel-audited 2026-11-04 |
+| 5 | Weird (Mary Poppins) — knitting, umbrellas | 37-44 | ✅ Rewritten from pixel-verified source |
+| 4 | Jekyll/Hyde Lab — transformation | 45-51 | ✅ Rewritten from pixel-verified source |
+| 3 | Greenhouse — plants and traps | 52-57 | ✅ Rewritten from pixel-verified source |
+| 2 | Quicksand — piano puzzle | 58-62 | ✅ Rewritten from pixel-verified source |
+| 1 | Ground — escape! | 63-65 | ✅ Rewritten from pixel-verified source |
 
-**Total: 72 rooms** (vs the original's 65 — slight differences from hand-rebuilding with bidirectional exit verification).
+**Source: 65 rooms** (global room numbers 1-65). All nine floors now carry the source's
+own room numbering: floor 9 = 1-11, floor 8 = 13-17, floor 7 = 18-25, floor 6 = 26-36,
+floor 5 = 37-44, floor 4 = 45-51, floor 3 = 52-57, floor 2 = 58-62, floor 1 = 63-65.
+That is 64 map rooms. The 65th, room 12 ("ON A VERY NARROW LEDGE."), is a verb-only
+special room that appears on no map and in neither published walkthrough, so it has no
+floor entry.
 
 ## Project Structure
 
 ```
 kidnapped-text-adventure/
 ├── kidnapped.py              # Main launcher (engine + REPL) — supports --floor N
+├── KIDNAPPED_SOURCE_CORRECTED.txt  # Source-corrected DATA rows (2026-11-04)
+├── OCR_CORRECTIONS_2026-11-04.md  # OCR-vs-pixels correction log
 ├── floors/                   # One module per floor
 │   ├── floor_1.py            # Ground floor
 │   ├── floor_2.py            # Quicksand
@@ -56,7 +65,7 @@ kidnapped-text-adventure/
 │   ├── floor_4.py            # Jekyll/Hyde
 │   ├── floor_5.py            # Mary Poppins
 │   ├── floor_6.py            # Office
-│   ├── floor_7.py            # Bank Vault
+│   ├── floor_7.py            # Tool Crib / Storage / Narrow Stairway
 │   ├── floor_8.py            # Aquarium
 │   └── floor_9.py            # Roof
 ├── tests/                    # Test suite
