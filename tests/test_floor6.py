@@ -237,6 +237,15 @@ def test_jump_without_tied_balloon_is_fatal_pancake():
         assert not transition and engine.state.alive is False
 
 
+def test_jump_from_non_ledge_room_is_fatal_pancake():
+    # Printed 800 sends A=60/61/64 and un-ballooned A=34/36 to 7100.
+    engine = make_engine()
+    engine.state.location = 26
+    text, transition = engine.handle_command("JUMP", "")
+    assert "YOU NOW LOOK LIKE A PANCAKE!" in text, text
+    assert not transition and engine.state.alive is False
+
+
 def test_jump_from_ledge_36_with_tied_balloon_transitions():
     engine = make_engine()
     engine.state.location = 36

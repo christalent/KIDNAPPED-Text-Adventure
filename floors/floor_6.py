@@ -692,7 +692,9 @@ class Floor6Engine:
         7100 has no GOTO; it falls through to 7200/7300 (pixel-read).
         """
         if loc not in (_LEDGE_RIGHT, _LEDGE_LEFT):
-            return "There's nothing to jump from here."
+            # Printed 800 has no room guard: any room that is not a floor-6
+            # ledge (the A=34/36 branch) falls to 7100 and dies.
+            return self._vault_death("YOU NOW LOOK LIKE A PANCAKE!", VAULT_DEATH_7200)
         if not (self.balloon_state == "tied"
                 and self._carrying("INFLATED BALLOON WITH STRING")):
             return self._vault_death("YOU NOW LOOK LIKE A PANCAKE!", VAULT_DEATH_7200)
