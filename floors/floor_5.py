@@ -492,7 +492,9 @@ class Floor5Engine:
         if self.flags.get("clothed"):
             return "You are already dressed.", False
         self.flags["clothed"] = True
-        return "You knit a quick new set of clothes from the yarn and needles.", False
+        # Source printed 970: PRINT"YOU HAVE KNITTED A FINE SUIT AND ARE
+        # WEARING IT":FR=2:GOTO5000
+        return "YOU HAVE KNITTED A FINE SUIT AND ARE WEARING IT", False
 
     def _v_open(self, noun, loc):
         if "DOOR" in noun:
