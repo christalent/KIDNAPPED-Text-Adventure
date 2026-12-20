@@ -119,6 +119,81 @@ def apply_verb_alias(verb):
     return VERB_ALIASES.get(verb, verb)
 
 
+# ----------------------------------------------------------------------
+# Source printed 400: unrecognised verbs.
+#
+#   400 FOR B=13 TO 39:F=LEN(B$(B)):IF LEFT$(A$,F)=B$(B) THEN 450
+#       ELSE NEXT:PRINT"DON'T KNOW WHAT "CHR$(34)A$CHR$(34)" MEANS.":GOTO390
+#
+# The parser special-cases LOOK / JUMP / SWIM / WAIT (printed 390),
+# the twelve direction words B$(1..12) (390/392), and I / *ORY (394)
+# before it reaches 400.  So 400 is the fall-through ONLY for a verb
+# that is not in any of those tables and not one of the 27 ordinary
+# verbs B$(13..39); a known verb with no handler on this floor is NOT
+# printed here - it falls through the verb-code dispatch chain to
+# printed 1000 (or the floor's existing fallback).
+#
+# A$ is the whole typed input line, not just the verb word: printed 450
+# computes D$=RIGHT$(A$,(LEN(A$)-F)-1), i.e. everything after the
+# matched verb prefix minus the separating space (audit/FLOOR6_VERBATIM.md,
+# line 450; the verb match at 400 is LEFT$(A$,F)=B$(B), a prefix test).
+# The port splits verb/noun before dispatch, so send() reconstructs the
+# phrase as "<VERB> <NOUN>" when a noun was typed.
+SOURCE_VERB_TABLE = (
+    "GET", "TAKE", "DROP", "PUT", "GIVE", "PAY", "CLIMB", "GO",
+    "ENTER", "OPEN", "READ", "CHECK", "WATCH", "PRESS", "PUSH",
+    "TAPE", "TIE", "LIGHT", "MAKE", "GLUE", "INFLATE", "SHOOT",
+    "KNIT", "DRINK", "POUR", "PLAY", "THROW",
+)
+SOURCE_DIRECTIONS = (
+    "N", "S", "E", "W", "U", "D",
+    "NORTH", "SOUTH", "EAST", "WEST", "UP", "DOWN",
+)
+SOURCE_SPECIALS = ("LOOK", "JUMP", "SWIM", "WAIT", "I", "INV", "INVENTORY")
+# Port-side spellings the floors accept for the source verbs/commands.
+PORT_SYNONYMS = (
+    "L", "X", "Z", "USE", "EXAMINE", "UNLOCK", "APPLY", "GRAB", "PICK",
+    "PLACE", "VIEW", "DESCEND", "DISCARD", "FIX", "REPAIR", "BLOW", "FILL",
+    "FIRE",
+)
+KNOWN_SOURCE_VERBS = frozenset(
+    SOURCE_VERB_TABLE + SOURCE_DIRECTIONS + SOURCE_SPECIALS + PORT_SYNONYMS)
+
+# Existing per-floor "known verb, no handler" fallback strings.  These
+# stay untouched for known verbs; they only become the 400 message when
+# the verb itself is unrecognised.
+UNKNOWN_VERB_FALLBACKS = (
+    "YOU CAN'T DO THAT NOW.",
+    "You don't know how to do that.",
+    "You can't do that.",
+)
+
+
+def unknown_verb_message(verb, noun=""):
+    """Printed 400 wording, echoing A$ exactly as the source prints it."""
+    phrase = verb if not noun else "%s %s" % (verb, noun)
+    return "DON'T KNOW WHAT \"%s\" MEANS." % phrase
+
+
+def is_unrecognised_verb(verb):
+    """True when printed 400 would fire for this typed verb word.
+
+    Printed 390/394 match LOOK/JUMP/SWIM/WAIT, the 12 directions and
+    I/*ORY by exact string; printed 400 then matches each of the 27
+    verbs B$(13..39) by PREFIX (LEFT$(A$,F)=B$(B)).  So a word that
+    starts with a table verb is known to the source, even if it is
+    longer than the table entry.
+    """
+    word = ((verb or "").strip().upper().split() or [""])[0]
+    if not word:
+        # Printed 390 accepts an empty A$; 400 would print it as unknown.
+        return True
+    if (word in SOURCE_DIRECTIONS or word in SOURCE_SPECIALS
+            or word in PORT_SYNONYMS):
+        return False
+    return not any(word.startswith(b) for b in SOURCE_VERB_TABLE)
+
+
 def load_floor_engine(floor_num):
     """Import and return the floor engine for the given floor number."""
     try:
@@ -305,12 +380,26 @@ class GameRunner:
         if hasattr(self.engine, "last_transition_note"):
             self.engine.last_transition_note = ""
 
-        verb = apply_verb_alias((verb or "").upper().strip())
+        _raw_verb = (verb or "").upper().strip()
+        _raw_noun = (noun or "").upper().strip()
+        verb = apply_verb_alias(_raw_verb)
         _res = self.engine.handle_command(verb, noun)
         if _res is None:
             result, transition = "YOU CAN'T DO THAT NOW.", False
         else:
             result, transition = _res
+
+        # Source printed 400: an unrecognised verb is not in any parser
+        # table and never reaches a handler; it prints
+        # DON'T KNOW WHAT "<A$>" MEANS.  A known verb whose handler is
+        # missing on this floor keeps the floor's existing fallback
+        # (printed 1000 or the engine's own wording).
+        if (isinstance(result, str)
+                and result.strip().upper() in
+                [m.upper() for m in UNKNOWN_VERB_FALLBACKS]
+                and is_unrecognised_verb(_raw_verb)):
+            result, transition = unknown_verb_message(_raw_verb,
+                                                      _raw_noun), False
 
         if not transition:
             return result, False, False
@@ -371,8 +460,15 @@ class GameRunner:
             from floors.traps import DEATH_7200, DEATH_7300
             self.state.alive = False
             self.state.game_over = True
-            return (self.ANTIDOTE_DEATH + "\n" + DEATH_7200 + "\n"
-                    + DEATH_7300, False, False)
+            # Printed 617 prints the slide note BEFORE GOTO8000, and 8000
+            # then tests JK=1 and prints the antidote death.  So the note
+            # still appears even when the Hyde descent kills the player.
+            _parts = []
+            if _note:
+                _parts.append(_note)
+            _parts.extend((self.ANTIDOTE_DEATH, DEATH_7200, DEATH_7300))
+            self.last_transition_note = _note
+            return ("\n".join(_parts), False, False)
 
         self._drop_carried_on_descent()
 
