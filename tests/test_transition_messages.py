@@ -54,6 +54,22 @@ def test_float_down_message():
     assert r.last_transition_note == "YOU FLOAT DOWN ONE FLOOR", r.last_transition_note
 
 
+def test_slide_note_precedes_hyde_antidote_death():
+    # Source 617 prints YOU SLIDE THROUGH HOLE IN FLOOR then GOTO8000;
+    # 8000 tests JK=1 FIRST and prints the antidote death.  The note must
+    # not be dropped on the Hyde branch.
+    r = kidnapped.GameRunner(floor=3)
+    r.state.hyde = True
+    r.state.location = 57
+    text, transitioned, escaped = r.send("CLIMB", "SLIDE")
+    assert transitioned is False and escaped is False, (transitioned, escaped)
+    assert text.startswith("YOU SLIDE THROUGH HOLE IN FLOOR\n"), text
+    assert r.ANTIDOTE_DEATH in text, text
+    assert r.last_transition_note == "YOU SLIDE THROUGH HOLE IN FLOOR", r.last_transition_note
+    assert r.state.game_over is True and r.state.alive is False
+    assert r.state.floor == 3
+
+
 if __name__ == "__main__":
     import traceback
     failed = 0
