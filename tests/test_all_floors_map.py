@@ -4,21 +4,28 @@ All-floors map consistency tests.
 NON-CIRCULAR BY DESIGN
 ----------------------
 This file used to compare every floor against a hand-written
-SOURCE_PAIRS table that had been guessed by the same person who wrote
-the floors - i.e. it graded a guess against itself and could never
-catch a wrong room set.
+SOURCE_PAIRS table guessed by the same person who wrote the floors -
+i.e. it graded a guess against itself and could never catch a wrong
+room set. It later compared all nine floors against
+tests/authoritative_tables.py, but the floors 6-9 tables there are
+hand-transcribed rather than backed by a machine-readable
+pixel-verified artifact, so that remained circular for those floors.
 
 Now:
 
-  * Floors whose room tables have been pixel-audited are compared
-    against the authoritative table in tests/authoritative_tables.py
-    (transcribed from FLOOR9_AUDIT_2026-11-03.md).
-  * Floors that have NOT been audited yet print
-    "NOT YET AUDITED - source validation skipped" and are only checked
-    structurally. Their source comparison is deliberately skipped
-    rather than done against a guess.
+  * Floors 1-5 are compared against audit/floors_1_5_verified.json,
+    the machine-readable pixel-verified room table read from the 1980
+    PDF raster (provenance: audit/FLOORS_1_5_GROUND_TRUTH.md and
+    audit/ROOM_TABLE_VERIFIED.md). The room ids, names, exits, items
+    and entry room come only from that audit file, never from a floor
+    module or a second hand-written table.
+  * Floors 6-9 have NO pixel-verified machine-readable room table in
+    this repo. Their source comparison is explicitly marked
+    UNVERIFIED/SKIPPED rather than asserted against the suspect
+    hand-written table in tests/authoritative_tables.py. Only
+    structural checks run on them.
 
-Structural checks (valid for every floor, audited or not):
+Structural checks (valid for every floor, verified or not):
   a) every exit target exists as a room on the same floor
      (string targets are inter-floor transition markers and are skipped)
   b) directional exits are bidirectional, EXCEPT for documented verb
@@ -34,32 +41,34 @@ Structural checks (valid for every floor, audited or not):
 Run:  python3 tests/test_all_floors_map.py
 """
 
-import sys, os
+import sys, os, json
 
-# tests/ is not a package: put it on the path so authoritative_tables
-# can be imported, and the repo root so floors.* can be imported.
+# tests/ is not a package: put it on the path for local helpers and the
+# repo root so floors.* can be imported.
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 sys.path.insert(0, os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
 
 import importlib
 from collections import deque, defaultdict
 
-import authoritative_tables
+ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
+AUDIT_1_5_PATH = os.path.join(ROOT, "audit", "floors_1_5_verified.json")
+
+with open(AUDIT_1_5_PATH) as _fh:
+    AUDIT_1_5 = json.load(_fh)
 
 # ---------------------------------------------------------------------
-# Which floors may be compared against an authoritative table?
+# Which floors have a pixel-verified room table?
 #
-# authoritative_tables.UNAUDITED_FLOORS lists the floors whose room
-# tables are still guesses. A floor is source-validated only if it has
-# an authoritative table AND is not on the unaudited list.
-#
-# Floor 8 is audited too: floors/floor_8.py now carries the
-# authoritative 13-17 table, so it is compared here like floor 9.
+# Floors 1-5: audit/floors_1_5_verified.json (from the 1980 PDF pixels).
+# Floors 6-9: no pixel-verified machine-readable table exists here, so
+# their source validation is explicitly skipped - never asserted against
+# the suspect hand-written tables in tests/authoritative_tables.py.
 # ---------------------------------------------------------------------
-VALIDATED_FLOORS = {
-    f for f in authoritative_tables.AUDITED_ROOMS
-    if f not in authoritative_tables.UNAUDITED_FLOORS
-}
+VERIFIED_FLOORS = {int(k) for k in AUDIT_1_5}
+UNVERIFIED_FLOORS = {6, 7, 8, 9}
+assert VERIFIED_FLOORS == {1, 2, 3, 4, 5}, VERIFIED_FLOORS
+assert not (VERIFIED_FLOORS & UNVERIFIED_FLOORS)
 
 OPP = {"N": "S", "S": "N", "E": "W", "W": "E", "U": "D", "D": "U"}
 
@@ -228,15 +237,28 @@ def check_structure(floor_num):
     return errors, warnings, notes
 
 
-def check_against_authoritative(floor_num):
-    """Compare a floor module with its authoritative room table.
+def check_against_verified(floor_num):
+    """Compare a verified floor module with its pixel-verified audit table.
 
-    Returns a list of error strings (empty when the floor matches).
+    The table comes straight from audit/floors_1_5_verified.json - never
+    from the floor module under test and never from the hand-written
+    tests/authoritative_tables.py tables. Returns a list of error strings
+    (empty when the floor matches).
     """
+    assert floor_num in VERIFIED_FLOORS, floor_num
     errors = []
     mod = importlib.import_module(f"floors.floor_{floor_num}")
     ROOMS = mod.ROOMS
-    table = authoritative_tables.AUDITED_ROOMS[floor_num]
+    data = AUDIT_1_5[str(floor_num)]
+
+    table = {}
+    for rid, entry in data["room"].items():
+        name, _desc, exits, items = entry
+        table[int(rid)] = {
+            "name": name,
+            "exits": dict(exits),
+            "items": list(items),
+        }
 
     # exact room id set
     module_ids = set(ROOMS.keys())
@@ -245,7 +267,7 @@ def check_against_authoritative(floor_num):
         missing = sorted(table_ids - module_ids)
         extra = sorted(module_ids - table_ids)
         if missing:
-            errors.append(f"floor {floor_num}: missing authoritative rooms {missing}")
+            errors.append(f"floor {floor_num}: missing verified rooms {missing}")
         if extra:
             errors.append(f"floor {floor_num}: unexpected rooms {extra}")
 
@@ -255,36 +277,35 @@ def check_against_authoritative(floor_num):
         t = table[rid]
         if m.get("name") != t["name"]:
             errors.append(f"Room {rid}: name {m.get('name')!r} != "
-                          f"authoritative {t['name']!r}")
+                          f"verified {t['name']!r}")
         if m.get("exits") != t["exits"]:
             errors.append(f"Room {rid}: exits {m.get('exits')!r} != "
-                          f"authoritative {t['exits']!r}")
-        if list(m.get("items", [])) != list(t["items"]):
+                          f"verified {t['exits']!r}")
+        if list(m.get("items", [])) != t["items"]:
             errors.append(f"Room {rid}: items {list(m.get('items', []))!r} != "
-                          f"authoritative {list(t['items'])!r}")
-        if "fixed_items" in t:
-            if list(m.get("fixed_items", [])) != list(t["fixed_items"]):
-                errors.append(f"Room {rid}: fixed_items "
-                              f"{list(m.get('fixed_items', []))!r} != "
-                              f"authoritative {list(t['fixed_items'])!r}")
+                          f"verified {t['items']!r}")
 
     # flattened exit triples must agree as well
-    module_pairs = authoritative_tables.source_pairs(
-        {rid: {"exits": r.get("exits", {})} for rid, r in ROOMS.items()})
-    table_pairs = authoritative_tables.source_pairs(table)
+    module_pairs = {
+        (rid, d, target)
+        for rid, r in ROOMS.items()
+        for d, target in r.get("exits", {}).items()
+    }
+    table_pairs = {
+        (rid, d, target)
+        for rid, t in table.items()
+        for d, target in t["exits"].items()
+    }
     if module_pairs != table_pairs:
         errors.append(f"floor {floor_num}: exit triples differ from the "
-                      f"authoritative table "
+                      f"verified audit table "
                       f"(extra: {sorted(module_pairs - table_pairs)}, "
                       f"missing: {sorted(table_pairs - module_pairs)})")
 
-    # rooms the audit proved must not exist
-    if floor_num == 9:
-        forbidden = authoritative_tables.FLOOR9_FORBIDDEN_ROOMS
-        present = sorted(set(ROOMS.keys()) & forbidden)
-        if present:
-            errors.append(f"floor 9: forbidden rooms present: {present} "
-                          f"(the audit proved they are not on floor 9)")
+    entry, how = _entry_room(mod, floor_num, ROOMS)
+    if entry != data["entry"]:
+        errors.append(f"floor {floor_num}: entry room {entry} ({how}) != "
+                      f"verified {data['entry']}")
 
     return errors
 
@@ -385,10 +406,11 @@ def main():
     print("=" * 60)
     print("ALL-FLOORS MAP CONSISTENCY")
     print("=" * 60)
-    print(f"Audited floors (validated against tests/authoritative_tables.py): "
-          f"{sorted(VALIDATED_FLOORS)}")
-    print(f"Not yet audited (source validation skipped): "
-          f"{sorted(authoritative_tables.UNAUDITED_FLOORS)}")
+    print("Verified floors (compared against "
+          "audit/floors_1_5_verified.json, pixel-read from the 1980 PDF): "
+          f"{sorted(VERIFIED_FLOORS)}")
+    print("Unverified floors (source validation explicitly skipped): "
+          f"{sorted(UNVERIFIED_FLOORS)}")
 
     total_issues = 0
     for floor in range(9, 0, -1):
@@ -404,19 +426,21 @@ def main():
         for note in notes:
             print(f"  · {note}")
 
-        if floor in VALIDATED_FLOORS:
-            src_errors = check_against_authoritative(floor)
+        if floor in VERIFIED_FLOORS:
+            src_errors = check_against_verified(floor)
             if src_errors:
                 total_issues += len(src_errors)
-                print(f"  ❌ source validation vs authoritative table: "
+                print(f"  ❌ source validation vs pixel-verified audit: "
                       f"{len(src_errors)} issue(s)")
                 for e in src_errors:
                     print(f"     - {e}")
             else:
-                print("  ✅ source validation: matches the authoritative table")
+                print("  ✅ source validation: matches the pixel-verified audit table")
         else:
-            print("  ⏭ NOT YET AUDITED - source validation skipped "
-                  "(no hand-written table to compare against)")
+            assert floor in UNVERIFIED_FLOORS, floor
+            print("  ⏭ UNVERIFIED - source validation skipped "
+                  "(no pixel-verified room table; not asserting against the "
+                  "suspect hand-written table)")
 
         if errors:
             total_issues += len(errors)
@@ -436,7 +460,9 @@ def main():
     print()
     print("=" * 60)
     if total_issues == 0:
-        print("✅ All 9 floors pass map consistency")
+        print("✅ All floors pass structural checks; floors 1-5 match the "
+              "pixel-verified audit; floors 6-9 source validation skipped "
+              "(unverified)")
     else:
         print(f"❌ {total_issues} total issues across floors")
     print("=" * 60)
