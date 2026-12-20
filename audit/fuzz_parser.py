@@ -27,8 +27,10 @@ Usage:
 """
 
 import argparse
+import concurrent.futures
 import copy
 import importlib
+import importlib.util
 import json
 import os
 import random
@@ -356,9 +358,26 @@ def random_command(rng, floor, nouns, runner):
 # Replay / minimization
 # ---------------------------------------------------------------------------
 
-def replay_events(floor, seq):
+def make_runner_from_start(floor, start=None):
+    """Fresh runner from a floor start, or from a mid-game route prefix.
+
+    A mid-game start is {"route": ..., "prefix": [raw commands ...]}: the
+    runner is rebuilt by replaying that prefix from the real floor-9 start
+    through the real dispatcher, so the carried inventory, room, clock and
+    all engine/state flags are exactly those the published escape route
+    produces at that point.
+    """
+    if not start:
+        return kidnapped.GameRunner(floor=floor)
+    runner = kidnapped.GameRunner(floor=9)
+    for raw in start["prefix"]:
+        send_raw(runner, raw)
+    return runner
+
+
+def replay_events(floor, seq, start=None):
     events = []
-    runner = kidnapped.GameRunner(floor=floor)
+    runner = make_runner_from_start(floor, start)
     for i, raw in enumerate(seq):
         try:
             result, transitioned, escaped = send_raw(runner, raw)
@@ -397,15 +416,15 @@ def event_signature(event):
     return (event["kind"], None, None)
 
 
-def minimize_event(floor, seq, target_sig, kind):
+def minimize_event(floor, seq, target_sig, kind, start=None):
     def reproduces(candidate):
-        for e in replay_events(floor, candidate):
+        for e in replay_events(floor, candidate, start):
             if event_signature(e) == target_sig:
                 return True
         return False
     best = list(seq)
     # Trim prefix before the triggering command index where possible
-    evs = replay_events(floor, seq)
+    evs = replay_events(floor, seq, start)
     for e in evs:
         if event_signature(e) == target_sig:
             best = best[:e["index"] + 1]
@@ -431,8 +450,8 @@ def minimize_event(floor, seq, target_sig, kind):
 _PROBE_CACHE = {}
 
 
-def replay_runner(floor, seq):
-    runner = kidnapped.GameRunner(floor=floor)
+def replay_runner(floor, seq, start=None):
+    runner = make_runner_from_start(floor, start)
     for raw in seq:
         if is_dead_or_over(runner) or getattr(runner, "escaped", False):
             return runner, False
@@ -500,7 +519,7 @@ def _probe_snapshot(runner):
     return (snapshot(runner), clock)
 
 
-def probe_softlock(floor, seq, nouns, cache):
+def probe_softlock(floor, seq, nouns, cache, start=None):
     """True if a live state has NO progress possible in one command.
 
     Progress = a state change (including clock advance via WAIT), an escape,
@@ -509,11 +528,11 @@ def probe_softlock(floor, seq, nouns, cache):
     player is stuck: no legal command changes anything, so no legal progress
     is possible.  Returns (is_softlock, probe_commands_count).
     """
-    runner, ok = replay_runner(floor, seq)
+    runner, ok = replay_runner(floor, seq, start)
     if not ok or is_dead_or_over(runner) or getattr(runner, "escaped", False):
         return False, 0
     base = _probe_snapshot(runner)
-    key = (floor, base)
+    key = (floor, base, (start or {}).get("route"), len((start or {}).get("prefix", [])))
     if key in cache:
         return cache[key]
     cmds = _probe_commands(runner, floor, nouns)
@@ -537,9 +556,9 @@ def probe_softlock(floor, seq, nouns, cache):
     return cache[key]
 
 
-def minimize_softlock(floor, seq, nouns, cache):
+def minimize_softlock(floor, seq, nouns, cache, start=None):
     def still(candidate):
-        ok, _ = probe_softlock(floor, candidate, nouns, cache)
+        ok, _ = probe_softlock(floor, candidate, nouns, cache, start)
         return ok
     best = list(seq)
     changed = True
@@ -571,8 +590,9 @@ def finding_key(f):
     return (f["kind"],)
 
 
-def fuzz_floor(floor, commands_budget, seed, verbose=False):
-    floor_seed = seed * 100 + floor
+def fuzz_floor(floor, commands_budget, seed, verbose=False, start=None,
+               label=None, rng_offset=0):
+    floor_seed = seed * 100 + floor + rng_offset
     rng = random.Random(floor_seed)
     nouns = floor_vocabulary(floor)
     findings = {}
@@ -598,7 +618,7 @@ def fuzz_floor(floor, commands_budget, seed, verbose=False):
     episode = 0
     while stats["commands"] < commands_budget:
         episode += 1
-        runner = kidnapped.GameRunner(floor=floor)
+        runner = make_runner_from_start(floor, start)
         seq = []
         last_snap = snapshot(runner)
         stuck = 0
@@ -615,7 +635,8 @@ def fuzz_floor(floor, commands_budget, seed, verbose=False):
             except Exception as exc:
                 stats["crashes"] += 1
                 record({
-                    "kind": "crash", "floor": floor, "seed": seed,
+                    "kind": "crash", "floor": floor, "start": label,
+                    "seed": seed,
                     "floor_seed": floor_seed, "episode": episode,
                     "command_index": stats["commands"],
                     "sequence": list(seq),
@@ -636,6 +657,7 @@ def fuzz_floor(floor, commands_budget, seed, verbose=False):
                 else:
                     record({
                         "kind": "unexpected_death", "floor": floor,
+                        "start": label,
                         "actual_floor": runner.state.floor, "seed": seed,
                         "floor_seed": floor_seed, "episode": episode,
                         "command_index": stats["commands"],
@@ -656,11 +678,12 @@ def fuzz_floor(floor, commands_budget, seed, verbose=False):
                 stuck = 0
                 last_snap = snap
             if stuck >= STUCK_LIMIT:
-                ok, nprobe = probe_softlock(floor, seq, nouns, softlock_cache)
+                ok, nprobe = probe_softlock(floor, seq, nouns, softlock_cache, start)
                 if ok:
                     stats["softlocks"] += 1
                     record({
-                        "kind": "softlock", "floor": floor, "seed": seed,
+                        "kind": "softlock", "floor": floor, "start": label,
+                        "seed": seed,
                         "floor_seed": floor_seed, "episode": episode,
                         "command_index": stats["commands"],
                         "sequence": list(seq),
@@ -675,20 +698,23 @@ def fuzz_floor(floor, commands_budget, seed, verbose=False):
     return findings_list, stats
 
 
-def minimize_findings(findings_list, verbose=False):
+def minimize_findings(findings_list, verbose=False, start=None):
     for f in findings_list:
         if f["kind"] == "crash":
             target = ("crash", f.get("type"), f.get("error"))
-            f["sequence"] = minimize_event(f["floor"], f["sequence"], target, "crash")
+            f["sequence"] = minimize_event(f["floor"], f["sequence"], target,
+                                           "crash", start)
             f["minimal"] = True
         elif f["kind"] == "unexpected_death":
             target = ("death", f["message"])
-            f["sequence"] = minimize_event(f["floor"], f["sequence"], target, "death")
+            f["sequence"] = minimize_event(f["floor"], f["sequence"], target,
+                                           "death", start)
             f["minimal"] = True
         elif f["kind"] == "softlock":
             nouns = floor_vocabulary(f["floor"])
             cache = {}
-            f["sequence"] = minimize_softlock(f["floor"], f["sequence"], nouns, cache)
+            f["sequence"] = minimize_softlock(f["floor"], f["sequence"], nouns,
+                                              cache, start)
             f["minimal"] = True
         if verbose:
             print("MINIMIZED %s -> %d cmds" % (f["kind"], len(f["sequence"])),
@@ -696,51 +722,172 @@ def minimize_findings(findings_list, verbose=False):
     return findings_list
 
 
+def midgame_starts(route_name="francis"):
+    """Build mid-game start states per floor from the published route.
+
+    Loads the route from tests/test_full_game_escape.py (the same data the
+    full-game escape test drives through the real dispatcher) and, for each
+    floor, returns two states that the walkthrough actually reaches:
+
+      * "entry"   - the state right after descending onto the floor (empty
+                    inventory after printed 8000; starting room and flags)
+      * "midgame" - the state just before the floor's exit step, carrying
+                    the typical inventory and flags the walkthrough has
+                    accumulated on that floor (e.g. floor 3 Mr. Hyde,
+                    floor 6 inflated tied balloon, floor 9 taped wires).
+
+    Each state is {"route", "point", "prefix": [raw commands ...]}.  The
+    prefix is replayed from the real floor-9 start through the real
+    dispatcher, so state/engine flags are exactly what the real game has.
+    """
+    path = os.path.join(ROOT, "tests", "test_full_game_escape.py")
+    spec = importlib.util.spec_from_file_location("_fg_escape", path)
+    mod = importlib.util.module_from_spec(spec)
+    spec.loader.exec_module(mod)
+    sections = getattr(mod, route_name.upper())
+
+    starts = {}
+    prefix = []
+    for floor, steps, exit_step in sections:
+        starts.setdefault(floor, []).append(
+            {"route": route_name, "point": "entry", "prefix": list(prefix)})
+        for verb, noun in steps:
+            prefix.append((verb + ((" " + noun) if noun else "")).strip())
+        starts[floor].append(
+            {"route": route_name, "point": "midgame", "prefix": list(prefix)})
+        verb, noun = exit_step[0], exit_step[1]
+        prefix.append((verb + ((" " + noun) if noun else "")).strip())
+    return starts
+
+
+def _run_job(job):
+    """Worker for one (floor, seed, start) fuzz job."""
+    floor, commands, seed, start, label, rng_offset = job
+    findings, stats = fuzz_floor(floor, commands, seed, verbose=False,
+                                 start=start, label=label,
+                                 rng_offset=rng_offset)
+    return floor, label, seed, findings, stats
+
+
 def main():
     ap = argparse.ArgumentParser(description="Fuzz KIDNAPPED parser/engine")
     ap.add_argument("--commands", type=int, default=DEFAULT_COMMANDS,
                     help="commands per floor (default 20000)")
     ap.add_argument("--seed", type=int, default=MASTER_SEED)
+    ap.add_argument("--seeds", default="",
+                    help="comma-separated list of master seeds (overrides --seed)")
     ap.add_argument("--floors", default="1,2,3,4,5,6,7,8,9")
+    ap.add_argument("--midgame", action="store_true",
+                    help="also fuzz from mid-game route states "
+                         "(standard carried inventory and flags per floor)")
+    ap.add_argument("--route", default="francis",
+                    help="route to use for mid-game states (francis|gunness)")
+    ap.add_argument("--jobs", type=int, default=1,
+                    help="parallel worker processes (multiprocessing)")
     ap.add_argument("--json", action="store_true")
     ap.add_argument("--no-minimize", action="store_true")
     ap.add_argument("--verbose", action="store_true")
     args = ap.parse_args()
     floors = [int(x) for x in args.floors.split(",") if x.strip()]
+    seeds = [int(x) for x in args.seeds.split(",") if x.strip()] or [args.seed]
+
+    jobs = []
+    for seed in seeds:
+        for floor in floors:
+            jobs.append((floor, args.commands, seed, None, "start", 0))
+    midgame_map = None
+    if args.midgame:
+        midgame_map = midgame_starts(args.route)
+        for seed in seeds:
+            for floor in floors:
+                for start in midgame_map.get(floor, []):
+                    jobs.append((floor, args.commands, seed, start,
+                                 "midgame_" + start["point"], 0))
+
     all_findings = []
     all_stats = {}
-    for floor in floors:
-        findings, stats = fuzz_floor(floor, args.commands, args.seed,
-                                     verbose=args.verbose)
+    if args.jobs > 1 and len(jobs) > 1:
+        with concurrent.futures.ProcessPoolExecutor(max_workers=args.jobs) as ex:
+            results = list(ex.map(_run_job, jobs))
+    else:
+        results = [_run_job(j) for j in jobs]
+
+    for floor, label, seed, findings, stats in results:
+        key = "%d:%s:%d" % (floor, label, seed)
+        for f in findings:
+            f["seed"] = seed
+            f["start"] = label
+            if label.startswith("midgame") and midgame_map:
+                for start in midgame_map.get(floor, []):
+                    if "midgame_" + start["point"] == label:
+                        f["start_prefix"] = start["prefix"]
+                        f["start_point"] = start["point"]
         all_findings.extend(findings)
-        all_stats[floor] = stats
+        all_stats[key] = stats
         if not args.json:
             summary = {k: v for k, v in stats.items() if k != "death_messages"}
-            print("floor %d: %s" % (floor, json.dumps(summary, sort_keys=True)))
-            if stats["death_messages"]:
-                for msg, cnt in sorted(stats["death_messages"].items()):
-                    print("   death x%d: %s" % (cnt, msg))
+            print("floor %d [%s seed %d]: %s" % (
+                floor, label, seed, json.dumps(summary, sort_keys=True)))
+
+    # Deduplicate findings across seeds by signature (kind + payload),
+    # keeping the shortest sequence.
+    uniq = {}
+    for f in all_findings:
+        key = finding_key(f)
+        if key not in uniq or len(f["sequence"]) < len(uniq[key]["sequence"]):
+            uniq[key] = f
+    deduped = list(uniq.values())
+
     if not args.no_minimize:
-        minimize_findings(all_findings, verbose=args.verbose)
+        for f in deduped:
+            label = f.get("start")
+            start = None
+            if label and label.startswith("midgame") and midgame_map:
+                for cand in midgame_map.get(f["floor"], []):
+                    if "midgame_" + cand["point"] == label:
+                        start = cand
+                        break
+            minimize_findings([f], verbose=args.verbose, start=start)
+
+    if not args.json:
+        for seed in seeds:
+            for floor in floors:
+                stats = all_stats.get("%d:start:%d" % (floor, seed))
+                if stats and stats["death_messages"]:
+                    print("  floor %d seed %d death messages:" % (floor, seed))
+                    for msg, cnt in sorted(stats["death_messages"].items()):
+                        print("     x%d: %s" % (cnt, msg))
+            if args.midgame:
+                for floor in floors:
+                    for point in ("entry", "midgame"):
+                        key = "%d:midgame_%s:%d" % (floor, point, seed)
+                        stats = all_stats.get(key)
+                        if stats and stats["death_messages"]:
+                            print("  floor %d [midgame_%s] seed %d death messages:"
+                                  % (floor, point, seed))
+                            for msg, cnt in sorted(stats["death_messages"].items()):
+                                print("     x%d: %s" % (cnt, msg))
+
     report = {
-        "seed": args.seed,
+        "seeds": seeds,
         "commands_per_floor": args.commands,
+        "jobs": len(jobs),
         "stats": all_stats,
-        "findings_count": len(all_findings),
-        "findings": all_findings,
+        "findings_count": len(deduped),
+        "findings": deduped,
     }
     if args.json:
         print(json.dumps(report, indent=2, sort_keys=True))
     else:
-        print("\n=== FINDINGS: %d ===" % len(all_findings))
-        for i, f in enumerate(all_findings, 1):
-            print("\n[%d] %s floor=%s seed=%s floor_seed=%s episode=%s cmd#%s" % (
-                i, f["kind"], f["floor"], f.get("seed"), f.get("floor_seed"),
-                f.get("episode"), f.get("command_index")))
+        print("\n=== UNIQUE FINDINGS: %d ===" % len(deduped))
+        for i, f in enumerate(deduped, 1):
+            print("\n[%d] %s floor=%s start=%s seed=%s floor_seed=%s episode=%s cmd#%s" % (
+                i, f["kind"], f["floor"], f.get("start"), f.get("seed"),
+                f.get("floor_seed"), f.get("episode"), f.get("command_index")))
             if f.get("error"):
                 print("  error: %s: %s" % (f.get("type"), f.get("error")))
             if f.get("message"):
-                print("  message: %s" % f.get("message").replace("\n", "\\n"))
+                print("  message: %s" % f["message"].replace("\n", "\\n"))
             if f.get("location") is not None:
                 print("  location: %s" % f.get("location"))
             print("  sequence (%d): %s" % (
