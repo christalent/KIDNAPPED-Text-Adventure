@@ -308,7 +308,8 @@ class Floor7Engine:
             return "OK!"  # printed 480
         fixed = self._match_item(noun, self.room_fixed.get(loc, []))
         if fixed:
-            return "The {0} is part of the building. You can't take it.".format(fixed)
+            # Source printed 473: fixed scenery has a negative room number.
+            return "BE REASONABLE NOW, THAT'S IMPOSSIBLE,"
         return "You don't see that here."
 
     def _do_drop(self, noun, loc):

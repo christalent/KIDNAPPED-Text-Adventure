@@ -690,7 +690,8 @@ class Floor9Engine:
         # Items that can't be taken at all - even if their noun was
         # recognised by the alias map (CABINET, TRAP DOOR, scenery...).
         if t in self._NON_TAKEABLE:
-            return f"The {t} can't be taken - it's fixed in place."
+            # Source printed 473: fixed scenery has a negative room number.
+            return "BE REASONABLE NOW, THAT'S IMPOSSIBLE,"
 
         # KEY ON KEY CHAIN on the ledge outside the window in room 7
         #

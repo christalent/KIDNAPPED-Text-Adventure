@@ -153,11 +153,11 @@ def test_scenery_cannot_be_taken():
     engine = make_engine()
     engine.state.location = 32
     text, _ = engine.handle_command("GET", "SIGN")
-    assert "can't be taken" in text
+    assert "BE REASONABLE NOW" in text
     assert "SIGN ON WALL" not in engine.state.inventory
     engine.state.location = 33
     text, _ = engine.handle_command("GET", "WINDOW")
-    assert "can't be taken" in text
+    assert "BE REASONABLE NOW" in text
     assert "OPEN WINDOW" not in engine.state.inventory
 
 

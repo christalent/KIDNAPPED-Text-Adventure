@@ -760,7 +760,9 @@ class Floor6Engine:
         if item is None or item not in room_items:
             return f"No {noun} here."
         if item in FIXED_ITEMS:
-            return f"The {item} can't be taken - it's fixed in place."
+            # Source printed 473: fixed scenery has a negative room
+            # number (SGN(A(J))=-1).
+            return "BE REASONABLE NOW, THAT'S IMPOSSIBLE,"
         if carry_full(self.state, item):
             # Source printed 480: all seven carry slots are full.
             return CARRY_FULL_MESSAGE

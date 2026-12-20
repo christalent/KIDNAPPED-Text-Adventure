@@ -133,7 +133,7 @@ def test_fixed_items_cannot_be_taken():
     }, FIXED_ITEMS
     state, engine = fresh_engine(location=37)
     text, _ = cmd(engine, "GET", "SEXY")
-    assert "fixed in place" in text, text
+    assert "BE REASONABLE NOW" in text, text
     assert "SEXY, YOUNG GIRL OFFICE WORKERS" not in state.inventory
     state, engine = fresh_engine(location=42)
     text, _ = cmd(engine, "GET", "BUTTON")

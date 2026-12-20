@@ -343,7 +343,9 @@ class Floor4Engine:
         if item is None:
             return "You don't see that here.", False
         if item in FIXED_ITEMS:
-            return f"The {item} is fixed in place.", False
+            # Source printed 473: IF SGN(A(J))=-1 PRINT"BE REASONABLE
+            # NOW, THAT'S IMPOSSIBLE,":GOTO390.
+            return "BE REASONABLE NOW, THAT'S IMPOSSIBLE,", False
         if not self._take(item):
             # Source printed 480: all seven carry slots are full, so the
             # GET finds no free slot.  The loop falls out into the verb
@@ -472,8 +474,8 @@ class Floor4Engine:
             self.flags["can_swim"] = True
             # Source printed 474: PRINT"TITLE OF BOOK: HOW TO ";:
             # IF A=47 THEN PRINT"SWIM" ELSE IF A=64 PRINT"WALK A TIGHTROPE"
-            # (colon after "BOOK" per F15_SOURCE_LINES/round-6; round-5
-            # pixel read showed a semicolon - terminator still disputed)
+            # Colon after "BOOK" settled from the native raster:
+            # audit/PUNCT_RESOLUTION_2026-12-20.md (b).
             return "TITLE OF BOOK: HOW TO SWIM", False
         return self._orig__v_read(noun, loc)
 

@@ -106,5 +106,6 @@ game.
 - Verbatim coverage honest baseline: 53% (audit/VERBATIM_COVERAGE_2026-12-20.md). Fuzz: 0 crashes, no invented deaths (audit/FUZZ_2026-12-20.md).
 - Port fixes: VISCOUS typo, floor 3 gate 616, floor 6 non-ledge JUMP death.
 - Missing-message fixes merged (700/805/720/970/465/474/469/617/390); transition text carried on runner.last_transition_note, marker unchanged.
-- NOT DONE: 400, 473, 480 (OK! trailing space), room 12 narrow ledge.
-- OPEN: 7300 closing comma vs period (single crop); floor 1 key-less rope dead end is source-faithful.
+- NOT DONE: 400, 473, room 12 narrow ledge.
+- RESOLVED 2026-12-20 (work/punct-2026-12-20): 7300 terminator is a period, 474 book-title terminator is a colon, 480 prints `OK!` with no trailing space. All three match the existing port; evidence in audit/PUNCT_RESOLUTION_2026-12-20.md.
+- OPEN: floor 1 key-less rope dead end is source-faithful.

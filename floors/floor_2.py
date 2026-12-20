@@ -303,7 +303,10 @@ class Floor2Engine:
         if item is None:
             return "You don't see that here.", False
         if item in FIXED_ITEMS:
-            return f"The {item} is fixed in place.", False
+            # Source printed 473: IF SGN(A(J))=-1 PRINT"BE REASONABLE
+            # NOW, THAT'S IMPOSSIBLE,":GOTO390.  A(J) is negative for
+            # fixed scenery in the DATA item table.
+            return "BE REASONABLE NOW, THAT'S IMPOSSIBLE,", False
         if not self._take(item):
             # Source printed 480: all seven carry slots are full, so the
             # GET finds no free slot.  The loop falls out into the verb

@@ -8,7 +8,7 @@
   "port_discrepancies_reported_2026-12-20": [
     "floors/floor_6.py:692-699 (_jump): printed 800 sends A=60/61/64 and A=34/36-without-tied-balloon to 7100 (pancake death). Port returns \"There's nothing to jump from here.\" for non-ledge rooms and never maps A=60/61/64 to 7100.",
     "floors/floor_3.py:452-456,462-464: printed 616 lives in the GO/ENTER handler (A=55, SD=1 OR JK=1 -> A=57). Port tests JK in OPEN and requires OPEN first, so GO DOOR while Hyde returns 'The steel door is closed.'",
-    "7300 terminator: raster crop open/lines2/L7100_target.png reads FLOOR,\" (comma); port uses a period at floors/floor_4.py:497, floors/floor_6.py:925, floors/floor_8.py:174, floors/floor_9.py:1073."
+    "7300 terminator: CLOSED 2026-12-20 as period from native pg5 raster (glyph 7x12 flush baseline vs comma 8x15 with tail); see audit/PUNCT_RESOLUTION_2026-12-20.md. The open/lines2/L7100_target.png comma was a misread."
   ],
   "items": [
     {
