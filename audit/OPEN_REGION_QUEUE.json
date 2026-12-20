@@ -4,6 +4,12 @@
   "ocr_rule": "OCR reads printed digit 4 as 1; reverse it using the pixel number maps",
   "e_semantics": "E$ = last 3 chars of the object word (source line 450)",
   "composite_root": "/home/chris/projects/kidnap-decoder/open/comp",
+  "closed_2026-12-20": "All six items resolved: checked later audit docs/commits and read remaining pixels from native-raster crops. No game code changed.",
+  "port_discrepancies_reported_2026-12-20": [
+    "floors/floor_6.py:692-699 (_jump): printed 800 sends A=60/61/64 and A=34/36-without-tied-balloon to 7100 (pancake death). Port returns \"There's nothing to jump from here.\" for non-ledge rooms and never maps A=60/61/64 to 7100.",
+    "floors/floor_3.py:452-456,462-464: printed 616 lives in the GO/ENTER handler (A=55, SD=1 OR JK=1 -> A=57). Port tests JK in OPEN and requires OPEN first, so GO DOOR while Hyde returns 'The steel door is closed.'",
+    "7300 terminator: raster crop open/lines2/L7100_target.png reads FLOOR,\" (comma); port uses a period at floors/floor_4.py:497, floors/floor_6.py:925, floors/floor_8.py:174, floors/floor_9.py:1073."
+  ],
   "items": [
     {
       "id": "Q1",
@@ -11,17 +17,19 @@
       "source_lines": "600-618",
       "page": 3,
       "column": "L",
-      "rows": [
-        16,
-        36
-      ],
-      "composites": [
-        "/home/chris/projects/kidnap-decoder/open/comp/c_3L_600_618.png"
-      ],
+      "rows": [16, 36],
+      "composites": ["/home/chris/projects/kidnap-decoder/open/comp/c_3L_600_618.png"],
       "ocr_locator": "615 E$=\"OOR\" A=55 SD=1 OR K=1 -> A=57 else \"IT'S STUCK! YOU'RE NOT STRONG ENOUGH TO OPEN IT\"",
-      "status": "partial",
+      "status": "resolved",
       "round5_2026-11-16": "617 read (new). 616 still unread. 650 head read, tail open.",
-      "round6_2026-11-16": "Round 6: graffiti closed at 8x - source strings GRAFFITI: WATCH OUT FOR LIVE ONES (room 6) and GRAFFITI: DO YOU HAVE A SPLIT PERSONALITY? (room 53), colon confirmed in both branches; port updated. Printed 616 read at 8x/9x: door room 55 -> 57, refusal \"IT'S STUCK! YOU'RE NOT STRONG ENOUGH TO OPEN IT!\"; glyph disagreements (E$=\"OOR\" vs E$=\"OR\"; OR JK=1 vs OCR OR K=1; row-boundary S of STUCK) recorded, not reconciled. Printed 600/610-615 still unverified at high mag."
+      "round6_2026-11-16": "Round 6: graffiti closed at 8x - source strings GRAFFITI: WATCH OUT FOR LIVE ONES (room 6) and GRAFFITI: DO YOU HAVE A SPLIT PERSONALITY? (room 53), colon confirmed in both branches; port updated. Printed 616 read at 8x/9x: door room 55 -> 57, refusal \"IT'S STUCK! YOU'RE NOT STRONG ENOUGH TO OPEN IT!\"; glyph disagreements (E$=\"OOR\" vs E$=\"OR\"; OR JK=1 vs OCR OR K=1; row-boundary S of STUCK) recorded, not reconciled. Printed 600/610-615 still unverified at high mag.",
+      "closed_2026-12-20": [
+        "600-618 read in F15_ROUND5/ROUND6 and the 2026-12-10 sweeps (FLOOR89_FINDINGS_2026-12-06.md:230-244); graffiti colon/tail closed in round 6.",
+        "Re-read Z616_gategate.png and L616_oor.png (9x/8x native raster): 616 = IFE$=\"OOR\"IFA=55IFSD=1ORJK=1THENA=57:GOTO30ELSEPRINT\"IT'S. E$ token has 3 letters OOR, flag is JK=1 (not K=1).",
+        "Row 31 ends PRINT\"IT'S; row 32 reads TUCK! YOU'RE NOT STRONG; row 33 ENOUGH TO OPEN IT!\":GOTO5000. Leading S of STUCK sits on row boundary/crop edge and is absent in every raster crop; OCR witness gives STUCK. Recorded as caveat, not guessed.",
+        "FR stairs refusal already removed (49b27c0; printed 612 has no FR test)."
+      ],
+      "residual_caveat": "Row-boundary S of STUCK not resolvable from raster crops; OCR witness reads STUCK. Port keeps IT'S STUCK... text."
     },
     {
       "id": "Q2",
@@ -29,18 +37,20 @@
       "source_lines": "450-490",
       "page": 2,
       "column": "R",
-      "rows": [
-        18,
-        57
-      ],
+      "rows": [18, 57],
       "composites": [
         "/home/chris/projects/kidnap-decoder/open/comp/c_2R_450_475.png",
         "/home/chris/projects/kidnap-decoder/open/comp/c_2R_476_490.png"
       ],
       "ocr_locator": "465 A=63 E$=\"KEY\" -> J=56 A$(56)=E$ A(56)=63; 474 E$=\"OOK\" A=47 SWIM / A=64 TIGHTROPE",
-      "status": "read",
+      "status": "resolved",
       "round5_2026-11-16": "465 and 474 read. 461 (cabinet) still unread.",
-      "round6_2026-11-16": "Round 6: printed 461 read at 8x - GET of *GHT/*APE at room 10 with C1=0 prints \"CABINET IS LOCKED\"; otherwise FLASHLIGHT (J=56) or ELECTRIC... (J=57, tail unresolved at crop edge). 465 and 474 read in round 5."
+      "round6_2026-11-16": "Round 6: printed 461 read at 8x - GET of *GHT/*APE at room 10 with C1=0 prints \"CABINET IS LOCKED\"; otherwise FLASHLIGHT (J=56) or ELECTRIC... (J=57, tail unresolved at crop edge). 465 and 474 read in round 5.",
+      "closed_2026-12-20": [
+        "465 (F15_SOURCE_LINES.json:119): IF A=63 IF E$=\"KEY\" PRINT\"WE ALL KNOW PIANOS HAVE KEYS\":J=56:A$(J)=\"KEY\"...",
+        "474 (F15_SOURCE_LINES.json:156): IF E$=\"OOK\" PRINT\"TITLE OF BOOK: HOW TO \";:IF A=47 THEN PRINT\"SWIM\" ELSE IF A=64 PRINT\"WALK A TIGHTROPE\". Colon vs round-5 semicolon disagreement retained.",
+        "461 resolved 2026-12-10 (FLOOR89_FINDINGS_2026-12-06.md:166): IFE$=\"GHT\"ORE$=\"APE\"IFA=10IFC1=0THENPRINT\"CABINET IS LOCKED\":GOTO5000ELSE...; port matched, final period fixed in 19c4678."
+      ]
     },
     {
       "id": "Q3",
@@ -48,18 +58,18 @@
       "source_lines": "973-1000",
       "page": 4,
       "column": "L",
-      "rows": [
-        0,
-        20
-      ],
-      "composites": [
-        "/home/chris/projects/kidnap-decoder/open/comp/c_4L_973_993.png"
-      ],
+      "rows": [0, 20],
+      "composites": ["/home/chris/projects/kidnap-decoder/open/comp/c_4L_973_993.png"],
       "ocr_locator": "985 D(B)=19 POUR E$=\"TER\" A=59 I(57)=1; 990 D(B)=20 PLAY E$=\"UTE\" A=61 I(50)=1 R1=0",
       "status": "resolved",
       "round5_2026-11-16": "985 and 990 read: gates confirmed, message tails cropped.",
       "round6_2026-11-16": "Round 6: heads re-confirmed only. 985 gate A=59/E$=\"TER\"/I(57)=1, message body \"PLANT GR...\" still cropped. 990 gate A=61/I(50)=1/R1=0, message body \"IN...\" still cropped. Both remain OPEN pending high-mag crops of the continuation rows.",
-      "round7_2026-12-06": "Round 7: FIXED THE CROP BUG -- nativecrop.py splits every page into L(44-284pt)/R(291-545pt), but pages 4-5 are SINGLE-column and the listing text runs the full page width, so every long statement was cut in half ('tail cropped'). Built full-width crops from the native raster (stage70_fullcrop.py). READ 985 fully: 985 IF D(B)<>19 THEN 990 ELSE IF A=59 IF E$=\"TER\" IF I(57)=1 PRINT\"PLANT GRANS TO CEILING\":A$(49)=\"HUGE PLANT\":PT=1:H$(49)=A$(49):GOTO 5000  READ 990 fully: 990 IF D(B)<>20 THEN 990 ELSE IF E$=\"UTE\" IF A=61 IF I(50)=1 IF R1=0 PRINT\"INDIAN ROPE RISES UP TO YOU\":R1=1:H$(56)=\"END OF ROPE\":H$(56)=A$(56):A(56)=-61:GOTO 5000  Also captured 993: IF E$=\"AMU\" IF C=63 PRINT\"LIEBEACE YOU'RE NOT!\":GOTO 5000 Both message tails CLOSED."
+      "round7_2026-12-06": "Round 7: FIXED THE CROP BUG -- nativecrop.py splits every page into L(44-284pt)/R(291-545pt), but pages 4-5 are SINGLE-column and the listing text runs the full page width, so every long statement was cut in half ('tail cropped'). Built full-width crops from the native raster (stage70_fullcrop.py). READ 985 fully: 985 IF D(B)<>19 THEN 990 ELSE IF A=59 IF E$=\"TER\" IF I(57)=1 PRINT\"PLANT GRANS TO CEILING\":A$(49)=\"HUGE PLANT\":PT=1:H$(49)=A$(49):GOTO 5000  READ 990 fully: 990 IF D(B)<>20 THEN 990 ELSE IF E$=\"UTE\" IF A=61 IF I(50)=1 IF R1=0 PRINT\"INDIAN ROPE RISES UP TO YOU\":R1=1:H$(56)=\"END OF ROPE\":H$(56)=A$(56):A(56)=-61:GOTO 5000  Also captured 993: IF E$=\"AMU\" IF C=63 PRINT\"LIEBEACE YOU'RE NOT!\":GOTO 5000 Both message tails CLOSED.",
+      "closed_2026-12-20": [
+        "Round 7 full-width crop read 985 and 990; both messages ported verbatim (floors/floor_2.py:440,466).",
+        "Round-7 'PLANT GRANS' vs later 800-dpi 'PLANT GROWS' glyph disagreement retained; port uses GROWS."
+      ],
+      "residual_caveat": "985 G vs A glyph disagreement (GRANS/GROWS); meaning identical."
     },
     {
       "id": "Q4",
@@ -67,17 +77,20 @@
       "source_lines": "800-850",
       "page": 3,
       "column": "R",
-      "rows": [
-        15,
-        36
-      ],
-      "composites": [
-        "/home/chris/projects/kidnap-decoder/open/comp/c_3R_800_845.png"
-      ],
+      "rows": [15, 36],
+      "composites": ["/home/chris/projects/kidnap-decoder/open/comp/c_3R_800_845.png"],
       "ocr_locator": "800 A=60/61/64 -> 7100; A=34/36 I(25)=1 BO=2 -> BALLOON CARRIES YOU DOWN ONE FLOOR A=43",
-      "status": "open",
+      "status": "resolved",
       "round5_2026-11-16": "800 head read (IF A=60 OR A=61 OR A=64 THEN 7100 ...); tail (ELSE 7100/805/810) not read.",
-      "round6_2026-11-16": "Round 6: printed 800 head read at 9x - IF A=60 OR A=61 OR A=64 THEN 7100 ELSE IF A=34 OR A=36 IF I(25)=1 AND B0=2 TH... . Balloon message body, printed 805, and 7100/7200/7300 texts still unread at high mag. REMAINS OPEN."
+      "round6_2026-11-16": "Round 6: printed 800 head read at 9x - IF A=60 OR A=61 OR A=64 THEN 7100 ELSE IF A=34 OR A=36 IF I(25)=1 AND B0=2 TH... . Balloon message body, printed 805, and 7100/7200/7300 texts still unread at high mag. REMAINS OPEN.",
+      "closed_2026-12-20": [
+        "Fresh read of open/lines2/L800_jump.png (composite rows 15-19): 800 IF A=60 OR A=61 OR A=64 THEN 7100 ELSE IF A=34 OR A=36 IF I(25)=1 AND B0=2 THEN PRINT\"BALLOON CARRIES YOU DOWN ONE FLOOR\":A=43:GOTO8000 ELSE 7100. Tail is ELSE 7100, NOT ELSE 805; the 2026-12-10 doubt is closed.",
+        "805 (same crop): IF I(39)=1 IF UM=1 THEN PRINT\"YOU FLOAT DOWN ONE FLOOR\":A=52:GOTO8000 ELSE PRINT\"UMBRELLA WASN'T OPEN!\":GOTO7100. Port floor_4.py matches (d1feb90).",
+        "810 (T810_line.png): GOTO730.",
+        "7100/7200/7300 (L7100_target.png, L7100_row2.png, T7100_line.png): 7100 PRINT\"YOU NOW LOOK LIKE A PANCAKE!\"; 7200 PRINT\"YOU SEEM TO HAVE GOTTEN YOURSELF KILLED!\"; 7300 PRINT:PRINT\"TO TRY AGAIN YOU'LL HAVE TO START\" / \"OVER FROM THE 9TH FLOOR,\" (wrap).",
+        "Port deviation reported, not patched: floors/floor_6.py:692-699."
+      ],
+      "residual_caveat": "7300 terminator reads comma in L7100_target.png; earlier audit/port use period. Reported, not changed."
     },
     {
       "id": "Q5",
@@ -85,10 +98,7 @@
       "source_lines": "650-696",
       "page": 3,
       "column": "L/R",
-      "rows": [
-        48,
-        56
-      ],
+      "rows": [48, 56],
       "composites": [
         "/home/chris/projects/kidnap-decoder/open/comp/c_3L_648_670.png",
         "/home/chris/projects/kidnap-decoder/open/comp/c_3R_670_700.png"
@@ -96,7 +106,10 @@
       "ocr_locator": "696 E$=\"OOK\" I(38)=1 -> GOTO 4900 (sets BR)",
       "status": "resolved",
       "round5_2026-11-16": "696 not re-read this round; composite crop transcription was not captured.",
-      "round6_2026-11-16": "Round 6: printed 696 read - IF E$=\"OOK\" IF I(38)=1 OR I(52)=1 THEN R=1: GOTO 4900. The OR between the two flags is source-confirmed; the round-4 locator recorded only I(38)=1. CLOSED."
+      "round6_2026-11-16": "Round 6: printed 696 read - IF E$=\"OOK\" IF I(38)=1 OR I(52)=1 THEN R=1: GOTO 4900. The OR between the two flags is source-confirmed; the round-4 locator recorded only I(38)=1. CLOSED.",
+      "closed_2026-12-20": [
+        "696 read (F15_ROUND6_PIXEL_READS.md:93-103): IFE$=\"OOK\"IFI(38)=1ORI(52)=1THENR=1:GOTO4900. Closed in round 6."
+      ]
     },
     {
       "id": "Q6",
@@ -104,16 +117,16 @@
       "source_lines": "970",
       "page": 3,
       "column": "R",
-      "rows": [
-        50,
-        54
-      ],
+      "rows": [50, 54],
       "composites": [],
       "ocr_locator": "970 D(B)=15 KNIT: IF FR=1 IF I(32)=1 IF I(33)=1 IF E$=\"HES\" -> \"YOU HAVE KNITTED A FINE SUIT...\" FR=2",
       "status": "resolved",
       "note": "needs composite for p3R rows 50..54; run open/mkcomp2.py",
       "round5_2026-11-16": "970 read: IF D(B)<>15 THEN 980 ELSE IF FR=1 IF I(32)=1 IF I(33)=1 IF E$=\"HES\" PRINT.",
-      "round6_2026-11-16": "Resolved in round 5 (E$=\"HES\" confirmed at printed 970; KNIT gate tightened to source-exact)."
+      "round6_2026-11-16": "Resolved in round 5 (E$=\"HES\" confirmed at printed 970; KNIT gate tightened to source-exact).",
+      "closed_2026-12-20": [
+        "970 read (F15_ROUND5_PIXEL_READS.md:21,37-53): IF D(B)<>15 THEN 980 ELSE IF FR=1 IF I(32)=1 IF I(33)=1 IF E$=\"HES\" PRINT...; port tightened in round 5."
+      ]
     }
   ]
 }

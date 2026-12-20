@@ -137,3 +137,54 @@ The gates are confirmed (`985`: `IF A=59 IF E$="TER" IF I(57)=1`;
 | Q4 descent 800-810 | head read; balloon body, 805, 7100/7200/7300 outstanding |
 | Q5 READ BOOK flag | closed (696 read, OR-condition recorded) |
 | Q6 KNIT gate | resolved in round 5 |
+
+## 8. Queue closure (2026-12-20) - OPEN_REGION_QUEUE.json Q1-Q6
+
+Re-checked each of the six Nov-15 queue items against later audit docs/commits,
+then did fresh vision reads of the native-raster crops in
+`/home/chris/projects/kidnap-decoder/open/lines2/` where anything was still open.
+
+* **Q1 (floor 3 steel door / graffiti / FR stairs)** - CLOSED. Graffiti closed in
+  round 6; 600-618 read 2026-12-10 (`FLOOR89_FINDINGS_2026-12-06.md:230-244`).
+  Re-read `Z616_gategate.png` / `L616_oor.png` at 9x:
+  `IFE$="OOR"IFA=55IFSD=1ORJK=1THENA=57:GOTO30` - the noun token is 3 letters
+  `OOR` and the flag is `JK=1` (not `K=1`). Row 31 ends `PRINT"IT'S`, row 32
+  reads `TUCK! YOU'RE NOT STRONG`; the leading `S` of `STUCK` falls on the row
+  boundary and is not present in any raster crop (OCR witness reads `STUCK`).
+  Residual glyph caveat recorded, not guessed. FR stairs refusal already removed
+  (`49b27c0`; printed 612 has no FR test).
+* **Q2 (GET region 465/474/461)** - CLOSED. 465 and 474 in
+  `F15_SOURCE_LINES.json:119,156`; 461/462 resolved 2026-12-10
+  (`FLOOR89_FINDINGS_2026-12-06.md:166`, commit `19c4678`). 474 colon vs
+  semicolon disagreement between round-5 crop and JSON retained.
+* **Q3 (plant water 985 / play flute 990)** - CLOSED. Round 7 fixed the crop to
+  full page width and read both messages; port texts match
+  (`floors/floor_2.py:440,466`). Round-7 `PLANT GRANS` vs later `PLANT GROWS`
+  glyph disagreement retained.
+* **Q4 (descent 800-810)** - CLOSED. Fresh read of `L800_jump.png` (composite)
+  gives the full 800 line: `IF A=60 OR A=61 OR A=64 THEN 7100 ELSE IF A=34 OR
+  A=36 IF I(25)=1 AND B0=2 THEN PRINT"BALLOON CARRIES YOU DOWN ONE FLOOR":A=43:
+  GOTO8000 ELSE 7100` - the tail is `ELSE 7100`, NOT `ELSE 805`; the 2026-12-10
+  doubt is resolved. 805 = `... ELSE PRINT"UMBRELLA WASN'T OPEN!":GOTO7100`
+  (same composite), 810 = `GOTO730` (`T810_line.png`). `L7100_target.png` reads:
+  `7100 PRINT"YOU NOW LOOK LIKE A PANCAKE!"`,
+  `7200 PRINT"YOU SEEM TO HAVE GOTTEN YOURSELF KILLED!"`,
+  `7300 PRINT:PRINT"TO TRY AGAIN YOU'LL HAVE TO START` / `OVER FROM THE 9TH FLOOR,"`.
+  The 7300 terminator reads comma in this crop while earlier audit/port use a
+  period; disagreement recorded.
+* **Q5 (696 READ BOOK / BR)** - CLOSED in round 6: `IFE$="OOK"IFI(38)=1ORI(52)=1THENR=1:GOTO4900`.
+* **Q6 (970 KNIT gate)** - CLOSED in round 5: `IF FR=1 ... IF E$="HES"`.
+
+### Port discrepancies reported (NOT changed in this commit)
+
+1. `floors/floor_6.py:692-699` (`_jump`): printed 800 routes **A=60/61/64** and
+   **A=34/36 without the tied balloon** to 7100 "YOU NOW LOOK LIKE A PANCAKE!"
+   (death). The port returns `"There's nothing to jump from here."` for
+   non-ledge rooms and never maps A=60/61/64 to 7100.
+2. `floors/floor_3.py:452-456` / `462-464`: printed 616 is in the GO/ENTER
+   handler (`A=55, SD=1 OR JK=1 -> A=57`). The port tests `JK` in OPEN and
+   requires OPEN first, so `GO DOOR` while Hyde returns `"The steel door is
+   closed."` instead of opening to room 57.
+3. `7300` closing punctuation: `L7100_target.png` reads `FLOOR,"` (comma);
+   port uses a period at `floors/floor_4.py:497`, `floors/floor_6.py:925`,
+   `floors/floor_8.py:174`, `floors/floor_9.py:1073`.

@@ -270,3 +270,13 @@ escape cleanly.
 * **1530/1540** (floor 4 pool room, A=49): `A LARGE SWIMMING POOL SPANS ACROSS THE ENTIRE ROOM, DIVIDING IT IN HALF. IT IS VERY DEEP AND IT IS EMPTY.` / `SWIMMING POOL IS FULL OF WATER.`  NOT ported: port's room 49 has a static "A swim room..." desc and the button message is invented.  (Subagent's comma after HALF was wrong; pixel read has a period.)
 * 1515/1516 sit in the source's description path; the port still prefixes its own vault prose - cosmetic.
 * Still open: pool-room dynamic desc, pages 1-2 (room descriptions, 1-69 and 200-590 handlers).
+
+## 2026-12-20 open-region queue closed (Q1-Q6)
+
+`audit/OPEN_REGION_QUEUE.json` Q1-Q6 are all resolved; evidence in
+`audit/F15_ROUND6_PIXEL_READS.md` section 8. Fresh reads closed Q4's 800 tail
+as `ELSE 7100` (not 805), Q1's 616 E$ token as `OOR` with `JK=1`, and confirmed
+the 7100/7200/7300 texts. Port discrepancies reported, not patched:
+`floors/floor_6.py:692-699` (JUMP from non-ledge rooms should hit 7100),
+`floors/floor_3.py:452-464` (616 is GO DOOR, not OPEN-first), and 7300's
+comma-vs-period in the raster crop.
