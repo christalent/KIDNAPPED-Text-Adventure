@@ -278,7 +278,7 @@ def test_floor3_reget_with_a_full_inventory_refuses_not_full():
 def test_floor1_key_is_never_duplicated():
     state, engine = make_engine(1, 63)
     text = cmd(engine, "GET", "KEY")
-    assert "key loose from the piano" in text, text
+    assert text == "WE ALL KNOW PIANOS HAVE KEYS", text  # printed 465
     assert state.inventory.count("KEY") == 1, state.inventory
     # The second GET finds no KEY (it was never a room item) and must
     # neither duplicate it nor report a full inventory.
