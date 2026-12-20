@@ -105,5 +105,6 @@ game.
 - test_all_floors_map.py rebuilt against pixel-verified floors 1-5 data; floors 6-9 marked UNVERIFIED.
 - Verbatim coverage honest baseline: 53% (audit/VERBATIM_COVERAGE_2026-12-20.md). Fuzz: 0 crashes, no invented deaths (audit/FUZZ_2026-12-20.md).
 - Port fixes: VISCOUS typo, floor 3 gate 616, floor 6 non-ledge JUMP death.
-- PENDING: missing-message fixes (700/805/720/970/465/474/469/617) saved as audit/pending/fix4_missing_messages_WIP.patch; needs engine marker rework + 3 test updates.
+- Missing-message fixes merged (700/805/720/970/465/474/469/617/390); transition text carried on runner.last_transition_note, marker unchanged.
+- NOT DONE: 400, 473, 480 (OK! trailing space), room 12 narrow ledge.
 - OPEN: 7300 closing comma vs period (single crop); floor 1 key-less rope dead end is source-faithful.
