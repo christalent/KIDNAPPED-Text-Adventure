@@ -460,8 +460,13 @@ class Floor3Engine:
     def _v_go(self, noun, loc):
         if "DOOR" in noun:
             if self._here("STEEL DOOR"):
-                if not self.flags.get("steel_open"):
-                    return "The steel door is closed.", False
+                # Source printed 616 (GO/ENTER handler, pixel-read
+                # Z616_gategate.png/L616_oor.png):
+                #   IF E$="OOR" IF A=55 IF SD=1 OR JK=1 THEN A=57:GOTO30
+                #   ELSE PRINT"IT'S STUCK! YOU'RE NOT STRONG ENOUGH TO OPEN IT!":GOTO5000
+                # No OPEN first; Hyde (JK=1) or an already-open door (SD=1) passes.
+                if not (self.flags.get("hyde") or self.flags.get("steel_open")):
+                    return "IT'S STUCK! YOU'RE NOT STRONG ENOUGH TO OPEN IT!", False  # printed 616
                 self.state.location = 57
                 return self._look(), False
         if "SLIDE" in noun:
