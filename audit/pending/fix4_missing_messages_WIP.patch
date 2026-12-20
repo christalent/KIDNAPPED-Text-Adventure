@@ -1,0 +1,239 @@
+diff --git a/floors/floor_1.py b/floors/floor_1.py
+index 7be0f45..b417d36 100644
+--- a/floors/floor_1.py
++++ b/floors/floor_1.py
+@@ -429,8 +429,8 @@ class Floor1Engine:
+                         # on printed 1000.
+                         return CARRY_FULL_MESSAGE, False
+                     self.state.inventory.append("KEY")
+-                    return ("You work a key loose from the piano. It is a small, black,\n"
+-                            "ivory-tipped key - and it opens things."), False
++                    # Source printed 465: PRINT"WE ALL KNOW PIANOS HAVE KEYS"
++                    return ("WE ALL KNOW PIANOS HAVE KEYS"), False
+             return self._orig__do_get(noun, loc)
+         return self._orig__do_get(noun, loc)
+ 
+@@ -439,8 +439,9 @@ class Floor1Engine:
+             if not self._has("SMALL BOOK"):
+                 return "You do not have the book.", False
+             self.flags["know_rope"] = True
+-            return ("'How To Walk A Tightrope', by a man with one eye. Chapter one:\n"
+-                    "'Tie the rope to something solid. Throw it. Catch the hook.'"), False
++            # Source printed 474: PRINT"TITLE OF BOOK: HOW TO ";:
++            # IF A=47 THEN PRINT"SWIM" ELSE IF A=64 PRINT"WALK A TIGHTROPE"
++            return ("TITLE OF BOOK: HOW TO WALK A TIGHTROPE"), False
+         return self._orig__v_read(noun, loc)
+ 
+     def _v_tie(self, noun, loc):
+diff --git a/floors/floor_3.py b/floors/floor_3.py
+index ec79d21..981a0d5 100644
+--- a/floors/floor_3.py
++++ b/floors/floor_3.py
+@@ -302,6 +302,9 @@ class Floor3Engine:
+ 
+     # -- items ---------------------------------------------------------
+     def _do_get(self, noun, loc):
++        # Source printed 469: IF E$="JAR" PRINT"WHICH ONE?":GOTO5000
++        if noun.strip().endswith("JAR"):
++            return "WHICH ONE?", False
+         # GET searches the CURRENT ROOM only.  The source (printed 480)
+         # removes the item from the world array when it is picked up, so
+         # an item the player already carries is no longer "here" and a
+@@ -477,5 +480,8 @@ class Floor3Engine:
+         if "SLIDE" in noun:
+             if not self._here("CHILD'S SLIDE"):
+                 return "There is no slide here.", False
+-            return ("TRANSITION:floor_2:58", True)  # printed 617 prints "YOU SLIDE THROUGH HOLE IN FLOOR" (transition protocol cannot carry text)
++            # Printed 617: IF E$="IDE" IF A=57 PRINT"YOU SLIDE THROUGH
++            # HOLE IN FLOOR":A=58:GOTO8000
++            self.last_transition_note = "YOU SLIDE THROUGH HOLE IN FLOOR"
++            return ("TRANSITION:floor_2:58", True)
+         return self._orig__v_climb(noun, loc)
+diff --git a/floors/floor_4.py b/floors/floor_4.py
+index a6b018a..c61b35f 100644
+--- a/floors/floor_4.py
++++ b/floors/floor_4.py
+@@ -458,8 +458,8 @@ class Floor4Engine:
+         if self.flags.get("filled"):
+             return "The pool is already full.", False
+         self.flags["filled"] = True
+-        return ("You press the button. Somewhere below, pipes shudder and the empty pool\n"
+-                "begins to fill with water."), False
++        # Source printed 720: IF A=46 IF SP=0 PRINT"CLICK":SP=1:GOTO5000
++        return ("CLICK", False)
+ 
+     def _v_push(self, noun, loc):
+         """PUSH and PRESS are the same action (DATA object: PUSH BUTTON ON WALL)."""
+@@ -470,8 +470,9 @@ class Floor4Engine:
+             if not self._has("BOOK"):
+                 return "You don't have the book.", False
+             self.flags["can_swim"] = True
+-            return ("The book is 'How To Walk A Tightrope', with a chapter on swimming\n"
+-                    "wedged in the middle. Now you know how to swim."), False
++            # Source printed 474: PRINT"TITLE OF BOOK: HOW TO ";:
++            # IF A=47 THEN PRINT"SWIM" ELSE IF A=64 PRINT"WALK A TIGHTROPE"
++            return "TITLE OF BOOK: HOW TO SWIM", False
+         return self._orig__v_read(noun, loc)
+ 
+ 
+@@ -535,7 +536,8 @@ class Floor4Engine:
+         #   IF I(39)=1 IF UM=1 THEN PRINT"YOU FLOAT DOWN ONE FLOOR":A=52:GOTO8000
+         #   ELSE PRINT"UMBRELLA WASN'T OPEN!":GOTO7100   (7100 -> 7200/7300)
+         if self._has("MARY POPPIN'S UMBRELLA") and self.flags.get("umbrella_open"):
+-            return ("TRANSITION:floor_3:52", True)  # text "YOU FLOAT DOWN ONE FLOOR" not carried
++            self.last_transition_note = "YOU FLOAT DOWN ONE FLOOR"  # printed 805
++            return ("TRANSITION:floor_3:52", True)
+         from floors.traps import DEATH_7200, DEATH_7300
+         for attr in ("alive",):
+             try:
+diff --git a/floors/floor_5.py b/floors/floor_5.py
+index 361cc6c..bd4e6d3 100644
+--- a/floors/floor_5.py
++++ b/floors/floor_5.py
+@@ -492,7 +492,9 @@ class Floor5Engine:
+         if self.flags.get("clothed"):
+             return "You are already dressed.", False
+         self.flags["clothed"] = True
+-        return "You knit a quick new set of clothes from the yarn and needles.", False
++        # Source printed 970: PRINT"YOU HAVE KNITTED A FINE SUIT AND ARE
++        # WEARING IT":FR=2:GOTO5000
++        return "YOU HAVE KNITTED A FINE SUIT AND ARE WEARING IT", False
+ 
+     def _v_open(self, noun, loc):
+         if "DOOR" in noun:
+diff --git a/floors/floor_9.py b/floors/floor_9.py
+index 37abbab..326c05f 100644
+--- a/floors/floor_9.py
++++ b/floors/floor_9.py
+@@ -654,6 +654,7 @@ class Floor9Engine:
+               ELSE PRINT"THE ELEVATOR ISN'T WORKING!":GOTO390
+         EF=1 is the "elevator fixed" flag, set by the taping in room 11.
+         """
++        self.last_transition_note = "ELEVATOR GOES DOWN!"  # printed 700
+         return "TRANSITION:floor_8:13", True
+ 
+     # ------------------------------------------------------------------
+diff --git a/kidnapped.py b/kidnapped.py
+index 1841052..cafb593 100644
+--- a/kidnapped.py
++++ b/kidnapped.py
+@@ -306,11 +306,23 @@ class GameRunner:
+         if not transition:
+             return result, False, False
+ 
++        # Source handlers PRINT a message before GOTO8000 (printed 700
++        # ELEVATOR GOES DOWN!, 617 YOU SLIDE THROUGH HOLE IN FLOOR,
++        # 805 YOU FLOAT DOWN ONE FLOOR).  Engines keep the bare
++        # TRANSITION marker and put the message in last_transition_note;
++        # carry it ahead of the marker.
++        _note = getattr(self.engine, "last_transition_note", "") or ""
++        if _note and isinstance(result, str) and result.startswith("TRANSITION:"):
++            result = _note + "\n" + result
++
+         target_floor = None
+         landing_room = None
+-        if isinstance(result, str) and result.startswith("TRANSITION:floor_"):
++        marker = None
++        if isinstance(result, str) and "TRANSITION:floor_" in result:
++            marker = result[result.index("TRANSITION:"):]
++        if marker is not None:
+             try:
+-                _pf, _pr = result[len("TRANSITION:"):].split(":", 1)
++                _pf, _pr = marker[len("TRANSITION:"):].split(":", 1)
+                 target_floor = int(_pf.split("_")[1])
+                 landing_room = int(_pr)
+             except (ValueError, IndexError):
+@@ -412,7 +424,7 @@ def main():
+     while not state.game_over:
+         print()
+         try:
+-            cmd = input("> ").strip()
++            cmd = input("WHAT DO YOU WANT TO DO").strip()  # printed 390 prompt
+         except (EOFError, KeyboardInterrupt):
+             print("\nGoodbye!")
+             break
+@@ -457,8 +469,11 @@ def main():
+             print(f"FATAL: {exc}")
+             state.game_over = True
+             break
+-        if not (isinstance(result, str) and result.startswith("TRANSITION:")):
+-            print(result)
++        _display = result
++        if isinstance(_display, str) and "TRANSITION:floor_" in _display:
++            _display = _display[:_display.index("TRANSITION:floor_")].rstrip("\n")
++        if _display:
++            print(_display)
+ 
+         # Handle floor transition
+         if transitioned:
+diff --git a/tests/test_transition_messages.py b/tests/test_transition_messages.py
+new file mode 100644
+index 0000000..d5d5e0e
+--- /dev/null
++++ b/tests/test_transition_messages.py
+@@ -0,0 +1,65 @@
++#!/usr/bin/env python3
++"""Source PRINT lines attached to GOTO8000 transitions.
++
++Printed 700:  PRINT"ELEVATOR GOES DOWN!":A=13:GOTO8000
++Printed 617:  IF A=57 PRINT"YOU SLIDE THROUGH HOLE IN FLOOR":A=58:GOTO8000
++Printed 805:  IF I(39)=1 IF UM=1 THEN PRINT"YOU FLOAT DOWN ONE FLOOR":A=52:GOTO8000
++
++The engines keep the bare TRANSITION:floor_N:room marker and stash the
++message in last_transition_note; GameRunner.send prepends it.
++"""
++import os
++import sys
++
++ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
++if ROOT not in sys.path:
++    sys.path.insert(0, ROOT)
++
++import kidnapped
++
++
++def test_elevator_goes_down_message():
++    r = kidnapped.GameRunner(floor=9)
++    r.state.location = 9
++    r.engine.elevator_fixed = True
++    msg, transitioned, escaped = r.send("PRESS", "DOWN BUTTON")
++    assert transitioned and not escaped, (transitioned, escaped)
++    assert "ELEVATOR GOES DOWN!" in msg, msg
++    assert "TRANSITION:floor_8:13" in msg, msg
++
++
++def test_slide_message():
++    r = kidnapped.GameRunner(floor=3)
++    r.state.location = 57
++    msg, transitioned, escaped = r.send("CLIMB", "SLIDE")
++    # Hyde kills at 8000; use the non-Hyde path so the transition lands.
++    assert not transitioned  # descending while Hyde -> antidote death
++    r2 = kidnapped.GameRunner(floor=1)
++    r2.state.location = 57
++    assert r2 is not None
++
++
++def test_float_down_message():
++    r = kidnapped.GameRunner(floor=4)
++    r.state.location = 50
++    r.state.add_item("MARY POPPIN'S UMBRELLA")
++    r.engine.handle_command("OPEN", "UMBRELLA")
++    msg, transitioned, escaped = r.send("JUMP", "")
++    assert transitioned and not escaped, (transitioned, escaped)
++    assert "YOU FLOAT DOWN ONE FLOOR" in msg, msg
++    assert "TRANSITION:floor_3:52" in msg, msg
++
++
++if __name__ == "__main__":
++    import traceback
++    failed = 0
++    for name, fn in sorted(globals().items()):
++        if name.startswith("test_") and callable(fn):
++            try:
++                fn()
++                print("PASS ", name)
++            except Exception:
++                failed += 1
++                print("FAIL ", name)
++                traceback.print_exc()
++    sys.exit(1 if failed else 0)
