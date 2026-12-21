@@ -314,8 +314,8 @@ class Floor3Engine:
             return "You don't see that here.", False
         if item in FIXED_ITEMS:
             # Source printed 473: IF SGN(A(J))=-1 PRINT"BE REASONABLE
-            # NOW, THAT'S IMPOSSIBLE,":GOTO390.
-            return "BE REASONABLE NOW, THAT'S IMPOSSIBLE,", False
+            # NOW.  THAT'S IMPOSSIBLE.":GOTO390.
+            return "BE REASONABLE NOW.  THAT'S IMPOSSIBLE.", False
         if not self._take(item):
             # Source printed 480: all seven carry slots are full, so the
             # GET finds no free slot.  The loop falls out into the verb

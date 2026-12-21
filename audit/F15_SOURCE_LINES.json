@@ -151,7 +151,7 @@
   "473": {
     "confidence": "high",
     "crop": "work/crops15/p2r_468_480_get/p2R_y0480_00.png",
-    "text": "IF SGN(A(J))=-1 PRINT\"BE REASONABLE NOW, THAT'S IMPOSSIBLE,\":GOTO390"
+    "text": "IF SGN(A(J))=-1 PRINT\"BE REASONABLE NOW.  THAT'S IMPOSSIBLE.\":GOTO390"
   },
   "474": {
     "confidence": "high",
