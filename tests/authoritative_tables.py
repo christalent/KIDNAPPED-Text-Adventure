@@ -53,57 +53,57 @@ FIXED_ITEMS, so tests/test_floors_1_5_audit.py compares it directly.
 # ---------------------------------------------------------------------
 FLOOR9_ROOMS = {
     1: {
-        "name": "IN A HALLWAY",
+        "name": "IN A HALLWAY.",
         "exits": {"W": 4, "N": 2, "E": 8, "S": 7},
         "items": [],
     },
     2: {
-        "name": "IN AN OFFICE",
+        "name": "IN AN OFFICE.",
         "exits": {"N": 3, "S": 1},
         "items": ["PAPER NOTE", "DESK", "CHAIR"],
     },
     3: {
-        "name": "IN A CLOSET",
+        "name": "IN A CLOSET.",
         "exits": {"S": 2},
         "items": ["LONG BROOM"],
     },
     4: {
-        "name": "IN A HALLWAY",
+        "name": "IN A HALLWAY.",
         "exits": {"N": 5, "E": 1, "S": 6},
         "items": [],
     },
     5: {
-        "name": "IN AN OFFICE",
+        "name": "IN AN OFFICE.",
         "exits": {"S": 4},
         "items": ["TV SET", "CLOCK"],
     },
     6: {
-        "name": "IN A RESTROOM",
+        "name": "IN A RESTROOM.",
         "exits": {"N": 4},
         "items": ["GRAFFITI ON WALL"],
     },
     7: {
-        "name": "IN AN OFFICE",
+        "name": "IN AN OFFICE.",
         "exits": {"N": 1},
         "items": ["OPEN WINDOW", "KEY ON KEY CHAIN"],
     },
     8: {
-        "name": "IN A HALLWAY",
+        "name": "IN A HALLWAY.",
         "exits": {"W": 1, "N": 9, "S": 10},
         "items": [],
     },
     9: {
-        "name": "IN AN ELEVATOR",
+        "name": "IN AN ELEVATOR.",
         "exits": {"S": 8},
         "items": ["TRAP DOOR IN CEILING", "DOWN BUTTON"],
     },
     10: {
-        "name": "IN A MAINTENANCE ROOM",
+        "name": "IN A MAINTENANCE ROOM.",
         "exits": {"N": 8},
         "items": ["CABINET", "FLASHLIGHT", "ELECTRIC TAPE"],
     },
     11: {
-        "name": "IN A CRAWLSPACE ON TOP OF THE ELEVATOR",
+        "name": "IN A CRAWLSPACE ON TOP OF THE ELEVATOR.",
         "exits": {"D": 9},
         "items": ["ENDS OF 2 'LIVE' WIRES"],
     },
@@ -117,7 +117,7 @@ FLOOR9_ROOMS = {
 # ---------------------------------------------------------------------
 FLOOR8_ROOMS = {
     13: {
-        "name": "IN A HALLWAY",
+        "name": "IN A HALLWAY.",
         "exits": {"W": 14, "S": 16},
         "items": [],
     },
@@ -127,17 +127,17 @@ FLOOR8_ROOMS = {
         "items": ["AQUARIUM"],
     },
     15: {
-        "name": "IN A CLOSET",
+        "name": "IN A CLOSET.",
         "exits": {"E": 14},
         "items": ["ROPE"],
     },
     16: {
-        "name": "IN AN OFFICE",
+        "name": "IN AN OFFICE.",
         "exits": {"N": 13, "E": 17},
         "items": ["SLEEPING PILL"],
     },
     17: {
-        "name": "IN AN OFFICE",
+        "name": "IN AN OFFICE.",
         "exits": {"W": 16},
         "items": ["OPEN WINDOW", "DESK"],
     },
@@ -161,57 +161,57 @@ FLOOR8_ROOMS = {
 # ---------------------------------------------------------------------
 FLOOR6_ROOMS = {
     26: {
-        "name": "IN A HALLWAY",
+        "name": "IN A HALLWAY.",
         "exits": {"W": 31, "N": 27, "E": 29, "S": 30},
         "items": [],
     },
     27: {
-        "name": "IN AN OFFICE",
+        "name": "IN AN OFFICE.",
         "exits": {"N": 28, "S": 26},
         "items": [],
     },
     28: {
-        "name": "IN A CLOSET",
+        "name": "IN A CLOSET.",
         "exits": {"S": 27},
         "items": ["TANK OF HELIUM GAS"],
     },
     29: {
-        "name": "IN A GAME ROOM",
+        "name": "IN A GAME ROOM.",
         "exits": {"W": 26},
         "items": ["LARGE DEFLATED BALLOON"],
     },
     30: {
-        "name": "IN AN OFFICE",
+        "name": "IN AN OFFICE.",
         "exits": {"N": 26},
         "items": ["GUN", "LOCKED DOOR"],
     },
     31: {
-        "name": "IN A HALLWAY",
+        "name": "IN A HALLWAY.",
         "exits": {"W": 33, "N": 32, "E": 26},
         "items": [],
     },
     32: {
-        "name": "IN A STORE ROOM",
+        "name": "IN A STORE ROOM.",
         "exits": {"S": 31},
         "items": ["SIGN ON WALL", "STRING VENDING MACHINE"],
     },
     33: {
-        "name": "IN AN OFFICE",
+        "name": "IN AN OFFICE.",
         "exits": {"E": 31},
         "items": ["OPEN WINDOW"],
     },
     34: {
-        "name": "ON A LARGE LEDGE BY WINDOW",
+        "name": "ON A LARGE LEDGE BY WINDOW.",
         "exits": {"W": 36},
         "items": [],
     },
     35: {
-        "name": "IN THE VAULT",
+        "name": "IN THE VAULT.",
         "exits": {"W": 36},
         "items": ["DOLLAR"],
     },
     36: {
-        "name": "ON A LARGE LEDGE BY WINDOW",
+        "name": "ON A LARGE LEDGE BY WINDOW.",
         "exits": {"E": 34},
         "items": [],
     },
@@ -253,49 +253,49 @@ UNAUDITED_FLOORS = set()
 # picked up.  The locked door is a verb link (24 <-> 25), not an exit.
 FLOOR7_ROOMS = {
     18: {
-        "name": "IN A HALLWAY",
+        "name": "IN A HALLWAY.",
         "exits": {"W": 20, "N": 19, "E": 24, "S": 21},
         "items": [],
         "fixed_items": [],
     },
     19: {
-        "name": "IN AN OFFICE",
+        "name": "IN AN OFFICE.",
         "exits": {"S": 18},
         "items": [],
         "fixed_items": ["KEY MAKING MACHINE"],
     },
     20: {
-        "name": "IN A TOOL CRIB",
+        "name": "IN A TOOL CRIB.",
         "exits": {"E": 18},
         "items": ["SUPER GLUE", "WOODEN STAIR STEP"],
         "fixed_items": [],
     },
     21: {
-        "name": "IN A HALLWAY",
+        "name": "IN A HALLWAY.",
         "exits": {"N": 18, "E": 22},
         "items": [],
         "fixed_items": [],
     },
     22: {
-        "name": "IN AN OFFICE",
+        "name": "IN AN OFFICE.",
         "exits": {"W": 21, "E": 23},
         "items": [],
         "fixed_items": [],
     },
     23: {
-        "name": "IN A SMALL STORAGE ROOM",
+        "name": "IN A SMALL STORAGE ROOM.",
         "exits": {"W": 22},
         "items": ["THICK COPPER SHEET"],
         "fixed_items": [],
     },
     24: {
-        "name": "IN A HALLWAY",
+        "name": "IN A HALLWAY.",
         "exits": {"W": 18},
         "items": [],
         "fixed_items": ["LOCKED DOOR"],
     },
     25: {
-        "name": "IN A NARROW STAIRWAY",
+        "name": "IN A NARROW STAIRWAY.",
         "exits": {"W": 24},
         "items": [],
         "fixed_items": ["WOODEN STAIRS"],

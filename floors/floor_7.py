@@ -51,7 +51,7 @@ NEXT_FLOOR_DOWN = 6
 # ---------------------------------------------------------------------
 ROOMS = {
     18: {
-        "name": "IN A HALLWAY",
+        "name": "IN A HALLWAY.",
         "desc": (
             "A grey corridor on the seventh floor. Paint the colour of old "
             "dishwater, a ceiling of acoustic tiles, no windows. Something "
@@ -63,7 +63,7 @@ ROOMS = {
         "fixed_items": [],
     },
     19: {
-        "name": "IN AN OFFICE",
+        "name": "IN AN OFFICE.",
         "desc": (
             "A small office with a desk bolted to the floor. On the desk "
             "sits a KEY MAKING MACHINE, the size of a heavy typewriter with "
@@ -74,7 +74,7 @@ ROOMS = {
         "fixed_items": ["KEY MAKING MACHINE"],
     },
     20: {
-        "name": "IN A TOOL CRIB",
+        "name": "IN A TOOL CRIB.",
         "desc": (
             "A closet the size of a phone box, shelves sagging under a "
             "SUPER GLUE and a WOODEN STAIR STEP. Whoever left them here "
@@ -85,7 +85,7 @@ ROOMS = {
         "fixed_items": [],
     },
     21: {
-        "name": "IN A HALLWAY",
+        "name": "IN A HALLWAY.",
         "desc": (
             "Another stretch of corridor. The paint is a slightly different "
             "grey here, which means somebody repainted one hallway and "
@@ -96,7 +96,7 @@ ROOMS = {
         "fixed_items": [],
     },
     22: {
-        "name": "IN AN OFFICE",
+        "name": "IN AN OFFICE.",
         "desc": (
             "A second office, smaller and more abused than the first. A "
             "filing cabinet with no door, a swivel chair bolted down, and "
@@ -107,7 +107,7 @@ ROOMS = {
         "fixed_items": [],
     },
     23: {
-        "name": "IN A SMALL STORAGE ROOM",
+        "name": "IN A SMALL STORAGE ROOM.",
         "desc": (
             "A storage room barely wider than the door. Shelves, a broken "
             "fan, and a THICK COPPER SHEET rolled against the back wall."
@@ -117,7 +117,7 @@ ROOMS = {
         "fixed_items": [],
     },
     24: {
-        "name": "IN A HALLWAY",
+        "name": "IN A HALLWAY.",
         "desc": (
             "The corridor stops here at a LOCKED DOOR. Office issue steel, "
             "with a brass keyhole worn shiny from use."
@@ -127,7 +127,7 @@ ROOMS = {
         "fixed_items": ["LOCKED DOOR"],
     },
     25: {
-        "name": "IN A NARROW STAIRWAY",
+        "name": "IN A NARROW STAIRWAY.",
         "desc": (
             "A narrow stairway wedged between the walls, going down and "
             "down. One of the wooden steps is missing and the rest has "
@@ -398,7 +398,7 @@ class Floor7Engine:
         room = ROOMS.get(room_id)
         if not room:
             return "You are nowhere."
-        lines = [room["name"] + ".", room["desc"], ""]
+        lines = [room["name"], room["desc"], ""]
         exits = room.get("exits", {})
         if exits:
             lines.append("EXITS ARE: " + ", ".join(

@@ -114,43 +114,43 @@ ITEM_ALIASES = {
 
 ROOMS = {
     45: {
-        "name": "A HALLWAY",
+        "name": "IN A HALLWAY.",
         "desc": "A hallway.",
         "exits": {"E": 48, "N": 46, "S": 47},
         "items": [],
     },
     46: {
-        "name": "AN OFFICE",
+        "name": "IN AN OFFICE.",
         "desc": "A small office. A button is set into the wall.",
         "exits": {"S": 45},
         "items": [],
     },
     47: {
-        "name": "A LIBRARY",
+        "name": "IN A LIBRARY.",
         "desc": "A library. Books line the walls.",
         "exits": {"N": 45},
         "items": [],
     },
     48: {
-        "name": "A SWIM ROOM",
+        "name": "IN THE SWIM ROOM.",
         "desc": "A LARGE SWIMMING POOL SPANS ACROSS THE ENTIRE ROOM, DIVIDING IT IN HALF. IT IS VERY DEEP AND IT IS EMPTY.",
         "exits": {"W": 45},
         "items": [],
     },
     49: {
-        "name": "A SWIM ROOM",
+        "name": "IN THE SWIM ROOM.",
         "desc": "A swim room. The pool is full of water.",
         "exits": {"E": 51, "N": 50},
         "items": [],
     },
     50: {
-        "name": "A LAUNDRY ROOM",
+        "name": "IN A LAUNDRY ROOM.",
         "desc": "A laundry room, damp and echoing.",
         "exits": {"S": 49},
         "items": [],
     },
     51: {
-        "name": "A DINING ROOM",
+        "name": "IN A DINING ROOM.",
         "desc": "A dining room. A window stands open to the night.",
         "exits": {"W": 49},
         "items": [],

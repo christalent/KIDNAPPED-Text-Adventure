@@ -42,7 +42,7 @@ except Exception:  # pragma: no cover - the table module must exist
 # ---------------------------------------------------------------------------
 EXPECTED = {
     13: {
-        "name": "IN A HALLWAY",
+        "name": "IN A HALLWAY.",
         "exits": {"W": 14, "S": 16},
         "items": [],
     },
@@ -52,17 +52,17 @@ EXPECTED = {
         "items": ["AQUARIUM"],
     },
     15: {
-        "name": "IN A CLOSET",
+        "name": "IN A CLOSET.",
         "exits": {"E": 14},
         "items": ["ROPE"],
     },
     16: {
-        "name": "IN AN OFFICE",
+        "name": "IN AN OFFICE.",
         "exits": {"N": 13, "E": 17},
         "items": ["SLEEPING PILL"],
     },
     17: {
-        "name": "IN AN OFFICE",
+        "name": "IN AN OFFICE.",
         "exits": {"W": 16},
         "items": ["OPEN WINDOW", "DESK"],
     },
@@ -218,7 +218,7 @@ def test_arrival_room_is_13():
     assert state.location == 13, f"arrival room is {state.location}, not 13"
     room = engine.get_current_room()
     assert room is not None, "the arrival room must exist"
-    assert room["name"] == "IN A HALLWAY"
+    assert room["name"] == "IN A HALLWAY."
 
 
 def test_published_route():

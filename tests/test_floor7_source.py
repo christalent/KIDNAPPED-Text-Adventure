@@ -73,14 +73,14 @@ def test_room_exits_match_source():
 
 def test_room_names_match_source():
     expected = {
-        18: "IN A HALLWAY",
-        19: "IN AN OFFICE",
-        20: "IN A TOOL CRIB",
-        21: "IN A HALLWAY",
-        22: "IN AN OFFICE",
-        23: "IN A SMALL STORAGE ROOM",
-        24: "IN A HALLWAY",
-        25: "IN A NARROW STAIRWAY",
+        18: "IN A HALLWAY.",
+        19: "IN AN OFFICE.",
+        20: "IN A TOOL CRIB.",
+        21: "IN A HALLWAY.",
+        22: "IN AN OFFICE.",
+        23: "IN A SMALL STORAGE ROOM.",
+        24: "IN A HALLWAY.",
+        25: "IN A NARROW STAIRWAY.",
     }
     for rid, name in expected.items():
         assert ROOMS[rid]["name"] == name, (rid, ROOMS[rid]["name"], name)

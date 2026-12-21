@@ -70,14 +70,14 @@ def test_module_loads():
 
 # --- 2. room table --------------------------------------------------
 EXPECTED_ROOMS = {
-    37: ("AN OFFICE", {"S": 41}),
-    38: ("A HALLWAY", {"E": 43, "N": 39, "S": 40}),
-    39: ("AN OFFICE", {"S": 38}),
-    40: ("AN OFFICE", {"N": 38}),
-    41: ("A HALLWAY", {"W": 43, "N": 37, "S": 42}),
-    42: ("AN OFFICE", {"N": 41}),
-    43: ("A HALLWAY", {"W": 38, "E": 41}),
-    44: ("A STAIRCASE", {}),
+    37: ("IN AN OFFICE.", {"S": 41}),
+    38: ("IN A HALLWAY.", {"E": 43, "N": 39, "S": 40}),
+    39: ("IN AN OFFICE.", {"S": 38}),
+    40: ("IN AN OFFICE.", {"N": 38}),
+    41: ("IN A HALLWAY.", {"W": 43, "N": 37, "S": 42}),
+    42: ("IN AN OFFICE.", {"N": 41}),
+    43: ("IN A HALLWAY.", {"W": 38, "E": 41}),
+    44: ("IN A STAIRCASE.", {}),
 }
 
 

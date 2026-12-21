@@ -90,37 +90,37 @@ ITEM_ALIASES = {
 
 ROOMS = {
     52: {
-        "name": "A HALLWAY",
+        "name": "IN A HALLWAY.",
         "desc": "A hallway.",
         "exits": {"E": 54, "N": 53},
         "items": [],
     },
     53: {
-        "name": "A RESTROOM",
+        "name": "IN A RESTROOM.",
         "desc": "A restroom. The walls are covered in graffiti.",
         "exits": {"S": 52},
         "items": [],
     },
     54: {
-        "name": "A HALLWAY",
+        "name": "IN A HALLWAY.",
         "desc": "A hallway.",
         "exits": {"E": 55, "W": 52},
         "items": [],
     },
     55: {
-        "name": "A HALLWAY",
+        "name": "IN A HALLWAY.",
         "desc": "A hallway. A steel door is set into the east wall.",
         "exits": {"N": 56, "W": 54},
         "items": [],
     },
     56: {
-        "name": "A LABORATORY",
+        "name": "IN A LABORATORY.",
         "desc": "A laboratory. Glass jars line the benches.",
         "exits": {"S": 55},
         "items": [],
     },
     57: {
-        "name": "A CHILD'S PLAYROOM",
+        "name": "IN A CHILD'S PLAYROOM.",
         "desc": "A child's playroom. A slide stands in the corner.",
         "exits": {"N": 55},
         "items": [],
