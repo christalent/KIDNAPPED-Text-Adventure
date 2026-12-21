@@ -762,7 +762,7 @@ class Floor6Engine:
         if item in FIXED_ITEMS:
             # Source printed 473: fixed scenery has a negative room
             # number (SGN(A(J))=-1).
-            return "BE REASONABLE NOW, THAT'S IMPOSSIBLE,"
+            return "BE REASONABLE NOW.  THAT'S IMPOSSIBLE."
         if carry_full(self.state, item):
             # Source printed 480: all seven carry slots are full.
             return CARRY_FULL_MESSAGE

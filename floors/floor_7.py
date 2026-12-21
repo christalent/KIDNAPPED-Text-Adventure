@@ -309,7 +309,7 @@ class Floor7Engine:
         fixed = self._match_item(noun, self.room_fixed.get(loc, []))
         if fixed:
             # Source printed 473: fixed scenery has a negative room number.
-            return "BE REASONABLE NOW, THAT'S IMPOSSIBLE,"
+            return "BE REASONABLE NOW.  THAT'S IMPOSSIBLE."
         return "You don't see that here."
 
     def _do_drop(self, noun, loc):

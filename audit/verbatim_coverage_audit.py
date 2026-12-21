@@ -229,7 +229,7 @@ VERIFIED_MESSAGES = [
     (394, "shared", "YOU ARE CARRYING:", "F15_SOURCE_LINES.json:394 (pixel)"),
     (400, "shared", 'DON\'T KNOW WHAT "A$" MEANS.', "F15_SOURCE_LINES.json:400 (pixel; dynamic)"),
     (472, "shared", 'THERE\'S NO "D$" HERE.', "F15_SOURCE_LINES.json:472 (pixel; dynamic)"),
-    (473, "shared", "BE REASONABLE NOW, THAT'S IMPOSSIBLE,", "F15_SOURCE_LINES.json:473 (pixel)"),
+    (473, "shared", "BE REASONABLE NOW.  THAT'S IMPOSSIBLE.", "F15_SOURCE_LINES.json:473 (pixel)"),
     (480, "shared", "OK! ", "F15_SOURCE_LINES.json:480 (pixel)"),
     (530, "shared", "OK!", "F15_SOURCE_LINES.json:530 (pixel)"),
     (615, "shared", "THE DOOR'S LOCKED", "F15_SOURCE_LINES.json:615 (pixel)"),

@@ -502,7 +502,7 @@ class Floor8Engine:
         # ---- Scenery: never takeable ----
         if item in _SCENERY:
             # Source printed 473: fixed scenery has a negative room number.
-            return "BE REASONABLE NOW, THAT'S IMPOSSIBLE,"
+            return "BE REASONABLE NOW.  THAT'S IMPOSSIBLE."
 
         # Generic: any other item lying in the room.
         for candidate in list(room_items):
