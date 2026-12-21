@@ -113,7 +113,7 @@ def test_item_table_matches_room_table():
 def test_arrival_room_is_26():
     engine = make_engine()
     assert engine.state.location == 26
-    assert ROOMS[26]["name"] == "IN A HALLWAY"
+    assert ROOMS[26]["name"] == "IN A HALLWAY."
 
 
 def test_special_rooms_targets_floor_5():

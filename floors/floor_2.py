@@ -89,31 +89,31 @@ ITEM_ALIASES = {
 
 ROOMS = {
     58: {
-        "name": "AN OFFICE",
+        "name": "IN AN OFFICE.",
         "desc": "An office. A water cooler stands in the corner.",
         "exits": {"W": 59},
         "items": [],
     },
     59: {
-        "name": "A LOUNGE",
+        "name": "IN A LOUNGE.",
         "desc": "A lounge. A potted plant stands against the wall.",
         "exits": {"E": 58},
         "items": [],
     },
     60: {
-        "name": "A CRAWLWAY",
+        "name": "IN A CRAWLWAY.",
         "desc": "A crawlway, low and close.",
         "exits": {"E": 61},
         "items": [],
     },
     61: {
-        "name": "A CRAWLWAY",
+        "name": "IN A CRAWLWAY.",
         "desc": "A crawlway. A rope hangs down into the dark.",
         "exits": {"W": 60},
         "items": [],
     },
     62: {
-        "name": "A STAIRCASE",
+        "name": "IN A STAIRCASE.",
         "desc": "A staircase, going down.",
         "exits": {},
         "items": [],

@@ -112,49 +112,49 @@ ITEM_ALIASES = {
 
 ROOMS = {
     37: {
-        "name": "AN OFFICE",
+        "name": "IN AN OFFICE.",
         "desc": "An office. Smoke rolls along the ceiling and the fire is raging in here.",
         "exits": {"S": 41},
         "items": ["SEXY, YOUNG GIRL OFFICE WORKERS"],
     },
     38: {
-        "name": "A HALLWAY",
+        "name": "IN A HALLWAY.",
         "desc": "A hallway, hot with smoke.",
         "exits": {"E": 43, "N": 39, "S": 40},
         "items": [],
     },
     39: {
-        "name": "AN OFFICE",
+        "name": "IN AN OFFICE.",
         "desc": "A small office. A ball of yarn sits on the desk.",
         "exits": {"S": 38},
         "items": [],
     },
     40: {
-        "name": "AN OFFICE",
+        "name": "IN AN OFFICE.",
         "desc": "A small office. Knitting needles lie on the desk.",
         "exits": {"N": 38},
         "items": [],
     },
     41: {
-        "name": "A HALLWAY",
+        "name": "IN A HALLWAY.",
         "desc": "A hallway. To the north the fire roars.",
         "exits": {"N": 37, "S": 42, "W": 43},
         "items": [],
     },
     42: {
-        "name": "AN OFFICE",
+        "name": "IN AN OFFICE.",
         "desc": "A small office. A button is set into the wall.",
         "exits": {"N": 41},
         "items": [],
     },
     43: {
-        "name": "A HALLWAY",
+        "name": "IN A HALLWAY.",
         "desc": "A hallway. A locked door blocks the way east.",
         "exits": {"E": 41, "W": 38},
         "items": [],
     },
     44: {
-        "name": "A STAIRCASE",
+        "name": "IN A STAIRCASE.",
         "desc": "A staircase, going down.",
         "exits": {},
         "items": [],

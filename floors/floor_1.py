@@ -94,19 +94,19 @@ ITEM_ALIASES = {
 
 ROOMS = {
     63: {
-        "name": "A LOUNGE",
+        "name": "IN A LOUNGE.",
         "desc": "A lounge. An upright piano stands against the wall.",
         "exits": {"E": 64},
         "items": [],
     },
     64: {
-        "name": "A HALLWAY",
+        "name": "IN A HALLWAY.",
         "desc": "A hallway. A pit opens in the floor ahead.",
         "exits": {"W": 63},
         "items": [],
     },
     65: {
-        "name": "AN ENTRANCE HALL",
+        "name": "IN THE ENTRANCE HALL.",
         "desc": "The entrance hall. The front door is right there.",
         "exits": {},
         "items": [],

@@ -80,7 +80,7 @@ SPECIAL_ROOMS = {
 # --------------------------------------------------------------------
 ROOMS = {
     13: {
-        "name": "IN A HALLWAY",
+        "name": "IN A HALLWAY.",
         "desc": (
             "The lift doors have just shut behind you, leaving you on the "
             "eighth floor of a building you have no business being in. "
@@ -102,7 +102,7 @@ ROOMS = {
         "items": ["AQUARIUM"],
     },
     15: {
-        "name": "IN A CLOSET",
+        "name": "IN A CLOSET.",
         "desc": (
             "A janitor's closet, deep enough to be a room of its own. "
             "Mops, buckets, a shelf of dusty bottles. A coil of ROPE hangs "
@@ -112,7 +112,7 @@ ROOMS = {
         "items": ["ROPE"],
     },
     16: {
-        "name": "IN AN OFFICE",
+        "name": "IN AN OFFICE.",
         "desc": (
             "A small office. A DESK under a dead lamp, a swivel chair "
             "pushed back from it, and a SLEEPING PILL lying on the desk "
@@ -122,7 +122,7 @@ ROOMS = {
         "items": ["SLEEPING PILL"],
     },
     17: {
-        "name": "IN AN OFFICE",
+        "name": "IN AN OFFICE.",
         "desc": (
             "Another office, larger and much emptier. A DESK stands in the "
             "middle of the floor with nothing on it. In the far wall the "

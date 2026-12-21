@@ -14,7 +14,7 @@
   "src": 6,
   "room": {
    "37": [
-    "AN OFFICE",
+    "IN AN OFFICE.",
     "An office. Smoke rolls along the ceiling and the fire is raging in here.",
     {
      "S": 41
@@ -24,7 +24,7 @@
     ]
    ],
    "38": [
-    "A HALLWAY",
+    "IN A HALLWAY.",
     "A hallway, hot with smoke.",
     {
      "E": 43,
@@ -34,7 +34,7 @@
     []
    ],
    "39": [
-    "AN OFFICE",
+    "IN AN OFFICE.",
     "A small office. A ball of yarn sits on the desk.",
     {
      "S": 38
@@ -42,7 +42,7 @@
     []
    ],
    "40": [
-    "AN OFFICE",
+    "IN AN OFFICE.",
     "A small office. Knitting needles lie on the desk.",
     {
      "N": 38
@@ -50,7 +50,7 @@
     []
    ],
    "41": [
-    "A HALLWAY",
+    "IN A HALLWAY.",
     "A hallway. To the north the fire roars.",
     {
      "W": 43,
@@ -60,7 +60,7 @@
     []
    ],
    "42": [
-    "AN OFFICE",
+    "IN AN OFFICE.",
     "A small office. A button is set into the wall.",
     {
      "N": 41
@@ -68,7 +68,7 @@
     []
    ],
    "43": [
-    "A HALLWAY",
+    "IN A HALLWAY.",
     "A hallway. A locked door blocks the way east.",
     {
      "W": 38,
@@ -77,7 +77,7 @@
     []
    ],
    "44": [
-    "A STAIRCASE",
+    "IN A STAIRCASE.",
     "A staircase, going down.",
     {},
     []
@@ -113,7 +113,7 @@
   "src": 5,
   "room": {
    "45": [
-    "A HALLWAY",
+    "IN A HALLWAY.",
     "A hallway.",
     {
      "N": 46,
@@ -123,7 +123,7 @@
     []
    ],
    "46": [
-    "AN OFFICE",
+    "IN AN OFFICE.",
     "A small office. A button is set into the wall.",
     {
      "S": 45
@@ -131,7 +131,7 @@
     []
    ],
    "47": [
-    "A LIBRARY",
+    "IN A LIBRARY.",
     "A library. Books line the walls.",
     {
      "N": 45
@@ -139,7 +139,7 @@
     []
    ],
    "48": [
-    "A SWIM ROOM",
+    "IN THE SWIM ROOM.",
     "A swim room. An empty pool.",
     {
      "W": 45
@@ -147,7 +147,7 @@
     []
    ],
    "49": [
-    "A SWIM ROOM",
+    "IN THE SWIM ROOM.",
     "A swim room. The pool is full of water.",
     {
      "N": 50,
@@ -156,7 +156,7 @@
     []
    ],
    "50": [
-    "A LAUNDRY ROOM",
+    "IN A LAUNDRY ROOM.",
     "A laundry room, damp and echoing.",
     {
      "S": 49
@@ -164,7 +164,7 @@
     []
    ],
    "51": [
-    "A DINING ROOM",
+    "IN A DINING ROOM.",
     "A dining room. A window stands open to the night.",
     {
      "W": 49
@@ -197,7 +197,7 @@
   "src": 4,
   "room": {
    "52": [
-    "A HALLWAY",
+    "IN A HALLWAY.",
     "A hallway.",
     {
      "N": 53,
@@ -206,7 +206,7 @@
     []
    ],
    "53": [
-    "A RESTROOM",
+    "IN A RESTROOM.",
     "A restroom. The walls are covered in graffiti.",
     {
      "S": 52
@@ -214,7 +214,7 @@
     []
    ],
    "54": [
-    "A HALLWAY",
+    "IN A HALLWAY.",
     "A hallway.",
     {
      "W": 52,
@@ -223,7 +223,7 @@
     []
    ],
    "55": [
-    "A HALLWAY",
+    "IN A HALLWAY.",
     "A hallway. A steel door is set into the east wall.",
     {
      "W": 54,
@@ -232,7 +232,7 @@
     []
    ],
    "56": [
-    "A LABORATORY",
+    "IN A LABORATORY.",
     "A laboratory. Glass jars line the benches.",
     {
      "S": 55
@@ -240,7 +240,7 @@
     []
    ],
    "57": [
-    "A CHILD'S PLAYROOM",
+    "IN A CHILD'S PLAYROOM.",
     "A child's playroom. A slide stands in the corner.",
     {
      "N": 55
@@ -276,7 +276,7 @@
   "src": 3,
   "room": {
    "58": [
-    "AN OFFICE",
+    "IN AN OFFICE.",
     "An office. A water cooler stands in the corner.",
     {
      "W": 59
@@ -284,7 +284,7 @@
     []
    ],
    "59": [
-    "A LOUNGE",
+    "IN A LOUNGE.",
     "A lounge. A potted plant stands against the wall.",
     {
      "E": 58
@@ -292,7 +292,7 @@
     []
    ],
    "60": [
-    "A CRAWLWAY",
+    "IN A CRAWLWAY.",
     "A crawlway, low and close.",
     {
      "E": 61
@@ -300,7 +300,7 @@
     []
    ],
    "61": [
-    "A CRAWLWAY",
+    "IN A CRAWLWAY.",
     "A crawlway. A rope hangs down into the dark.",
     {
      "W": 60
@@ -308,7 +308,7 @@
     []
    ],
    "62": [
-    "A STAIRCASE",
+    "IN A STAIRCASE.",
     "A staircase, going down.",
     {},
     []
@@ -340,7 +340,7 @@
   "src": 2,
   "room": {
    "63": [
-    "A LOUNGE",
+    "IN A LOUNGE.",
     "A lounge. An upright piano stands against the wall.",
     {
      "E": 64
@@ -348,7 +348,7 @@
     []
    ],
    "64": [
-    "A HALLWAY",
+    "IN A HALLWAY.",
     "A hallway. A pit opens in the floor ahead.",
     {
      "W": 63
@@ -356,7 +356,7 @@
     []
    ],
    "65": [
-    "AN ENTRANCE HALL",
+    "IN THE ENTRANCE HALL.",
     "The entrance hall. The front door is right there.",
     {},
     []

@@ -78,7 +78,7 @@ CABINET_CONTENTS = ("FLASHLIGHT", "ELECTRIC TAPE")
 # --------------------------------------------------------------------
 ROOMS = {
     1: {
-        "name": "IN A HALLWAY",
+        "name": "IN A HALLWAY.",
         "desc": (
             "A bare corridor, office carpet gone tacky with age. Four "
             "doorways open off it and the ceiling is a low grey grid. "
@@ -88,7 +88,7 @@ ROOMS = {
         "items": [],
     },
     2: {
-        "name": "IN AN OFFICE",
+        "name": "IN AN OFFICE.",
         "desc": (
             "A small office. A DESK with a pad of paper on it, a CHAIR "
             "pushed back from the desk, and a stale smell of old coffee."
@@ -97,7 +97,7 @@ ROOMS = {
         "items": ["PAPER NOTE", "DESK", "CHAIR"],
     },
     3: {
-        "name": "IN A CLOSET",
+        "name": "IN A CLOSET.",
         "desc": (
             "A narrow janitor's closet. Coats hang from a rail, a shelf "
             "holds a bucket, and a LONG BROOM leans in the corner."
@@ -106,7 +106,7 @@ ROOMS = {
         "items": ["LONG BROOM"],
     },
     4: {
-        "name": "IN A HALLWAY",
+        "name": "IN A HALLWAY.",
         "desc": (
             "Another corridor, older than the first. The lights here are "
             "frozen on and buzz faintly. Doors lead north, east and south."
@@ -115,7 +115,7 @@ ROOMS = {
         "items": [],
     },
     5: {
-        "name": "IN AN OFFICE",
+        "name": "IN AN OFFICE.",
         "desc": (
             "An office with the lights off. A TV SET sits on a stand, its "
             "screen dark, and a CLOCK on the wall."
@@ -124,7 +124,7 @@ ROOMS = {
         "items": ["TV SET", "CLOCK"],
     },
     6: {
-        "name": "IN A RESTROOM",
+        "name": "IN A RESTROOM.",
         "desc": (
             "A restroom. Two stalls, a row of sinks, and something "
             "scratched into the tile: GRAFFITI ON WALL."
@@ -133,7 +133,7 @@ ROOMS = {
         "items": ["GRAFFITI ON WALL"],
     },
     7: {
-        "name": "IN AN OFFICE",
+        "name": "IN AN OFFICE.",
         "desc": (
             "An office whose OPEN WINDOW has been forced. Cold night air "
             "comes through it, and just outside, on a narrow ledge, a key "
@@ -147,7 +147,7 @@ ROOMS = {
         ),
     },
     8: {
-        "name": "IN A HALLWAY",
+        "name": "IN A HALLWAY.",
         "desc": (
             "A service hallway ending in a dead end of damp concrete. "
             "One way leads back west, one north, one south."
@@ -156,7 +156,7 @@ ROOMS = {
         "items": [],
     },
     9: {
-        "name": "IN AN ELEVATOR",
+        "name": "IN AN ELEVATOR.",
         "desc": (
             "The elevator car, dead and dark. A DOWN BUTTON is set into "
             "the wall panel, and there is a TRAP DOOR IN CEILING above "
@@ -166,7 +166,7 @@ ROOMS = {
         "items": ["TRAP DOOR IN CEILING", "DOWN BUTTON"],
     },
     10: {
-        "name": "IN A MAINTENANCE ROOM",
+        "name": "IN A MAINTENANCE ROOM.",
         "desc": (
             "A maintenance room of shelves, pipe and paint cans. A CABINET "
             "is bolted to the wall, its door shut tight."
@@ -175,7 +175,7 @@ ROOMS = {
         "items": ["CABINET", "FLASHLIGHT", "ELECTRIC TAPE"],
     },
     11: {
-        "name": "IN A CRAWLSPACE ON TOP OF THE ELEVATOR",
+        "name": "IN A CRAWLSPACE ON TOP OF THE ELEVATOR.",
         "desc": (
             "A crawlspace on top of the elevator car. Dust, dead cabling "
             "and the ends of two WIRES sticking out of a junction box, "

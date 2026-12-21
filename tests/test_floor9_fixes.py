@@ -127,12 +127,12 @@ def test_no_room_12():
 
 def test_room_1_is_a_hallway_not_the_elevator():
     """Room 1 is a HALLWAY; the elevator is room 9."""
-    assert ROOMS[1]["name"] == "IN A HALLWAY", \
-        f"Room 1 must be 'IN A HALLWAY', got {ROOMS[1]['name']!r}"
+    assert ROOMS[1]["name"] == "IN A HALLWAY.", \
+        f"Room 1 must be 'IN A HALLWAY.', got {ROOMS[1]['name']!r}"
     assert "ELEVATOR" not in ROOMS[1]["name"].upper(), \
         "Room 1 must not be the elevator"
-    assert ROOMS[9]["name"] == "IN AN ELEVATOR", \
-        f"Room 9 must be 'IN AN ELEVATOR', got {ROOMS[9]['name']!r}"
+    assert ROOMS[9]["name"] == "IN AN ELEVATOR.", \
+        f"Room 9 must be 'IN AN ELEVATOR.', got {ROOMS[9]['name']!r}"
     print("✅ room 1 is a hallway, room 9 is the elevator")
 
 

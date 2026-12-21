@@ -119,7 +119,7 @@ VERB_LINK_PAIRS = {(33, 34), (34, 33), (35, 36), (36, 35)}
 # ---------------------------------------------------------------------
 ROOMS = {
     26: {
-        "name": "IN A HALLWAY",
+        "name": "IN A HALLWAY.",
         "desc": (
             "A long hallway crosses this wing of the building, its walls "
             "painted the same tired green from end to end. Doorways open "
@@ -130,7 +130,7 @@ ROOMS = {
         "items": [],
     },
     27: {
-        "name": "IN AN OFFICE",
+        "name": "IN AN OFFICE.",
         "desc": (
             "A small office with a bare desk pushed against the wall. "
             "The north door leads to a closet; the way back south leads "
@@ -140,7 +140,7 @@ ROOMS = {
         "items": [],
     },
     28: {
-        "name": "IN A CLOSET",
+        "name": "IN A CLOSET.",
         "desc": (
             "A closet barely wider than your shoulders. A tank of helium "
             "gas is wedged in the corner, hissing faintly."
@@ -149,7 +149,7 @@ ROOMS = {
         "items": ["TANK OF HELIUM GAS"],
     },
     29: {
-        "name": "IN A GAME ROOM",
+        "name": "IN A GAME ROOM.",
         "desc": (
             "A game room: a ping-pong table with a warped net, a dart "
             "board, chairs stacked against the wall. A large deflated "
@@ -159,7 +159,7 @@ ROOMS = {
         "items": ["LARGE DEFLATED BALLOON"],
     },
     30: {
-        "name": "IN AN OFFICE",
+        "name": "IN AN OFFICE.",
         "desc": (
             "Another office, larger than the last. A locked door is set "
             "into the far wall, and a gun sits on the desk, close enough "
@@ -169,7 +169,7 @@ ROOMS = {
         "items": ["GUN", "LOCKED DOOR"],
     },
     31: {
-        "name": "IN A HALLWAY",
+        "name": "IN A HALLWAY.",
         "desc": (
             "The hallway turns here. It runs east toward the offices you "
             "came from, north toward a storeroom, and west toward a "
@@ -179,7 +179,7 @@ ROOMS = {
         "items": [],
     },
     32: {
-        "name": "IN A STORE ROOM",
+        "name": "IN A STORE ROOM.",
         "desc": (
             "A storeroom of shelves and filing cabinets. A sign on the "
             "wall reads: STRING COSTS $1.00. Beside it stands a vending "
@@ -189,7 +189,7 @@ ROOMS = {
         "items": ["SIGN ON WALL", "STRING VENDING MACHINE"],
     },
     33: {
-        "name": "IN AN OFFICE",
+        "name": "IN AN OFFICE.",
         "desc": (
             "The last office on this floor, with an open window giving "
             "onto a narrow ledge outside. The ledge runs away to the "
@@ -199,7 +199,7 @@ ROOMS = {
         "items": ["OPEN WINDOW"],
     },
     34: {
-        "name": "ON A LARGE LEDGE BY WINDOW",
+        "name": "ON A LARGE LEDGE BY WINDOW.",
         "desc": (
             "You are outside on a wide ledge, with the wall of the "
             "building at your back and the night air in your face. "
@@ -210,7 +210,7 @@ ROOMS = {
         "items": [],
     },
     35: {
-        "name": "IN THE VAULT",
+        "name": "IN THE VAULT.",
         "desc": (
             "A vault, small and square, its door standing open. A single "
             "desk sits inside it, with a fat roll of money on top."
@@ -219,7 +219,7 @@ ROOMS = {
         "items": ["DOLLAR"],
     },
     36: {
-        "name": "ON A LARGE LEDGE BY WINDOW",
+        "name": "ON A LARGE LEDGE BY WINDOW.",
         "desc": (
             "The far end of the ledge, above a window. From here you "
             "could go back east along the ledge, or down through the "
@@ -858,7 +858,7 @@ class Floor6Engine:
         if "DOOR" in noun:
             if loc == 30:
                 return "THE DOOR'S LOCKED"
-            return "There's no door here."
+            return f'THERE\'S NO "{noun}" HERE.'
         if "WINDOW" in noun:
             if loc == 33:
                 return "The window is already open."
