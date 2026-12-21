@@ -471,14 +471,35 @@ class Floor1Engine:
         self.flags["hooked"] = True
         return ("HOOK ON ROPE CATCHES HOOK NEAR ENTRANCE AND STRETCHES TIGHT"), False
 
+    def _tightrope_death(self):
+        """Printed 607 else-branch: PRINT ... :GOTO7200, then 7300."""
+        from floors.traps import DEATH_7200, DEATH_7300
+        for attr, val in (("alive", False), ("game_over", True)):
+            try:
+                setattr(self.state, attr, val)
+            except Exception:
+                pass
+        return ("YOU DON'T KNOW HOW TO WALK A TIGHTROPE\n"
+                + DEATH_7200 + "\n" + DEATH_7300), False
+
     def _v_climb(self, noun, loc):
-        if "ROPE" in noun:
-            if not self.flags.get("hooked"):
-                # printed 607 (pixel-read), verbatim:
-                return "YOU DON'T KNOW HOW TO WALK A TIGHTROPE", False
+        # printed 607 (pixel-read), verbatim:
+        #   IF E$="OPE" IF A=65 THEN A=64:GOTO300
+        #   ELSE IF RS=2 IF A=64 IF BR=1 THEN A=65:GOTO300
+        #   ELSE PRINT"YOU DON'T KNOW HOW TO WALK A TIGHTROPE":GOTO7200
+        # Climbing back from 65 to 64 is unconditional; crossing from 64
+        # to 65 needs RS=2 (hooked) AND BR=1 (book read).  Any other
+        # crossing attempt jumps to 7200 and kills the player.
+        if noun.strip()[-3:] != "OPE":
+            return self._orig__v_climb(noun, loc)
+        if loc == 65:
+            self.state.location = 64
+            return self._look(), False
+        if (loc == 64 and self.flags.get("hooked")
+                and self.flags.get("know_rope")):
             self.state.location = 65
             return self._look(), False
-        return self._orig__v_climb(noun, loc)
+        return self._tightrope_death()
 
     def _v_go(self, noun, loc):
         if "ROPE" in noun:
