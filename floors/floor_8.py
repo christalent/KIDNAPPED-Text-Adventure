@@ -23,7 +23,7 @@ that the old rooms are not in the game at all.  They are gone now.
 CORRECTED GEOGRAPHY (global room numbers 13-17)
 ------------------------------------------------
     13  IN A HALLWAY          W->14  S->16
-    14  IN A VISITORS LOUNGE  W->15  E->13      AQUARIUM
+    14  IN A VISITOR'S LOUNGE.  W->15  E->13      AQUARIUM
     15  IN A CLOSET           E->14               ROPE
     16  IN AN OFFICE          N->13  E->17       SLEEPING PILL
     17  IN AN OFFICE          W->16               OPEN WINDOW, DESK
@@ -91,7 +91,7 @@ ROOMS = {
         "items": [],
     },
     14: {
-        "name": "IN A VISITORS LOUNGE",
+        "name": "IN A VISITOR'S LOUNGE.",
         "desc": (
             "A visitors' lounge: a rank of mouldy armchairs, a low table "
             "with a dead potted plant, and along the wall a big AQUARIUM "

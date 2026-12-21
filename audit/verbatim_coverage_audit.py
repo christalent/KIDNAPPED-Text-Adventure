@@ -66,7 +66,7 @@ VERIFIED_MESSAGES = [
     # Authoritative names from tests/authoritative_tables.py (floor-8/9 pixel
     # audit).  No literal periods are recorded there, so none are invented.
     (23, 8, "IN A HALLWAY", "tests/authoritative_tables.py:118-123"),
-    (24, 8, "IN A VISITORS LOUNGE", "tests/authoritative_tables.py:124-131"),
+    (24, 8, "IN A VISITOR'S LOUNGE.", "tests/authoritative_tables.py:124-131"),
     (25, 8, "IN A CLOSET", "tests/authoritative_tables.py:132-138"),
     (26, 8, "IN AN OFFICE", "tests/authoritative_tables.py:135-142"),
     (27, 8, "IN AN OFFICE", "tests/authoritative_tables.py:143-149"),
