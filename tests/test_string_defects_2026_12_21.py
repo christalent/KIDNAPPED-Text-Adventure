@@ -177,11 +177,13 @@ def test_floors_6_7_9_room_names_have_period():
 
 
 def test_floor_8_names_keep_prefix_and_period():
-    # Room 14 is source line 24, whose exact apostrophe/period is not
-    # pixel-resolved in audit material; leave it as recorded.
+    # Room 14 is source line 24. Native-raster glyph measurement
+    # (audit/GLYPH_LINES_24_710_2026-12-21.md) settles it as
+    # IN A VISITOR'S LOUNGE. (apostrophe raised to cap height; period
+    # flush to the baseline).
     expected = {
         13: "IN A HALLWAY.",
-        14: "IN A VISITORS LOUNGE",
+        14: "IN A VISITOR'S LOUNGE.",
         15: "IN A CLOSET.",
         16: "IN AN OFFICE.",
         17: "IN AN OFFICE.",

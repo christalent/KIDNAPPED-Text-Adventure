@@ -122,7 +122,7 @@ FLOOR8_ROOMS = {
         "items": [],
     },
     14: {
-        "name": "IN A VISITORS LOUNGE",
+        "name": "IN A VISITOR'S LOUNGE.",
         "exits": {"W": 15, "E": 13},
         "items": ["AQUARIUM"],
     },

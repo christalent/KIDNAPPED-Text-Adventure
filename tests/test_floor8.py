@@ -5,7 +5,7 @@ The floor 8 table below is the pixel-derived one from
 FLOOR9_AUDIT_2026-11-03.md - the ground truth for this floor:
 
     13  IN A HALLWAY          W->14  S->16
-    14  IN A VISITORS LOUNGE  W->15  E->13      AQUARIUM
+    14  IN A VISITOR'S LOUNGE.  W->15  E->13      AQUARIUM
     15  IN A CLOSET           E->14               ROPE
     16  IN AN OFFICE          N->13  E->17       SLEEPING PILL
     17  IN AN OFFICE          W->16               OPEN WINDOW, DESK
@@ -47,7 +47,7 @@ EXPECTED = {
         "items": [],
     },
     14: {
-        "name": "IN A VISITORS LOUNGE",
+        "name": "IN A VISITOR'S LOUNGE.",
         "exits": {"W": 15, "E": 13},
         "items": ["AQUARIUM"],
     },
