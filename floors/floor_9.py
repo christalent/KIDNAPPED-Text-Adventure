@@ -847,6 +847,8 @@ class Floor9Engine:
             # player sees "TAPED WIRES" rather than live wires.
             self._rename_room_item(11, "ENDS OF 2 'LIVE' WIRES",
                                    self.TAPED_WIRES_ITEM)
+            if not getattr(self.state, "extras", False):
+                return "OK!"  # printed 830 -> GOTO4900
             return ("You carefully wrap the electrical tape around the two "
                     "severed wires. The sparking stops. The elevator hums "
                     "to life - FIXED!")
@@ -856,6 +858,15 @@ class Floor9Engine:
             if loc == 10:
                 return self._open_cabinet()
             return "Nothing here needs that key."
+
+        if not getattr(self.state, "extras", False):
+            # Faithful: only LIGHT FLASHLIGHT (printed 850) reaches here.
+            # 850: IF A<13 IF E$="GHT" IF I(56)=1 ...DK=1:GOTO4900.
+            # A failed test falls through to printed 1000.
+            if norm == "FLASHLIGHT" and "FLASHLIGHT" in inv:
+                self.state.flashlight_on = True
+                return "OK!"
+            return "YOU CAN'T DO THAT NOW."
 
         # FLASHLIGHT toggle
         if norm == "FLASHLIGHT":

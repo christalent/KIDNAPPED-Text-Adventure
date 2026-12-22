@@ -164,6 +164,10 @@ PORT_SYNONYMS = (
     "PLACE", "VIEW", "DESCEND", "DISCARD", "FIX", "REPAIR", "BLOW", "FILL",
     "FIRE",
 )
+# Port-only verbs and prose are playability extras, OFF by default so the
+# game plays as the 1980 listing does.  Enable with --fixed.
+PLAYABILITY_EXTRAS = False
+
 KNOWN_SOURCE_VERBS = frozenset(
     SOURCE_VERB_TABLE + SOURCE_DIRECTIONS + SOURCE_SPECIALS + PORT_SYNONYMS)
 
@@ -384,6 +388,15 @@ class GameRunner:
         if getattr(self.state, "game_over", False):
             return ("You're dead. The game is over.", False, False)
 
+        extras = getattr(self, "extras", PLAYABILITY_EXTRAS)
+        self.state.extras = extras
+        _w = ((verb or "").strip().upper().split() or [""])[0]
+        if not extras and _w in PORT_SYNONYMS:
+            # Port-only verb: the source has no table entry -> printed 400.
+            return (unknown_verb_message((verb or "").strip().upper(),
+                                         (noun or "").strip().upper()),
+                    False, False)
+
         self.last_transition_note = ""
         if hasattr(self.engine, "last_transition_note"):
             self.engine.last_transition_note = ""
@@ -509,6 +522,9 @@ def main():
     parser = argparse.ArgumentParser(description="KIDNAPPED! text adventure")
     parser.add_argument("--floor", type=int, default=9,
                         help="Starting floor (1-9, default: 9)")
+    parser.add_argument("--fixed", action="store_true",
+                        help="Playability extras: port-only verbs (USE, "
+                             "EXAMINE, UNLOCK...) and descriptive messages")
     args = parser.parse_args()
 
     print("=" * 60)
@@ -524,6 +540,7 @@ def main():
 
     try:
         runner = GameRunner(floor=args.floor)
+        runner.extras = args.fixed
     except RuntimeError as exc:
         print(f"FATAL: {exc}")
         return
