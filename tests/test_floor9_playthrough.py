@@ -179,8 +179,8 @@ def test_solve_floor_9():
         f"PRESS BUTTON must fail before the repair, got transition={transition!r}"
     assert not engine.elevator_fixed, \
         "elevator must not be fixed before the wires are taped"
-    # Source printed 700: ELSE PRINT"THE ELEVATOR ISN'T WORKING!"
-    assert msg == "THE ELEVATOR ISN'T WORKING!", \
+    # Printed 700 has no ELSE (PDF 2026-12-22): falls through to 730.
+    assert msg == "NOTHING HAPPENS", \
            f"PRESS BUTTON gave the wrong dead-elevator message: {msg!r}"
 
     # --- climb to the crawlspace -------------------------------------

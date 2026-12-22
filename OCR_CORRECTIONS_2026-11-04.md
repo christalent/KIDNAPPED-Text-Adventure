@@ -72,3 +72,10 @@ The same repair is required in the DATA rows, where it changes e.g.
 - Correct (original PDF): `618 IF A=9 IF E$="OOR" OR E$="AIR" IF I(3)=A THEN PRINT"YOU STEP ON THE CHAIR AND JUST MANAGE TO REACH THE TRAP DOOR":A=11:GOTO5000 ELSE PRINT"YOU CAN'T REACH IT":GOTO5000`
 - The printed line wraps mid-word: the 'C' of CHAIR is the last character of one row and 'HAIR' starts the next, so OCR and the clipped crop read 'HAIR'. Verified as CHAIR against the original PDF (Chris, 2026-12-22).
 - `KIDNAPPED_OCR.txt` is left as the raw OCR text layer (locator only).
+
+## Floor 9 PDF reads (2026-12-22)
+
+- **220:** `TM=-2` confirmed (TM starts at -2, not 0).
+- **461:** remainder read: `...ELSE IF E$="APE" AND CT=0 THEN J=57:A$(J)="ELECTRIC TAPE":H$(J)=A$(J):A(J)=10:CT=1` (no GOTO after CT=1).
+- **700:** no ELSE after `GOTO8000`. EF=0 falls through to 730 `NOTHING HAPPENS`. The port's old "THE ELEVATOR ISN'T WORKING!" was invented and is removed.
+- **830:** `IF TM<23` confirmed (not `M<23`).

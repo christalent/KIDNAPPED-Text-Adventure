@@ -306,9 +306,10 @@
     "text": "696 IFE$=\"OOK\"IFI(38)=1ORI(52)=1THENR=1:GOTO4900"
   },
   "700": {
-    "confidence": "high",
+    "confidence": "high (PDF read 2026-12-22)",
     "crop": "work/crops15/p3r_680_730/p3R_y0040_00.png",
-    "text": "IF D(B)<>6 THEN 830 ELSE IF E$<>\"TON\" THEN 1000 ELSE IF A=9 IF EF=1 THEN PRINT\"ELEVATOR GOES DOWN!\":A=13:GOTO8000"
+    "text": "IF D(B)<>6 THEN 830 ELSE IF E$<>\"TON\" THEN 1000 ELSE IF A=9 IF EF=1 THEN PRINT\"ELEVATOR GOES DOWN!\":A=13:GOTO8000",
+    "note": "No ELSE after GOTO8000 (PDF 2026-12-22). EF=0 at A=9 falls through 710/720 to 730 PRINT\"NOTHING HAPPENS\". \"THE ELEVATOR ISN'T WORKING!\" is not in the source."
   },
   "710": {
     "confidence": "medium-high (8x native raster, rows 8-10; quote placement unresolved)",
@@ -343,9 +344,10 @@
     "text": "GOTO730"
   },
   "830": {
-    "confidence": "high",
+    "confidence": "high (PDF read 2026-12-22)",
     "crop": "work/crops15/p3r_830_845/p3R_y0330_00.png",
-    "text": "IF D(B)<>9 THEN 850 ELSE IF A=11 IF E$=\"RES\" IF M<23 THEN PRINT\"YOU'RE ELECTROCUTED!\":GOTO7200 ELSE IF I(57)=1 THEN EF=1:A$(12)=\"TAPED WIRES\":H$(12)=A$(12):GOTO4900 ELSE PRINT\"WIRES FALL APART AGAIN\":GOTO5000"
+    "text": "IF D(B)<>9 THEN 850 ELSE IF A=11 IF E$=\"RES\" IF TM<23 THEN PRINT\"YOU'RE ELECTROCUTED!\":GOTO7200 ELSE IF I(57)=1 THEN EF=1:A$(12)=\"TAPED WIRES\":H$(12)=A$(12):GOTO4900 ELSE PRINT\"WIRES FALL APART AGAIN\":GOTO5000",
+    "note": "IF TM<23 confirmed from the PDF 2026-12-22 (earlier \"M<23\" was a transcription typo)."
   },
   "835": {
     "confidence": "high",
@@ -571,8 +573,15 @@
     }
   ],
   "461": {
-    "confidence": "high (8x native raster)",
-    "crop": "open/lines2/L461_r24.png + L461_r25.png + L461_r26.png",
-    "text": "461 IF$=\"GHT\"ORE$=\"APE\"IFA=10IFC1=0THENPRINT\"CABINET IS LOCKED\" / <GOTO0G0ELSEIFE$=\"GHT\"ANDCF=0THENJ=56:A$(J)=\"FLASHLIGHT\":H$(J)= / A$(J):A(J)=10:CF=1ELSEIF$=\"APE\"ANDCT=0THENJ=57:A$(J)=\"ELECTRIC [crop edge - remainder unresolved]"
+    "confidence": "high (PDF read 2026-12-22)",
+    "crop": "open/lines2/L461_r24.png + L461_r25.png + L461_r26.png + original PDF",
+    "text": "IF E$=\"GHT\" OR E$=\"APE\" IF A=10 IF C1=0 THEN PRINT\"CABINET IS LOCKED\":GOTO5000 ELSE IF E$=\"GHT\" AND CF=0 THEN J=56:A$(J)=\"FLASHLIGHT\":H$(J)=A$(J):A(J)=10:CF=1 ELSE IF E$=\"APE\" AND CT=0 THEN J=57:A$(J)=\"ELECTRIC TAPE\":H$(J)=A$(J):A(J)=10:CT=1",
+    "note": "Remainder after \"ELECTRIC\" read from the original PDF 2026-12-22. No GOTO after CT=1: falls through to the normal GET handling."
+  },
+  "220": {
+    "confidence": "high (PDF read 2026-12-22) for TM=-2; remainder of line not re-read",
+    "crop": "original PDF",
+    "text": "A=1:G=1:FL=9:TM=-2:J$=\"IN A HALLWAY.\":N$=\"IN AN OFFICE.\"...",
+    "note": "TM is initialised to -2 here."
   }
 }

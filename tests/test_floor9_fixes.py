@@ -247,8 +247,8 @@ def test_button_only_works_after_the_repair():
     state, engine = fresh_engine(location=9)
     result, transition = engine.handle_command("PRESS", "BUTTON")
     assert not transition, "PRESS BUTTON must not transition a dead elevator"
-    # Source printed 700: ELSE PRINT"THE ELEVATOR ISN'T WORKING!"
-    assert result == "THE ELEVATOR ISN'T WORKING!", \
+    # Printed 700 has no ELSE (PDF 2026-12-22): falls through to 730.
+    assert result == "NOTHING HAPPENS", \
         f"Expected the source's dead-elevator message, got: {result}"
     print("✅ PRESS BUTTON refused before the repair")
 

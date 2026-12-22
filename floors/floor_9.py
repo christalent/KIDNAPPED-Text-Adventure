@@ -226,10 +226,9 @@ class Floor9Engine:
     #      the corpus entry n=830 transcribes it as "IF M<23", which drops
     #      the leading T. See FLOOR9_CLOCK_SOURCE_TRUTH_2026-12-06.md).
     #
-    # TM is never explicitly initialised anywhere in the listing (a
-    # full-raster OCR sweep for "TM=" finds exactly one hit, line 1050),
-    # so BASIC starts it at 0. TM therefore counts half-hours elapsed
-    # since the game begins, and TI = INT(TM/2) is the hour of day.
+    # TM starts at -2: printed 220 (PDF-verified 2026-12-22) is
+    #   220 A=1:G=1:FL=9:TM=-2:J$="IN A HALLWAY.":N$="IN AN OFFICE."...
+    # TI = INT(TM/2) is the hour of day.
     #
     # This is what makes both published solutions work:
     #   Francis  - 21st command is TAPE WIRES, preceded by one WAIT:
@@ -651,7 +650,7 @@ class Floor9Engine:
         Source printed 700:
             IF D(B)<>6 THEN 830 ELSE IF E$<>"TON" THEN 1000 ELSE
               IF A=9 IF EF=1 THEN PRINT"ELEVATOR GOES DOWN!":A=13:GOTO8000
-              ELSE PRINT"THE ELEVATOR ISN'T WORKING!":GOTO390
+        (No ELSE - PDF 2026-12-22.  EF=0 falls through to 730 NOTHING HAPPENS.)
         EF=1 is the "elevator fixed" flag, set by the taping in room 11.
         """
         self.last_transition_note = "ELEVATOR GOES DOWN!"  # printed 700
@@ -1004,21 +1003,22 @@ class Floor9Engine:
     # PUSH
     # ------------------------------------------------------------------
     def _push(self, noun):
+        # Source printed 700 (PDF-verified 2026-12-22):
+        #   IF D(B)<>6 THEN 830 ELSE IF E$<>"TON" THEN 1000 ELSE
+        #   IF A=9 IF EF=1 THEN PRINT"ELEVATOR GOES DOWN!":A=13:GOTO8000
+        # There is NO ELSE after GOTO8000.  A failed A=9/EF=1 test falls
+        # through 710 (A=42 sprinkler) and 720 (A=46 click) - neither can
+        # fire on floor 9 - to 730: PRINT"NOTHING HAPPENS":GOTO5000.
         loc = self.state.location
-        t = self._NOUN_ALIASES.get(noun, noun)
-        if t == "DOWN BUTTON":
-            if loc != 9:
-                return "There's no button to push here.", False
-            if self.elevator_fixed:
-                # Source printed 700: PRINT"ELEVATOR GOES DOWN!":A=13:GOTO8000
-                # The source prints this BEFORE the GOTO8000 descent, so
-                # the message is part of the transition and must not be
-                # swallowed by the "TRANSITION:" marker convention.
-                return self._descend_to_floor_8()
-            # Source printed 700: ELSE PRINT"THE ELEVATOR ISN'T WORKING!"
-            return "THE ELEVATOR ISN'T WORKING!", False
-        # Source n=730: PRINT"NOTHING HAPPENS"
-        return "NOTHING HAPPENS", False
+        n = (noun or "").upper().strip()
+        if n[-3:] != "TON":
+            return "YOU CAN'T DO THAT NOW.", False  # printed 1000
+        if loc == 9 and self.elevator_fixed:
+            # The source prints this BEFORE the GOTO8000 descent, so the
+            # message is part of the transition and must not be swallowed
+            # by the "TRANSITION:" marker convention.
+            return self._descend_to_floor_8()
+        return "NOTHING HAPPENS", False  # printed 730
 
     # ------------------------------------------------------------------
     # Bidirectional exit verification (static - used by tests)
