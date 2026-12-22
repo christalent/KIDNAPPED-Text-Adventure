@@ -114,18 +114,18 @@ Corrected source DATA rows and the OCR-vs-pixels evidence:
 
 ```
 
-## Floor Themes & Difficulty
-| Floor | Theme | Key Puzzles | Difficulty |
-|-------|-------|-------------|------------|
-| 9 | Roof | Midnight blackout, elevator repair | Moderate |
-| 8 | Aquarium | Piranhas, balloon, gun | Moderate |
-| 7 | Bank Vault | Burglar, dollar, vault | **HARDEST** |
-| 6 | Office | Knitting, office girls | Moderate |
-| 5 | Mary Poppins | Absurdist, umbrella | Moderate |
-| 4 | Jekyll/Hyde | Transformation, potion | Moderate |
-| 3 | Greenhouse | Plants, flute | Moderate |
-| 2 | Quicksand | Piano, rope | Hard |
-| 1 | Ground | Escape! | Easy |
+## Floor Themes
+| Floor | Theme | Key Puzzles |
+|-------|-------|-------------|
+| 9 | The Elevator and the Power Cut | Midnight blackout, elevator repair |
+| 8 | The Aquarium | Sleeping pill, piranha, doberman, rope |
+| 7 | The Tool Crib and the Narrow Stairway | Key making machine, broken stair |
+| 6 | The Ledges and the Vault | Gun, dollar, string, helium balloon |
+| 5 | The Fire and the Knitting | Sprinkler, knitted suit, locked door |
+| 4 | The Pool and the Umbrella | Filling the pool, swimming, umbrella |
+| 3 | The Laboratory (Mr. Hyde) | Fluid, steel door, antidote, slide |
+| 2 | The Plant and the Flute | Watering the plant, rope from the flute |
+| 1 | Ground Floor — ESCAPE! | Piano key, tightrope, front door |
 
 ## Test Suite
 Always run `python3 tests/test_navigation.py` to verify bidirectional exits.

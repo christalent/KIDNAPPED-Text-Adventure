@@ -111,6 +111,14 @@ VERB_ALIASES = {
     "PUT": "DROP",
     # code 3 group
     "ENTER": "GO",
+    # GET / TAKE are the same action; floors 1-5 only dispatch on GET.
+    "TAKE": "GET",
+}
+
+# Full direction words -> the letters every floor engine understands.
+DIRECTION_WORDS = {
+    "NORTH": "N", "SOUTH": "S", "EAST": "E",
+    "WEST": "W", "UP": "U", "DOWN": "D",
 }
 
 
@@ -209,14 +217,14 @@ def load_floor_engine(floor_num):
 def get_floor_name(floor_num):
     """Return the theme name for a floor number."""
     themes = {
-        9: "The Roof",
+        9: "The Elevator and the Power Cut",
         8: "The Aquarium",
-        7: "The Bank Vault",
-        6: "The Office",
-        5: "Weird (Mary Poppins)",
-        4: "Jekyll/Hyde Lab",
-        3: "The Greenhouse",
-        2: "The Quicksand",
+        7: "The Tool Crib and the Narrow Stairway",
+        6: "The Ledges and the Vault",
+        5: "The Fire and the Knitting",
+        4: "The Pool and the Umbrella",
+        3: "The Laboratory (Mr. Hyde)",
+        2: "The Plant and the Flute",
         1: "Ground Floor — ESCAPE!",
     }
     return themes.get(floor_num, f"Floor {floor_num}")
@@ -383,6 +391,11 @@ class GameRunner:
         _raw_verb = (verb or "").upper().strip()
         _raw_noun = (noun or "").upper().strip()
         verb = apply_verb_alias(_raw_verb)
+        # Full direction words (NORTH, GO NORTH) -> the letters engines know.
+        if verb in DIRECTION_WORDS and not _raw_noun:
+            verb, noun = "GO", DIRECTION_WORDS[verb]
+        elif verb == "GO" and _raw_noun in DIRECTION_WORDS:
+            noun = DIRECTION_WORDS[_raw_noun]
         _res = self.engine.handle_command(verb, noun)
         if _res is None:
             result, transition = "YOU CAN'T DO THAT NOW.", False
@@ -456,6 +469,11 @@ class GameRunner:
         # steel door in room 55 needs Hyde's strength (printed 616/620),
         # so the player is necessarily Hyde on the way to the slide and
         # must drink the antidote first or die here.
+        #
+        # The leaving floor's own line ("ELEVATOR GOES DOWN!") is printed
+        # before GOTO8000, so it comes first either way.
+        note = getattr(self.engine, "last_transition_note", "")
+        note = note + "\n" if note else ""
         if getattr(self.state, "hyde", False):
             from floors.traps import DEATH_7200, DEATH_7300
             self.state.alive = False
@@ -470,6 +488,7 @@ class GameRunner:
             self.last_transition_note = _note
             return ("\n".join(_parts), False, False)
 
+        self.descent_text = self.DESCENT_MESSAGE
         self._drop_carried_on_descent()
 
         engine_class = load_floor_engine(next_floor)
@@ -561,7 +580,7 @@ def main():
             # Route INV through the engine so it charges a tick like
             # every other command.  The engine already handles INV.
             # The source charges TM for every input (printed 390).
-            result, _ = runner.send("INV", "")
+            result, _, _ = runner.send("INV", "")
             print(result)
             continue
 
@@ -587,6 +606,7 @@ def main():
                 state.game_over = True
                 break
 
+            print(runner.descent_text)
             _word = "Descending to" if state.floor < prev_floor else "Ascending to"
             print(f"\n=== {_word} Floor {state.floor}... ===\n")
             print(f"\n=== Floor {state.floor}: {get_floor_name(state.floor)} ===\n")

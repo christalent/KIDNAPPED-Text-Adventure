@@ -62,7 +62,7 @@ WALKTHROUGH REPLAY
     the magazine.  See audit/FLOORS_1_5_SOURCE_HANDLERS.md.
 """
 
-from floors.traps import fatal_noun
+from floors.traps import fatal_noun, DEATH_7200, DEATH_7300
 from floors.carry import carry_full, CARRY_FULL_MESSAGE
 
 FLOOR_NUMBER = 1
