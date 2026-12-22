@@ -453,6 +453,9 @@ class Floor2Engine:
             self.state.location = 62
             return self._look(), False
         if "STAIR" in noun:
+            # printed 612 only fires in the staircase itself (A=62).
+            if not self._here("STAIRS"):
+                return "There are no stairs here.", False
             # The stairs down are a climb as well as a walk (GO STAIRS
             # is handled in _v_go); keep both verbs consistent.
             return ("TRANSITION:floor_1:63", True)
@@ -472,5 +475,5 @@ class Floor2Engine:
         if "ROPE" in noun:
             return self._v_climb(noun, loc)
         if "STAIR" in noun:
-            return ("TRANSITION:floor_1:63", True)
+            return self._v_climb(noun, loc)
         return self._orig__v_go(noun, loc)

@@ -508,7 +508,12 @@ class Floor6Engine:
             if not in_vault:
                 return None
             if getattr(self.state, "pm_scared", False):
-                # 1516: the money is gone once he is scared.
+                # Already paid out.  The dollar can still be lying here if
+                # the player dropped it, and must then be recoverable:
+                # it is the only one, and floor 6 needs it.
+                if (e in ("LAR", "NEY")
+                        and "DOLLAR" in self._room_items.get(35, [])):
+                    return (self._do_get("DOLLAR", 35), False)
                 return ("The money is gone.", False)
             if not has_gun:
                 # GOTO7300
@@ -517,6 +522,8 @@ class Floor6Engine:
                     False)
             # A$(56)="DOLLAR":H$(56)=A$(56):A(56)=35:PM=1:E$="LAR"
             setattr(self.state, "pm_scared", True)
+            if "DOLLAR" in self._room_items.get(35, []):
+                self._room_items[35].remove("DOLLAR")
             if "DOLLAR" not in inv:
                 add = getattr(self.state, "add_item", None)
                 if callable(add):
@@ -943,10 +950,6 @@ if _orig_get_room is not None:
                 data["desc"] = (VAULT_DESC_SCARED
                                 if getattr(self.state, "pm_scared", False)
                                 else VAULT_DESC_COUNTING)
-                items = list(data.get("items") or [])
-                if getattr(self.state, "pm_scared", False):
-                    items = [i for i in items if i != "DOLLAR"]
-                data["items"] = items
         except Exception:
             pass
         return data

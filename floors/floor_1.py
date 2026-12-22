@@ -62,7 +62,7 @@ WALKTHROUGH REPLAY
     the magazine.  See audit/FLOORS_1_5_SOURCE_HANDLERS.md.
 """
 
-from floors.traps import fatal_noun
+from floors.traps import fatal_noun, DEATH_7200, DEATH_7300
 from floors.carry import carry_full, CARRY_FULL_MESSAGE
 
 FLOOR_NUMBER = 1
@@ -468,9 +468,22 @@ class Floor1Engine:
 
     def _v_climb(self, noun, loc):
         if "ROPE" in noun:
-            if not self.flags.get("hooked"):
-                # printed 607 (pixel-read), verbatim:
-                return "YOU DON'T KNOW HOW TO WALK A TIGHTROPE", False
+            # printed 607 (pixel-read):
+            #   IF E$="OPE" IF A=65 THEN A=64:GOTO300 ELSE IF RS=2 IF A=64
+            #   IF BR=1 THEN A=65:GOTO300 ELSE PRINT"YOU DON'T KNOW HOW TO
+            #   WALK A TIGHTROPE":GOTO7200
+            # Crossing needs the rope hooked (RS=2) AND the book read (BR=1);
+            # trying without either is fatal.
+            if loc == 65:
+                self.state.location = 64
+                return self._look(), False
+            if loc != 64:
+                return "There is no rope to climb here.", False
+            if not (self.flags.get("hooked") and self.flags.get("know_rope")):
+                self.state.alive = False
+                self.state.game_over = True
+                return ("YOU DON'T KNOW HOW TO WALK A TIGHTROPE\n"
+                        + DEATH_7200 + "\n" + DEATH_7300), False
             self.state.location = 65
             return self._look(), False
         return self._orig__v_climb(noun, loc)

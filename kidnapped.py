@@ -111,12 +111,35 @@ VERB_ALIASES = {
     "PUT": "DROP",
     # code 3 group
     "ENTER": "GO",
+    # GET / TAKE are the same action; floors 1-5 only dispatch on GET.
+    "TAKE": "GET",
+}
+
+# Full direction words -> the letters every floor engine understands.
+DIRECTION_WORDS = {
+    "NORTH": "N", "SOUTH": "S", "EAST": "E",
+    "WEST": "W", "UP": "U", "DOWN": "D",
 }
 
 
 def apply_verb_alias(verb):
     """Map a source verb onto the remake verb that implements it."""
     return VERB_ALIASES.get(verb, verb)
+
+
+def normalize_command(verb, noun=""):
+    """Map typed spellings onto the ones the floor engines implement.
+
+    NORTH and GO NORTH both become GO N, so every floor accepts the full
+    words even if its engine only knows the single letters.
+    """
+    verb = apply_verb_alias((verb or "").upper().strip())
+    noun = (noun or "").upper().strip()
+    if verb in DIRECTION_WORDS and not noun:
+        return "GO", DIRECTION_WORDS[verb]
+    if verb == "GO":
+        noun = DIRECTION_WORDS.get(noun, noun)
+    return verb, noun
 
 
 def load_floor_engine(floor_num):
@@ -296,7 +319,7 @@ class GameRunner:
         if getattr(self.state, "game_over", False):
             return ("You're dead. The game is over.", False, False)
 
-        verb = apply_verb_alias((verb or "").upper().strip())
+        verb, noun = normalize_command(verb, noun)
         _res = self.engine.handle_command(verb, noun)
         if _res is None:
             result, transition = "YOU CAN'T DO THAT NOW.", False
@@ -445,7 +468,7 @@ def main():
             # Route INV through the engine so it charges a tick like
             # every other command.  The engine already handles INV.
             # The source charges TM for every input (printed 390).
-            result, _ = runner.send("INV", "")
+            result, _, _ = runner.send("INV", "")
             print(result)
             continue
 

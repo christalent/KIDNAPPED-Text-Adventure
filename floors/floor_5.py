@@ -516,6 +516,8 @@ class Floor5Engine:
 
     def _v_climb(self, noun, loc):
         if "STAIR" in noun:
+            if not self._here("STAIRS"):
+                return "There are no stairs here.", False
             # printed 612: IF E$="IRS" IF A=25 OR A=44 OR A=62 THEN A=A+1:
             # GOTO8000 - no clothing (FR) test.  The old "naked" refusal was a
             # walkthrough interpretation with no source line; removed.

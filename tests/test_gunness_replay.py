@@ -7,30 +7,37 @@ solution: if both published walkthroughs drive the remake to the
 street with zero refused commands, the floor implementations agree
 with the published game.
 
-The parser lives in the decoder project
-(/home/chris/projects/kidnap-decoder/stage9_gunness.py) because it is a
-listing-side tool, but the replay assertion belongs here so the test
-suite covers it.
+The small parser below reads the walkthrough straight from
+archive/solutions, so the test needs nothing outside this repository.
 
 Run with:  python3 tests/run_all.py
 """
 
 import os
+import re
 import sys
 
 REPO = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 sys.path.insert(0, REPO)
 
 SOLUTION = os.path.join(REPO, "archive", "solutions", "sol_gunness.txt")
-DECODER = "/home/chris/projects/kidnap-decoder"
 
 
 def _parse():
-    """Import the Gunness parser from the decoder project."""
-    if DECODER not in sys.path:
-        sys.path.insert(0, DECODER)
-    import stage9_gunness
-    return stage9_gunness.parse_gunness(SOLUTION)
+    """Return [{"floor_label": int, "cmd": str}, ...] in walkthrough order."""
+    with open(SOLUTION, encoding="utf-8") as fh:
+        text = fh.read()
+    text = text[text.index("Floor 9:"):text.index("Jacob Gunness \u2013")]
+    # Comments are parenthesised and may wrap across lines.
+    text = re.sub(r"\([^()]*\)", " ", text)
+    cmds = []
+    pieces = re.split(r"Floor (\d):", text)
+    for label, body in zip(pieces[1::2], pieces[2::2]):
+        for raw in body.split(","):
+            cmd = " ".join(raw.split())
+            if cmd:
+                cmds.append({"floor_label": int(label), "cmd": cmd})
+    return cmds
 
 
 def test_parser_extracts_all_nine_floors():
