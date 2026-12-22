@@ -519,8 +519,8 @@ class Floor9Engine:
             # not by a scripted blackout.  The port's invented flicker
             # contradicted the room-5 description and the CLOCK, so it
             # is gone.
-            return (f"You wait. {self.WAIT_MESSAGE}. "
-                    f"It is now {self._current_time_str()}."), False
+            # printed 1050: PRINT"3 HOURS PASS":TM=TM+5:GOTO390 - nothing else.
+            return self.WAIT_MESSAGE, False
 
         # Every other action also advances time
         self._advance_time()

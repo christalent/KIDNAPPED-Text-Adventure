@@ -547,7 +547,7 @@ def main():
     while not state.game_over:
         print()
         try:
-            cmd = input("WHAT DO YOU WANT TO DO").strip()  # printed 390 prompt
+            cmd = input("WHAT DO YOU WANT TO DO? ").strip()  # printed 390: PRINT"...";:INPUTA$ - bare INPUT adds "? "
         except (EOFError, KeyboardInterrupt):
             print("\nGoodbye!")
             break
