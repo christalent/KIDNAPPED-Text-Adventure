@@ -200,7 +200,9 @@ def test_floor_7_describe_room_does_not_double_period():
     state.location = 18
     text = engine._describe_room(18)
     assert "IN A HALLWAY.." not in text, text
-    assert text.splitlines()[0] == "IN A HALLWAY.", text
+    assert text.splitlines()[0] == "YOU'RE IN A HALLWAY.".ljust(50) + "FLOOR 7", text
+    state.extras = True
+    assert engine._describe_room(18).splitlines()[0] == "IN A HALLWAY."
 
 
 if __name__ == "__main__":

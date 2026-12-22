@@ -78,6 +78,7 @@ room 43 and Gunness at the same room, then they diverge and rejoin.
 """
 
 from floors.traps import fatal_noun
+from floors.display import source_display
 from floors.carry import carry_full, CARRY_FULL_MESSAGE
 
 FLOOR_NUMBER = 5
@@ -313,6 +314,19 @@ class Floor5Engine:
         room = self._room()
         if not room:
             return "You are nowhere."
+        if not getattr(self.state, "extras", False):
+            loc = self.state.location
+            items = list(dict.fromkeys(self._room_fixed[loc] + self._room_items[loc]))
+            notice = ""
+            blocked = ()
+            if loc == 41 and not self.flags.get("doused"):
+                blocked = ("N",)
+                notice = "THERE IS A PATH NORTH, BUT A RAGING FIRE BLOCKS YOUR WAY."
+            elif loc == 42 and self.flags.get("doused"):
+                items.append("WET CLOTHES")
+            elif loc == 43 and self.flags.get("door_open"):
+                items = ["OPEN DOOR" if x == "LOCKED DOOR" else x for x in items]
+            return source_display(FLOOR_NUMBER, room, items, notice, blocked)
         out = [room.get("desc", room.get("name", ""))]
         exits = room.get("exits", {})
         dirs = [d for d in ("N", "S", "E", "W") if d in exits]
@@ -531,4 +545,12 @@ class Floor5Engine:
     def _go(self, direction, loc):
         if direction == "N" and loc == 41 and not self.flags.get("doused"):
             return "THERE IS A PATH NORTH, BUT A RAGING FIRE BLOCKS YOUR WAY."  # printed 1520
+        # 374 returns the player to the hall while FR=1. Show the
+        # office (including the key) first, then redraw the hall.
+        if (loc == 41 and direction == "N" and not self.flags.get("clothed")
+                and not getattr(self.state, "extras", False)):
+            office = self._orig__go(direction, loc)
+            self.state.location = 41
+            return (office + "\n\nYOU FORGOT YOU WERE NAKED\n"
+                    "YOU BLUSH AND RUN OUT\n\n" + self._look())
         return self._orig__go(direction, loc)

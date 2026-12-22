@@ -58,6 +58,7 @@ WALKTHROUGH REPLAY
 """
 
 from floors.traps import fatal_noun
+from floors.display import source_display
 from floors.carry import carry_full, CARRY_FULL_MESSAGE
 
 FLOOR_NUMBER = 2
@@ -272,6 +273,24 @@ class Floor2Engine:
         room = self._room()
         if not room:
             return "You are nowhere."
+        if not getattr(self.state, "extras", False):
+            loc = self.state.location
+            items = list(dict.fromkeys(self._room_fixed[loc] + self._room_items[loc]))
+            notice = ""
+            if loc == 58:
+                notice = ("A DROOLING ALLIGATOR BLOCKS YOUR WAY EAST.  HE HAS THE "
+                          "REMAINS OF THE KIDNAPPER IN HIS MOUTH.  YOU CATCH A "
+                          "GLIMPSE OF A STAIRCASE PAST THE ALLIGATOR")
+            elif loc == 59:
+                notice = "THERE IS A TRAP DOOR ABOVE YOU"
+                if self.flags.get("grown"):
+                    items = ["HUGE PLANT" if x == "SMALL-SIZED PLANT" else x for x in items]
+            elif loc == 61:
+                if self.flags.get("magic_rope"):
+                    items.append("END OF ROPE")
+                else:
+                    notice = "THROUGH THE TRAP DOOR YOU SEE A LONG, COILED ROPE ON THE FLOOR BELOW"
+            return source_display(FLOOR_NUMBER, room, items, notice)
         out = [room.get("desc", room.get("name", ""))]
         exits = room.get("exits", {})
         dirs = [d for d in ("N", "S", "E", "W") if d in exits]

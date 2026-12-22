@@ -80,6 +80,7 @@ UNRESOLVED / PENDING
 * The exact floor-5 landing room is marked in ``SPECIAL_ROOMS`` below.
 """
 
+from floors.display import source_display
 from floors.carry import carry_full, CARRY_FULL_MESSAGE
 
 FLOOR_NUMBER = 6
@@ -721,6 +722,22 @@ class Floor6Engine:
         r = self.get_room(loc)
         if r is None:
             return "You are nowhere."
+        if not getattr(self.state, "extras", False):
+            items = r["items"]
+            notice = ""
+            if loc == 30 and "LOCKED DOOR" in items:
+                items.remove("LOCKED DOOR")
+                items.insert(0, "LOCKED DOOR")
+            elif loc == 33:
+                notice = "THERE IS A WIDE, LONG LEDGE OUTSIDE THE WINDOW."
+            elif loc == 35:
+                if getattr(self.state, "pm_scared", False):
+                    notice = "KIDNAPPER IS SCARED"
+                else:
+                    # 467 creates the dollar only when the kidnapper freezes.
+                    items = [item for item in items if item != "DOLLAR"]
+                    notice = "KIDNAPPER IS COUNTING MONEY. HE DOESN'T SEE YOU YET."
+            return source_display(FLOOR_NUMBER, r, items, notice)
         lines = [f"**{r['name']}**", r["desc"]]
         items = self._room_items.get(loc, [])
         if items:

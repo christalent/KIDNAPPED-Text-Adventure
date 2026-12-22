@@ -63,6 +63,7 @@ WALKTHROUGH REPLAY
 """
 
 from floors.traps import fatal_noun, DEATH_7200, DEATH_7300
+from floors.display import source_display
 from floors.carry import carry_full, CARRY_FULL_MESSAGE
 
 FLOOR_NUMBER = 1
@@ -272,6 +273,22 @@ class Floor1Engine:
         room = self._room()
         if not room:
             return "You are nowhere."
+        if not getattr(self.state, "extras", False):
+            loc = self.state.location
+            items = list(dict.fromkeys(self._room_fixed[loc] + self._room_items[loc]))
+            notice = ""
+            if loc == 65 and self.flags.get("front_open"):
+                items = ["OPEN DOOR" if x == "FRONT DOOR" else x for x in items]
+            if loc in (64, 65) and self.flags.get("hooked"):
+                notice = "ROPE IS STRETCHED ACROSS QUICKSAND"
+            elif loc == 64:
+                if self.flags.get("tied"):
+                    items.append("END OF ROPE TIED TO STAKE")
+                notice = ("A HUGE BOG OF QUICKSAND BLOCKS YOUR WAY EAST.  "
+                          "THE FRONT ENTRANCE IS THERE, YOUR WAY TO SAFETY.  "
+                          "THERE IS A LARGE HOOK ON THE OTHER SIDE AND A TENT "
+                          "STAKE ON THIS SIDE")
+            return source_display(FLOOR_NUMBER, room, items, notice)
         out = [room.get("desc", room.get("name", ""))]
         exits = room.get("exits", {})
         dirs = [d for d in ("N", "S", "E", "W") if d in exits]
@@ -451,11 +468,14 @@ class Floor1Engine:
     def _v_tie(self, noun, loc):
         if "ROPE" not in noun:
             return "You can't tie that.", False
+        if loc != 64:
+            return "YOU CAN'T DO THAT NOW.", False
         if not self._has("LONG ROPE"):
             return "You do not have the rope.", False
         # printed 840 has no book/know-how test: IF A=64 IF I(54)=1 -> RS=1.
         if self.flags.get("tied"):
             return "The rope is already tied.", False
+        self.state.inventory.remove("LONG ROPE")  # 840 clears the carry slot
         self.flags["tied"] = True
         return "OK!", False  # printed 840 -> GOTO4900
 

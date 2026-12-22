@@ -40,6 +40,7 @@ TRANSITIONS
 """
 
 from floors.traps import stair_fall
+from floors.display import source_display
 from floors.carry import carry_full, CARRY_FULL_MESSAGE
 
 FLOOR_NUMBER = 7
@@ -398,6 +399,14 @@ class Floor7Engine:
         room = ROOMS.get(room_id)
         if not room:
             return "You are nowhere."
+        if not getattr(self.state, "extras", False):
+            items = self.room_fixed[room_id] + self.room_items[room_id]
+            if room_id == 24 and self.door_unlocked:
+                items = ["OPEN DOOR" if x == "LOCKED DOOR" else x for x in items]
+            notice = ""
+            if room_id == 25 and not self.stairs_fixed:
+                notice = "THE STAIRCASE IS VERY ROTTEN AND ONE WOODEN STEP IS MISSING."
+            return source_display(FLOOR_NUMBER, room, items, notice)
         lines = [room["name"], room["desc"], ""]
         exits = room.get("exits", {})
         if exits:

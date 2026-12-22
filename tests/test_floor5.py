@@ -188,8 +188,12 @@ def test_fire_blocks_north_until_doused():
     cmd(engine, "PRESS", "BUTTON")
     state.location = 41
     text, _ = cmd(engine, "N")
+    assert state.location == 41 and "YOU BLUSH AND RUN OUT" in text, text
+    assert "SMALL KEY" in text and not engine._has("SMALL KEY")
+    engine.flags["clothed"] = True
+    text, _ = cmd(engine, "N")
     assert state.location == 37, (state.location, text)
-    print("  ok: fire blocks N from 41 until the button is pressed")
+    print("  ok: fire blocks north until doused, office requires clothing")
 
 
 # --- 8. knitting ------------------------------------------------------

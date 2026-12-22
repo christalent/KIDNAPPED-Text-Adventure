@@ -84,6 +84,7 @@ WALKTHROUGH REPLAY
     having read a book.  BR (book read) is a separate flag, set at 696.
 """
 
+from floors.display import source_display
 from floors.carry import carry_full, CARRY_FULL_MESSAGE
 
 FLOOR_NUMBER = 4
@@ -309,6 +310,17 @@ class Floor4Engine:
         room = self._room()
         if not room:
             return "You are nowhere."
+        if not getattr(self.state, "extras", False):
+            loc = self.state.location
+            items = list(dict.fromkeys(self._room_fixed[loc] + self._room_items[loc]))
+            notice = ""
+            if loc == 48:
+                if self.flags.get("filled"):
+                    notice = "SWIMMING POOL IS FULL OF WATER."
+                else:
+                    notice = ("A LARGE SWIMMING POOL SPANS ACROSS THE ENTIRE ROOM, "
+                              "DIVIDING IT IN HALF. IT IS VERY DEEP AND IT IS EMPTY.")
+            return source_display(FLOOR_NUMBER, room, items, notice)
         desc = room.get("desc", room.get("name", ""))
         if self.state.location == 48 and self.flags.get("filled"):
             desc = "SWIMMING POOL IS FULL OF WATER."  # source line 1540

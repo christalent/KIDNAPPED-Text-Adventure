@@ -20,11 +20,18 @@ A Python port of the classic **KIDNAPPED!** text adventure game by Peter Kirsch 
 # Start at floor 9 (the default — start of the game)
 python3 kidnapped.py
 
+# Enable extra verbs and descriptions
+python3 kidnapped.py --fixed
+
 # Start at a specific floor (1-9) for testing
 python3 kidnapped.py --floor 5
 ```
 
-Use 1-2 word commands like `LOOK`, `GET KEY`, `OPEN DOOR`, `N`, `S`, `E`, `W`, `U`, `D`, `INVENTORY` (or `I`), `HELP`, `QUIT`.
+The default room screens follow the 1980 listing. Use `LOOK` to check exits,
+visible objects and clues as puzzles change. The `--fixed` option also works
+with `--floor N`.
+
+Use short commands like `LOOK`, `GET KEY`, `OPEN DOOR`, `N`, `S`, `E`, `W`, `U`, `D`, `INVENTORY` (or `I`), `HELP`, `QUIT`.
 
 ## Floor Status
 

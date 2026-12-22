@@ -327,7 +327,7 @@ def test_rope_crossing_is_a_verb_transition():
     #   S(16) GET PILL . N(13) . W(14) . W(15) GET ROPE . E(14)
     #   DROP PILL . GET PIRANHA . E(13) . S(16) DROP PIRANHA . E(17)
     # The piranha must be dropped in room 16 before the east path opens:
-    # source line 388 gates it on DP (piranha alive) and line 545 sets DP=1
+    # source line 388 gates it on DP (Doberman alive) and line 545 sets DP=1
     # when the piranha is dropped there.
     engine, state = fresh_engine()
     engine.handle_command("S", "")              # 16
@@ -398,14 +398,10 @@ def main():
     return 1 if failures else 0
 
 
-if __name__ == "__main__":
-    sys.exit(main())
-
-
 def test_east_path_from_16_is_blocked_until_the_piranha_is_dead():
-    """Source line 388: room 16's east path is gated on DP (piranha alive).
+    """Source line 388: room 16's east path is gated on DP (Doberman alive).
 
-    `IF(A=16)AND(DP=0)THEN1500` prints "THERE IS A PATH EAST, BUT A VISCOUS,
+    `IF(A=16)AND(DP=0)THEN1500` prints "THERE IS A PATH EAST, BUT A VISCIOUS,
     SNARLING DOBERMAN BLOCKS YOUR WAY."  Line 545 sets DP=1 when the piranha
     is dropped in room 16, which is what opens the path.
     """
@@ -414,7 +410,7 @@ def test_east_path_from_16_is_blocked_until_the_piranha_is_dead():
     text, _ = engine.handle_command("E", "")
     assert state.location == 16, (
         "east out of room 16 must be blocked while the piranha is alive")
-    assert "viscous" in text.lower() and "doberman" in text.lower(), (
+    assert "viscious" in text.lower() and "doberman" in text.lower(), (
         f"the blocked path must print the source message, got {text!r}")
 
     # Drop the piranha in room 16 -> the piranha dies -> DP=1 -> east opens.
@@ -423,3 +419,7 @@ def test_east_path_from_16_is_blocked_until_the_piranha_is_dead():
     engine.handle_command("E", "")
     assert state.location == 17, (
         "east out of room 16 must open once the piranha is dead")
+
+
+if __name__ == "__main__":
+    sys.exit(main())

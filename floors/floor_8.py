@@ -41,7 +41,7 @@ THE PUZZLE (published walkthrough route)
     SLEEPING PILL is dropped into the tank; then a PIRANHA can be
     fished out.  The pill is gone for good once it goes into the tank.
   * DROP PIRANHA in the office (16) disposes of the fish.
-  * In 17 the rope is tied to the open window frame: TIE ROPE, then
+  * In 17 the rope is tied to the desk and hangs out the window: TIE ROPE, then
     CLIMB ROPE (GO ROPE / USE ROPE also work) -> floor 7.
 
 The rope crossing is a VERB transition, not a directional exit: room 17
@@ -60,6 +60,7 @@ Cross-floor convention used here (identical to floors 6, 7 and 9):
 """
 
 from floors.traps import fatal_noun
+from floors.display import source_display
 from floors.carry import carry_full, CARRY_FULL_MESSAGE
 
 FLOOR_NUMBER = 8
@@ -175,6 +176,9 @@ DEATH_7300 = "TO TRY AGAIN YOU'LL HAVE TO START OVER FROM THE 9TH FLOOR."
 
 # Source 1505, shown after the exits of room 14 while PF=0 (printed 388:
 # ELSEIF(A=14)*(PF=0)THEN1505).
+# Preserve the printed spelling in line 1500 (SoftSide p. 55).
+DOBERMAN_NOTICE = ("THERE IS A PATH EAST, BUT A VISCIOUS, SNARLING DOBERMAN "
+                   "BLOCKS YOUR WAY.")
 AQUARIUM_NOTICE = "AQUARIUM IS FULL OF PIRANHA FISH."
 
 
@@ -397,10 +401,12 @@ class Floor8Engine:
         exits = r.get("exits", {})
         next_target = exits.get(direction)
         if next_target is None:
+            if not getattr(self.state, "extras", False):
+                return "YOU CAN'T MOVE THAT WAY."
             return f"You can't go {direction} from here."
         # Source line 388 (audit/F15_ROUND4_LISTING_FINDINGS.md:160) and line 1500:
         #   IF(A=16)AND(DP=0)THEN1500
-        #   1500 PRINT"THERE IS A PATH EAST, BUT A VISCOUS, SNARLING DOBERMAN
+        #   1500 PRINT"THERE IS A PATH EAST, BUT A VISCIOUS, SNARLING DOBERMAN
         #        BLOCKS YOUR WAY.":GOTO390
         #
         # DP is the DOBERMAN flag, not the piranha flag.  Source line 545
@@ -413,8 +419,7 @@ class Floor8Engine:
         # source's text names the Doberman - not a "viscous, sharp
         # invertebrate".
         if loc == 16 and direction in ("E", "EAST") and not self.doberman_dead:
-            return ("THERE IS A PATH EAST, BUT A VISCOUS, SNARLING DOBERMAN "
-                    "BLOCKS YOUR WAY.")
+            return DOBERMAN_NOTICE
         if isinstance(next_target, str):
             # No directional exit leaves floor 8 (the rope crossing is a
             # verb), but keep the branch honest if one is ever added.
@@ -470,6 +475,8 @@ class Floor8Engine:
                 room_items.remove("ROPE")
                 self._room_items[loc] = room_items
                 self._add_to_inventory("ROPE")
+                if not getattr(self.state, "extras", False):
+                    return "OK!"
                 return ("You lift the coil of ROPE off the hook. It is "
                         "coarse, old, and strong enough.")
             return "There's no rope here."
@@ -491,8 +498,11 @@ class Floor8Engine:
                 self._add_to_inventory("PIRANHA")
                 return "OK!"  # printed 480
             if self.piranha_asleep and loc == _TANK_ROOM:
+                if not self._add_to_inventory("PIRANHA"):
+                    return CARRY_FULL_MESSAGE
                 self.piranha_asleep = False
-                self._add_to_inventory("PIRANHA")
+                if not getattr(self.state, "extras", False):
+                    return "OK!"
                 return ("You fish the sleeping piranha out of the tank. It "
                         "hangs limp in your hands, quite dead to the "
                         "world.")
@@ -544,7 +554,7 @@ class Floor8Engine:
                 return "YOU'RE NOT CARRYING IT."
             self._remove_from_inventory("PIRANHA")
             self._room_items.setdefault(loc, []).append("PIRANHA")
-            if loc == 16:
+            if loc == 16 and not self.doberman_dead:
                 # Source line 545 (audit/F15_SOURCE_LINES.json n=545):
                 #   IF A=16 IF DP=0 IF E$="NHA" PRINT"PIRANHA DEVOURS
                 #   DOBERMAN PINCHEN THEN DIES OF OVEREATING":DP=1:...
@@ -634,29 +644,29 @@ class Floor8Engine:
     def _tie_rope(self, noun, loc):
         if noun and not self._is_rope(noun):
             return "You can't tie that."
+        if self.rope_tied and loc == _ROPE_ROOM:
+            return "The rope is already tied to the desk."
         if not self._carrying("ROPE"):
             return "You don't have a rope to tie."
         if loc != _ROPE_ROOM:
             return ("There is nothing here to tie the rope to. The office "
                     "at the end of the hall has an open window - try "
                     "there.")
-        if self.rope_tied:
-            return "The rope is already knotted around the window frame."
         self.rope_tied = True
+        self._remove_from_inventory("ROPE")  # 845 moves it to the window
         return "ROPE TIED TO DESK"  # printed 845, verbatim
 
     def _climb_rope(self, noun, loc):
         if noun and not self._is_rope(noun):
             return f"You can't climb the {noun.lower()}."
-        if not self._carrying("ROPE"):
+        if not self.rope_tied and not self._carrying("ROPE"):
             return "You don't have a rope."
         if loc != _ROPE_ROOM:
             return ("There is nothing here to climb. The rope would have "
                     "to be tied to the open window in the office at the "
                     "end of the hall.")
         if not self.rope_tied:
-            return ("The rope is not tied to anything. Tie it to the "
-                    "window frame first.")
+            return "The rope is not tied to anything. Tie it to the desk first."
         # Verb transition to floor 7.  The dispatcher prints the marker
         # and hands over to floor 7's on_enter(); floor 7 is not audited
         # yet and its on_enter() does not set a location, so floor 8
@@ -690,6 +700,8 @@ class Floor8Engine:
         if item == "AQUARIUM":
             if loc != _TANK_ROOM:
                 return "There is no aquarium here."
+            if self.pill_in_tank and not self.piranha_asleep:
+                return "The pill is dissolving in the gravel. The piranha is gone."
             if self.pill_in_tank:
                 return ("A big tank of green water along the wall. The "
                         "sleeping pill lies on the gravel at the bottom, "
@@ -720,10 +732,9 @@ class Floor8Engine:
         if item == "ROPE":
             if "ROPE" in room_items:
                 return "A coil of coarse rope hanging on a hook."
+            if self.rope_tied and loc == _ROPE_ROOM:
+                return "The rope is tied to the desk and hangs out the window."
             if self._carrying("ROPE"):
-                if self.rope_tied:
-                    return ("Your rope, knotted around the window frame, "
-                            "hanging down into the dark.")
                 return ("A coil of coarse rope, strong enough to hold "
                         "your weight.")
             return "There is no rope here."
@@ -771,8 +782,26 @@ class Floor8Engine:
         r = self.get_room(room_id)
         if not r:
             return "You are nowhere."
+        # Lines 540, 545 and 845 change the visible objects. Work on
+        # get_room's copy so the command parser retains its canonical nouns.
+        fish = "GLUTTONOUS DEAD PIRANHA" if self.doberman_dead else "SLEEPING PIRANHA"
+        items = [fish if x == "PIRANHA" else x for x in r["items"]]
+        if room_id == _TANK_ROOM and self.piranha_asleep:
+            items.append(fish)
+        if room_id == 16 and self.doberman_dead:
+            items.append("EATEN DOBERMAN")
+        if room_id == _ROPE_ROOM and self.rope_tied:
+            items.insert(0, "ROPE HANGING OUT WINDOW")
+        if not getattr(self.state, "extras", False):
+            blocked = ()
+            notice = ""
+            if room_id == 14 and not self.pill_in_tank:
+                notice = AQUARIUM_NOTICE
+            elif room_id == 16 and not self.doberman_dead:
+                blocked = ("E",)  # 362 skips the east exit until DP=1
+                notice = DOBERMAN_NOTICE
+            return source_display(FLOOR_NUMBER, r, items, notice, blocked)
         desc = f"[{r['name']}]\n{r.get('desc', '')}"
-        items = self._room_items.get(room_id, [])
         if items:
             desc += "\n\nYou can see: " + ", ".join(items) + "."
         exits = r.get("exits", {})

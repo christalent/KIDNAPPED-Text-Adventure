@@ -56,6 +56,7 @@ a verb-only special room: it is on no map and in neither walkthrough.
 """
 
 import math
+from floors.display import source_display
 from floors.carry import carry_full, CARRY_FULL_MESSAGE
 
 FLOOR_NUMBER = 9
@@ -684,23 +685,10 @@ class Floor9Engine:
 
     def _source_display(self, room):
         """SoftSide 10-21, 300-376 and 386-387, with PRINT@50 on the first row."""
-        directions = {"W": "WEST", "N": "NORTH", "E": "EAST",
-                      "S": "SOUTH", "U": "UP", "D": "DOWN"}
-        exits = [name for d, name in directions.items() if d in room["exits"]]
-        heading = "YOU'RE " + room["name"]
-        lines = [heading.ljust(50) + "FLOOR 9"]
-        if exits:
-            lines.append("SOME EXITS ARE:  " + " ".join(exits))
-        lines.append("")
-
+        lines = []
         # 370 lists room objects. The key and unopened supplies have
         # separate messages until taken. Dropped supplies are ordinary items.
         items = [item for item in room["items"] if item not in self._in_cabinet]
-        if items:
-            lines.append("THINGS YOU SEE HERE:")
-            lines.extend("  " + item for item in items)
-            lines.append("")
-
         if self._opening and room["id"] == 1:
             lines.extend([
                 "YOU AWAKEN ON THE 9TH FLOOR OF A STRANGE",
@@ -718,7 +706,7 @@ class Floor9Engine:
                 lines.append("A FLASHLIGHT IS THERE")
             if "ELECTRIC TAPE" in self._in_cabinet:
                 lines.append("ELECTRICAL TAPE IS THERE")
-        return "\n".join(lines).rstrip()
+        return source_display(FLOOR_NUMBER, room, items, "\n".join(lines))
 
     def _inventory(self):
         inv = getattr(self.state, "inventory", [])

@@ -58,6 +58,7 @@ WALKTHROUGH REPLAY
     the magazine.  See audit/FLOORS_1_5_SOURCE_HANDLERS.md.
 """
 
+from floors.display import source_display
 from floors.carry import carry_full, CARRY_FULL_MESSAGE
 
 FLOOR_NUMBER = 3
@@ -279,6 +280,20 @@ class Floor3Engine:
         room = self._room()
         if not room:
             return "You are nowhere."
+        if not getattr(self.state, "extras", False):
+            loc = self.state.location
+            items = list(dict.fromkeys(self._room_fixed[loc] + self._room_items[loc]))
+            notice = ""
+            if loc == 56:
+                if "JAR OF YELLOW SOLUTION" in items:
+                    items.remove("JAR OF YELLOW SOLUTION")
+                    items.insert(0, "JAR OF YELLOW SOLUTION")
+                if not self.flags.get("hyde"):
+                    notice = ("LABELS ON BOTTLES:\n   SOLUTION: ANTIDOTE\n"
+                              "   FLUID: UNCIPHERABLE")
+            elif loc == 55 and self.flags.get("steel_open"):
+                items = ["OPEN DOOR" if x == "STEEL DOOR" else x for x in items]
+            return source_display(FLOOR_NUMBER, room, items, notice)
         out = [room.get("desc", room.get("name", ""))]
         exits = room.get("exits", {})
         dirs = [d for d in ("N", "S", "E", "W") if d in exits]
