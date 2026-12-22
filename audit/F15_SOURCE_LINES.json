@@ -92,8 +92,8 @@
   "390": {
     "confidence": "high",
     "crop": "work/crops15/p2r_388_400_dispatch/p2R_y0120_00.png",
-    "note": "parser. LOOK/JUMP/SWIM/WAIT are special-cased BEFORE the verb table; the 12 direction names are B$(1..12). The JUMP literal appears to carry a leading space - verify at higher zoom.",
-    "text": "ONERRORGOTO3000:C=0:TM=TM+1:PRINT:PRINT\"WHAT DO YOU WANT TO DO\";:INPUTA$:IFDT=2THEN720ELSEIFA$=\"LOOK\"THEN300ELSEIFA$=\" JUMP\"THEN800ELSEIFA$=\"SWIM\"THEN975ELSEIFA$=\"WAIT\"THEN1050ELSEPRINT:FORB=1TO12:IFA$=B$(B)THEN392ELSENEXT:GOTO394"
+    "note": "parser. LOOK/JUMP/SWIM/WAIT are special-cased BEFORE the verb table; the 12 direction names are B$(1..12). The JUMP literal appears to carry a leading space - verify at higher zoom. DT=2 THEN 7200 confirmed from the original PDF 2026-12-22 (earlier \"720\" was a transcription typo).",
+    "text": "ONERRORGOTO3000:C=0:TM=TM+1:PRINT:PRINT\"WHAT DO YOU WANT TO DO\";:INPUTA$:IFDT=2THEN7200ELSEIFA$=\"LOOK\"THEN300ELSEIFA$=\" JUMP\"THEN800ELSEIFA$=\"SWIM\"THEN975ELSEIFA$=\"WAIT\"THEN1050ELSEPRINT:FORB=1TO12:IFA$=B$(B)THEN392ELSENEXT:GOTO394"
   },
   "392": {
     "confidence": "high",

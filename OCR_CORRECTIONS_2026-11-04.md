@@ -79,3 +79,4 @@ The same repair is required in the DATA rows, where it changes e.g.
 - **461:** remainder read: `...ELSE IF E$="APE" AND CT=0 THEN J=57:A$(J)="ELECTRIC TAPE":H$(J)=A$(J):A(J)=10:CT=1` (no GOTO after CT=1).
 - **700:** no ELSE after `GOTO8000`. EF=0 falls through to 730 `NOTHING HAPPENS`. The port's old "THE ELEVATOR ISN'T WORKING!" was invented and is removed.
 - **830:** `IF TM<23` confirmed (not `M<23`).
+- **390:** `IF DT=2 THEN 7200` confirmed from the PDF 2026-12-22 (JSON had `720`). Port unchanged.
