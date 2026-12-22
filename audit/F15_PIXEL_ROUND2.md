@@ -192,6 +192,7 @@ umbrella branch is the *general* jump path rather than a special case. Needs a h
    between 690 and 696; the raster band was not fully legible.
 2. **Line 800's trailing `ELSE` target** — `7100` (refuse) vs `805` (umbrella branch). Single-line high-zoom read.
 3. **Line 618** — string clipped at the right margin (*"YOU STEP ON THE HAIR AND MIST…"*).
+   **RESOLVED 2026-12-22:** `IF A=9 IF E$="OOR" OR E$="AIR" IF I(3)=A THEN PRINT"YOU STEP ON THE CHAIR AND JUST MANAGE TO REACH THE TRAP DOOR":A=11:GOTO5000 ELSE PRINT"YOU CAN'T REACH IT":GOTO5000`. The printed line wraps mid-word: the 'C' of CHAIR is the last character of one row and 'HAIR' starts the next, so OCR and the clipped crop read 'HAIR'. Verified as CHAIR against the original PDF (Chris, 2026-12-22).
 4. **Line 600's `E$` tokens** — `MAN` / `TOR` / `IRE` / `AND` uncertain at the current zoom.
 5. **Line 970's `E$="IES"`** — uncertain; probably a three-letter noun suffix for KNIT.
 

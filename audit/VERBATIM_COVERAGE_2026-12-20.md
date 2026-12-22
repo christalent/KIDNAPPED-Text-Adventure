@@ -288,7 +288,7 @@ the source sentence standalone):
 - rows600.json lattice decode (OCR-derived; used to locate, not as message truth).
 - OCR-only rows from F15_LISTING_VERIFIED.json with evidence='ocr' where wording is damaged (600 E$ tokens, 710 wording, 1000 etc. when unread).
 - Dynamic/item-name assignments that are not PRINT messages: CUP OF WATER (468), LONG STRING (550), OPEN POPPIN'S UMBRELLA (630), LIT FLASHLIGHT (850), CRUDE KEY (900), INFLATED BALLOON WITH STRING (835), LARGE INFLATED BALLOON (950), END OF ROPE TIED TO STAKE (840).
-- Line 618 chair text is clipped OCR ('YOU STEP ON THE HAIR AND MIST...'); no clean pixel transcription is on record, so it is not scored.
+- Line 618 chair text: RESOLVED 2026-12-22 from the original PDF as 'YOU STEP ON THE CHAIR AND JUST MANAGE TO REACH THE TRAP DOOR' / ELSE 'YOU CAN\'T REACH IT' (OCR's 'HAIR' was a line-wrap artifact). Port floor_9.py matches verbatim; not yet added to the scored source list.
 - Line 375 intro text, 3000 'WHAT?', 6000 'OUT. YOU'VE MADE IT.' and 1017 'THE ELEVATOR ISN'T WORKING!': no clean pixel transcription in the cited audit docs, so they are not scored.
 - Line 630 OPEN umbrella prints nothing (GOSUB1100 updates the item only); the port's prose is not counted as source coverage.
 

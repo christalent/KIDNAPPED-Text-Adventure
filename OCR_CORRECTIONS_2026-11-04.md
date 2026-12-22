@@ -64,3 +64,11 @@ The same repair is required in the DATA rows, where it changes e.g.
 - `KIDNAPPED_SOURCE_CORRECTED.txt` -- corrected source transcription with confidence tags
 - `KIDNAPPED_OCR.txt` -- untouched raw OCR
 - `FLOOR9_GROUND_TRUTH.md`, `FLOOR9_AUDIT_2026-11-03.md` -- floor 9 audit
+
+
+## Line 618 — CHAIR, not HAIR (2026-12-22)
+
+- OCR / clipped crop: `...PRINT"YOU STEP ON THE HAIR AND MIST..."`
+- Correct (original PDF): `618 IF A=9 IF E$="OOR" OR E$="AIR" IF I(3)=A THEN PRINT"YOU STEP ON THE CHAIR AND JUST MANAGE TO REACH THE TRAP DOOR":A=11:GOTO5000 ELSE PRINT"YOU CAN'T REACH IT":GOTO5000`
+- The printed line wraps mid-word: the 'C' of CHAIR is the last character of one row and 'HAIR' starts the next, so OCR and the clipped crop read 'HAIR'. Verified as CHAIR against the original PDF (Chris, 2026-12-22).
+- `KIDNAPPED_OCR.txt` is left as the raw OCR text layer (locator only).

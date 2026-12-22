@@ -253,10 +253,10 @@
     "text": "IF E$=\"IDE\" IF A=57 PRINT\"YOU SLIDE THROUGH HOLE IN FLOOR\":A=58:GOTO8000"
   },
   "618": {
-    "confidence": "medium",
-    "crop": "work/crops15/p3l_600_618/p3L_y0255_00.png",
-    "note": "right edge clipped; re-read to finish the string.",
-    "text": "IF A=9 IF E$=\"OOR\" OR E$=\"AIR\" IF I(3)=A THEN PRINT\"YOU STEP ON THE HAIR AND MIST...\""
+    "confidence": "high (PDF read 2026-12-22)",
+    "crop": "work/crops15/p3l_600_618/p3L_y0255_00.png + original PDF",
+    "note": "The printed line wraps mid-word: the 'C' of CHAIR is the last character of one row and 'HAIR' starts the next, so OCR and the clipped crop read 'HAIR'. Verified as CHAIR against the original PDF (Chris, 2026-12-22).",
+    "text": "IF A=9 IF E$=\"OOR\" OR E$=\"AIR\" IF I(3)=A THEN PRINT\"YOU STEP ON THE CHAIR AND JUST MANAGE TO REACH THE TRAP DOOR\":A=11:GOTO5000 ELSE PRINT\"YOU CAN'T REACH IT\":GOTO5000"
   },
   "620": {
     "confidence": "high",
