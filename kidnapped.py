@@ -157,14 +157,14 @@ def load_floor_engine(floor_num):
 def get_floor_name(floor_num):
     """Return the theme name for a floor number."""
     themes = {
-        9: "The Roof",
+        9: "The Elevator and the Power Cut",
         8: "The Aquarium",
-        7: "The Bank Vault",
-        6: "The Office",
-        5: "Weird (Mary Poppins)",
-        4: "Jekyll/Hyde Lab",
-        3: "The Greenhouse",
-        2: "The Quicksand",
+        7: "The Tool Crib and the Narrow Stairway",
+        6: "The Ledges and the Vault",
+        5: "The Fire and the Knitting",
+        4: "The Pool and the Umbrella",
+        3: "The Laboratory (Mr. Hyde)",
+        2: "The Plant and the Flute",
         1: "Ground Floor — ESCAPE!",
     }
     return themes.get(floor_num, f"Floor {floor_num}")
@@ -226,6 +226,8 @@ class GameRunner:
         self.engine.on_enter()
         ensure_valid_location(self.engine, self.state)
         self.escaped = False
+        # What to tell the player about the latest floor change.
+        self.descent_text = ""
 
     # Source printed 8000: the descent message.
     DESCENT_MESSAGE = ("YOU MADE IT DOWN TO THE NEXT FLOOR BUT YOU DROP "
@@ -371,13 +373,19 @@ class GameRunner:
         # steel door in room 55 needs Hyde's strength (printed 616/620),
         # so the player is necessarily Hyde on the way to the slide and
         # must drink the antidote first or die here.
+        #
+        # The leaving floor's own line ("ELEVATOR GOES DOWN!") is printed
+        # before GOTO8000, so it comes first either way.
+        note = getattr(self.engine, "last_transition_note", "")
+        note = note + "\n" if note else ""
         if getattr(self.state, "hyde", False):
             from floors.traps import DEATH_7200, DEATH_7300
             self.state.alive = False
             self.state.game_over = True
-            return (self.ANTIDOTE_DEATH + "\n" + DEATH_7200 + "\n"
+            return (note + self.ANTIDOTE_DEATH + "\n" + DEATH_7200 + "\n"
                     + DEATH_7300, False, False)
 
+        self.descent_text = note + self.DESCENT_MESSAGE
         self._drop_carried_on_descent()
 
         engine_class = load_floor_engine(next_floor)
@@ -492,6 +500,7 @@ def main():
                 state.game_over = True
                 break
 
+            print(runner.descent_text)
             _word = "Descending to" if state.floor < prev_floor else "Ascending to"
             print(f"\n=== {_word} Floor {state.floor}... ===\n")
             print(f"\n=== Floor {state.floor}: {get_floor_name(state.floor)} ===\n")

@@ -26,23 +26,24 @@ python3 kidnapped.py --floor 5
 
 Use 1-2 word commands like `LOOK`, `GET KEY`, `OPEN DOOR`, `N`, `S`, `E`, `W`, `U`, `D`, `INVENTORY` (or `I`), `HELP`, `QUIT`.
 
-## Floor Status (2026-11-17)
+## Floor Status
 
-All 9 floors are playable and pass bidirectional navigation tests, but only floors 9,
-8 and 6 have been audited against the scanned source. Floors 7 and 1-5 still carry
-stale room numbering and are being rewritten floor-by-floor (floor 7 is next).
+All 9 floors are playable, and both published walkthroughs escape from floor 9 to the
+street. Every floor has been rebuilt from the scanned source listing. A few handler
+lines are still not fully transcribed; the notes at the top of each floor module say
+which behaviour is an interpretation.
 
 | Floor | Theme | Rooms | Status |
 |-------|-------|-------|--------|
-| 9 | Roof — elevator & midnight blackout | 1-11 (+12) | ✅ Pixel-audited 2026-11-03; room 12 is a verb-only special, not a map room |
-| 8 | Visitors' Lounge & Aquarium | 13-17 | ✅ Pixel-audited 2026-11-03 |
-| 7 | Tool Crib, Storage Room & Narrow Stairway | 18-25 | ✅ Rewritten from source audit — the old bank vault was fabricated |
-| 6 | Office complex — ledges & the vault | 26-36 | ✅ Pixel-audited 2026-11-04 |
-| 5 | Weird (Mary Poppins) — knitting, umbrellas | 37-44 | ✅ Rewritten from pixel-verified source |
-| 4 | Jekyll/Hyde Lab — transformation | 45-51 | ✅ Rewritten from pixel-verified source |
-| 3 | Greenhouse — plants and traps | 52-57 | ✅ Rewritten from pixel-verified source |
-| 2 | Quicksand — piano puzzle | 58-62 | ✅ Rewritten from pixel-verified source |
-| 1 | Ground — escape! | 63-65 | ✅ Rewritten from pixel-verified source |
+| 9 | The Elevator and the Power Cut | 1-11 (+12) | ✅ Pixel-audited 2026-11-03; room 12 is a verb-only special, not a map room |
+| 8 | The Aquarium | 13-17 | ✅ Pixel-audited 2026-11-03 |
+| 7 | The Tool Crib and the Narrow Stairway | 18-25 | ✅ Rewritten from source audit — the old bank vault was fabricated |
+| 6 | The Ledges and the Vault | 26-36 | ✅ Pixel-audited 2026-11-04 |
+| 5 | The Fire and the Knitting | 37-44 | ✅ Rewritten from pixel-verified source |
+| 4 | The Pool and the Umbrella | 45-51 | ✅ Rewritten from pixel-verified source |
+| 3 | The Laboratory (Mr. Hyde) | 52-57 | ✅ Rewritten from pixel-verified source |
+| 2 | The Plant and the Flute | 58-62 | ✅ Rewritten from pixel-verified source |
+| 1 | Ground Floor — ESCAPE! | 63-65 | ✅ Rewritten from pixel-verified source |
 
 **Source: 65 rooms** (global room numbers 1-65). All nine floors now carry the source's
 own room numbering: floor 9 = 1-11, floor 8 = 13-17, floor 7 = 18-25, floor 6 = 26-36,
@@ -60,19 +61,18 @@ kidnapped-text-adventure/
 ├── OCR_CORRECTIONS_2026-11-04.md  # OCR-vs-pixels correction log
 ├── floors/                   # One module per floor
 │   ├── floor_1.py            # Ground floor
-│   ├── floor_2.py            # Quicksand
-│   ├── floor_3.py            # Greenhouse
-│   ├── floor_4.py            # Jekyll/Hyde
-│   ├── floor_5.py            # Mary Poppins
-│   ├── floor_6.py            # Office
+│   ├── floor_2.py            # Plant & flute
+│   ├── floor_3.py            # Laboratory (Mr. Hyde)
+│   ├── floor_4.py            # Pool & umbrella
+│   ├── floor_5.py            # Fire & knitting
+│   ├── floor_6.py            # Ledges & vault
 │   ├── floor_7.py            # Tool Crib / Storage / Narrow Stairway
 │   ├── floor_8.py            # Aquarium
-│   └── floor_9.py            # Roof
-├── tests/                    # Test suite
-│   ├── test_navigation.py    # Bidirectional exit verification (all floors)
-│   ├── test_floor5.py        # Per-floor regression tests
-│   ├── test_floor7_floor6.py
-│   └── test_floor9_fixes.py
+│   ├── floor_9.py            # Elevator & power cut
+│   ├── carry.py              # Shared: the seven carry slots
+│   └── traps.py              # Shared: fatal nouns and death messages
+├── tests/                    # Test suite — run_all.py runs every file
+├── audit/                    # Notes on reading the scanned listing
 ├── SPEC.md                   # Architecture & design notes
 ├── PARSED_BASIC_SOURCE.txt   # Clean parsed room/item data (from PDF)
 ├── KIDNAPPED.BAS             # Reconstructed BASIC source
@@ -81,35 +81,28 @@ kidnapped-text-adventure/
 ├── GAME_ANALYSIS.txt         # Review + player notes
 ├── README.md                 # This file
 └── archive/
-    └── attempt-2026-06-04/   # Old/broken attempts — see archive README
+    ├── attempt-2026-06-04/   # Old/broken attempts — see archive README
+    └── solutions/            # Published walkthroughs and a map
 ```
 
 ## Tests
 
 ```bash
-# Verify all floors have correct bidirectional exits
-python3 tests/test_navigation.py
+# Run everything
+python3 tests/run_all.py
 
-# Per-floor regression tests
-python3 tests/test_floor5.py
-python3 tests/test_floor7_floor6.py
-python3 tests/test_floor9_fixes.py
-
-# Map consistency (new — catches what test_navigation.py misses)
-python3 tests/test_floor9_map.py        # floor 9 deep map check
-python3 tests/test_all_floors_map.py    # all 9 floors + ASCII render
-python3 tests/test_floor9_playthrough.py # end-to-end puzzle solve
+# Or one file
+python3 tests/test_full_game_escape.py   # both published walkthroughs, floor 9 to the street
 ```
 
-Current test results: **9/9 floors pass map consistency** (bidirectional,
-reachable from start, no orphan rooms, matches source where the source
-is authoritative), and Floor 9 is verified end-to-end solvable.
+Use `run_all.py` rather than plain `pytest`: the test files are scripts, and `pytest`
+also picks up the archived, superseded tests.
 
 ## Build Notes
 
 - **No external dependencies** — pure Python 3 stdlib
 - Python 3.8+ recommended (uses `argparse`, `importlib`)
-- Each floor module is self-contained and importable on its own (the test suite relies on this)
+- Each floor module is importable on its own (the test suite relies on this)
 
 ## Archive
 

@@ -9,6 +9,7 @@ import sys
 
 REPO = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 sys.path.insert(0, REPO)
+sys.path.insert(0, os.path.join(REPO, "tests"))
 
 from kidnapped import GameRunner  # noqa: E402
 
@@ -98,6 +99,63 @@ def test_full_direction_words_match_the_letters_on_every_floor():
 def test_take_is_get():
     runner, _ = play(5, "TAKE YARN", room=39)
     assert "BALL OF YARN" in runner.state.inventory
+
+
+def test_descents_print_their_messages():
+    dropped = "YOU MADE IT DOWN TO THE NEXT FLOOR BUT YOU DROP"
+    p = subprocess.run(
+        [sys.executable, "kidnapped.py"],
+        input="\n".join(_gunness_commands()) + "\n", cwd=REPO,
+        capture_output=True, text=True, timeout=60)
+    assert "CONGRATULATIONS" in p.stdout, p.stdout[-500:]
+    assert p.stdout.count(dropped) == 8
+    for line in ("ELEVATOR GOES DOWN!", "BALLOON CARRIES YOU DOWN ONE FLOOR",
+                 "YOU FLOAT DOWN ONE FLOOR",
+                 "YOU SLIDE THROUGH HOLE IN FLOOR"):
+        assert p.stdout.count(line + "\n" + dropped) == 1, line
+    assert "TRANSITION:" not in p.stdout
+
+
+def _gunness_commands():
+    from test_gunness_replay import _parse
+    return [c["cmd"] for c in _parse()]
+
+
+def test_dropped_balloon_must_be_picked_up_again():
+    runner, _ = play(6, "GET TANK", room=28)
+    runner.state.location = 29
+    for command in ("GET BALLOON", "INFLATE BALLOON", "DROP BALLOON"):
+        runner.send(*command.split())
+    runner.state.inventory.append("LONG STRING")
+    runner.send("TIE", "BALLOON")
+    assert "LONG STRING" in runner.state.inventory, "tied an absent balloon"
+    runner.send("GET", "BALLOON")
+    runner.send("TIE", "BALLOON")
+    assert "INFLATED BALLOON WITH STRING" in runner.state.inventory
+    runner.send("DROP", "BALLOON")
+    assert not any("BALLOON" in i for i in runner.state.inventory)
+    runner.send("GET", "BALLOON")
+    runner.state.location = 34
+    runner.send("JUMP")
+    assert runner.state.floor == 5
+
+
+def test_water_needs_the_cup():
+    runner, _ = play(2, "GET CUP", "GET WATER", "DROP CUP", "W",
+                     "POUR WATER", "CLIMB PLANT")
+    assert runner.state.location == 59
+    for command in ("E", "GET CUP", "W", "POUR WATER", "CLIMB PLANT"):
+        verb, _, noun = command.partition(" ")
+        runner.send(verb, noun)
+    assert runner.state.location == 60
+
+
+def test_flute_rope_is_only_in_its_own_room():
+    runner, _ = play(2, "GET FLUTE", "PLAY FLUTE", "W", "CLIMB ROPE", room=61)
+    assert runner.state.location == 60
+    runner.send("E")
+    runner.send("CLIMB", "ROPE")
+    assert runner.state.location == 62
 
 
 if __name__ == "__main__":

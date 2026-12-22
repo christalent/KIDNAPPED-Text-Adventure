@@ -535,7 +535,8 @@ class Floor4Engine:
         #   IF I(39)=1 IF UM=1 THEN PRINT"YOU FLOAT DOWN ONE FLOOR":A=52:GOTO8000
         #   ELSE PRINT"UMBRELLA WASN'T OPEN!":GOTO7100   (7100 -> 7200/7300)
         if self._has("MARY POPPIN'S UMBRELLA") and self.flags.get("umbrella_open"):
-            return ("TRANSITION:floor_3:52", True)  # text "YOU FLOAT DOWN ONE FLOOR" not carried
+            self.last_transition_note = "YOU FLOAT DOWN ONE FLOOR"
+            return ("TRANSITION:floor_3:52", True)
         from floors.traps import DEATH_7200, DEATH_7300
         for attr in ("alive",):
             try:

@@ -430,7 +430,7 @@ class Floor2Engine:
     def _v_pour(self, noun, loc):
         if "WATER" not in noun:
             return "You can't pour that.", False
-        if not self.flags.get("cup_water"):
+        if not (self.flags.get("cup_water") and self._has("PAPER CUP")):
             return "You have no water in the cup.", False
         if not self._here("SMALL-SIZED PLANT"):
             return "There is no plant here to water.", False
@@ -448,7 +448,8 @@ class Floor2Engine:
             self.state.location = 60
             return self._look(), False
         if "ROPE" in noun:
-            if not self.flags.get("magic_rope"):
+            # printed 605: IF E$="OPE" IF R1=1 IF A=17 OR A=61
+            if loc != 61 or not self.flags.get("magic_rope"):
                 return "There is no rope to climb here.", False
             self.state.location = 62
             return self._look(), False
