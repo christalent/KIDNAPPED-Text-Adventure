@@ -393,6 +393,9 @@ class GameRunner:
         _w = ((verb or "").strip().upper().split() or [""])[0]
         if not extras and _w in PORT_SYNONYMS:
             # Port-only verb: the source has no table entry -> printed 400.
+            # Printed 390 still ran TM=TM+1 before 400 rejected it.
+            if hasattr(self.engine, "_advance_time"):
+                self.engine._advance_time()
             return (unknown_verb_message((verb or "").strip().upper(),
                                          (noun or "").strip().upper()),
                     False, False)

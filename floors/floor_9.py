@@ -584,6 +584,10 @@ class Floor9Engine:
     # Movement
     # ------------------------------------------------------------------
     def _go(self, d):
+        if not getattr(self.state, "extras", False):
+            # Printed 392: B(B)=0 -> PRINT"YOU CAN'T MOVE THAT WAY."
+            if d not in self.get_room(self.state.location)["exits"]:
+                return "YOU CAN'T MOVE THAT WAY."
         r = self.get_room(self.state.location)
         if d not in r["exits"]:
             return self._blocked(d)
@@ -675,6 +679,9 @@ class Floor9Engine:
         inv = getattr(self.state, "inventory", [])
         if not inv:
             return "You're carrying nothing."
+        # Printed 850: GOSUB1100 renames item 56 to "LIT FLASHLIGHT".
+        if getattr(self.state, "flashlight_on", False):
+            inv = ["LIT FLASHLIGHT" if i == "FLASHLIGHT" else i for i in inv]
         return "You are carrying: " + ", ".join(inv)
 
     # ------------------------------------------------------------------
