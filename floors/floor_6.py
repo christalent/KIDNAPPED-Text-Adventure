@@ -729,6 +729,13 @@ class Floor6Engine:
     # ------------------------------------------------------------------
     # GET / DROP
     # ------------------------------------------------------------------
+    # What the one balloon is called at each stage of the puzzle.
+    _BALLOON_NAMES = {
+        "deflated": "LARGE DEFLATED BALLOON",
+        "inflated": "LARGE INFLATED BALLOON",
+        "tied": "INFLATED BALLOON WITH STRING",
+    }
+
     def _do_get(self, noun, loc):
         if not noun:
             return "Take what?"
@@ -737,17 +744,19 @@ class Floor6Engine:
 
         # The balloon changes identity as the puzzle proceeds.
         if "BALLOON" in noun:
-            if self.balloon_state != "deflated":
+            balloon = self._BALLOON_NAMES[self.balloon_state]
+            if self._carrying(balloon):
                 if self.balloon_state == "inflated":
                     return "You already have the balloon inflated."
-                return "You already have the balloon tied to a string."
-            if "LARGE DEFLATED BALLOON" not in room_items:
+                if self.balloon_state == "tied":
+                    return "You already have the balloon tied to a string."
+            if balloon not in room_items:
                 return "No balloon here."
-            if carry_full(self.state, "LARGE DEFLATED BALLOON"):
+            if carry_full(self.state, balloon):
                 return CARRY_FULL_MESSAGE
-            room_items.remove("LARGE DEFLATED BALLOON")
+            room_items.remove(balloon)
             self._room_items[loc] = room_items
-            self._add_to_inventory("LARGE DEFLATED BALLOON")
+            self._add_to_inventory(balloon)
             return "OK!"  # printed 480
 
         if "STRING" in noun and "VENDING" not in noun and "SIGN" not in noun:
@@ -777,6 +786,8 @@ class Floor6Engine:
     def _do_drop(self, noun, loc):
         inv = getattr(self.state, "inventory", None) or []
         item = self._canonical_item(noun)
+        if "BALLOON" in noun:
+            item = self._BALLOON_NAMES[self.balloon_state]
         if item is None or item not in inv:
             return f"You're not carrying a {noun}."
         self._remove_from_inventory(item)
@@ -810,7 +821,8 @@ class Floor6Engine:
             return f"You can't tie the {noun}."
         if self.balloon_state == "tied":
             return "The balloon is already tied to the string."
-        if self.balloon_state != "inflated":
+        if (self.balloon_state != "inflated"
+                or not self._carrying("LARGE INFLATED BALLOON")):
             return "You need an inflated balloon to tie the string to."
         if not self._carrying("LONG STRING"):
             return "You need a string to tie to the balloon."

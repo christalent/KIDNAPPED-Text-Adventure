@@ -472,5 +472,6 @@ class Floor3Engine:
         if "SLIDE" in noun:
             if not self._here("CHILD'S SLIDE"):
                 return "There is no slide here.", False
-            return ("TRANSITION:floor_2:58", True)  # printed 617 prints "YOU SLIDE THROUGH HOLE IN FLOOR" (transition protocol cannot carry text)
+            self.last_transition_note = "YOU SLIDE THROUGH HOLE IN FLOOR"  # printed 617
+            return ("TRANSITION:floor_2:58", True)
         return self._orig__v_climb(noun, loc)
