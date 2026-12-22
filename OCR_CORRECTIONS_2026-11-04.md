@@ -80,3 +80,4 @@ The same repair is required in the DATA rows, where it changes e.g.
 - **700:** no ELSE after `GOTO8000`. EF=0 falls through to 730 `NOTHING HAPPENS`. The port's old "THE ELEVATOR ISN'T WORKING!" was invented and is removed.
 - **830:** `IF TM<23` confirmed (not `M<23`).
 - **390:** `IF DT=2 THEN 7200` confirmed from the PDF 2026-12-22 (JSON had `720`). Port unchanged.
+- **850:** `IF A<13 IF E$="GHT" IF I(56)=1 K3=56:...DK=1` from the PDF 2026-12-22 (JSON had `A=13`, `I(50)`). Port unchanged.
