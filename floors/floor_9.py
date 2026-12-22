@@ -136,8 +136,7 @@ ROOMS = {
         "name": "IN AN OFFICE.",
         "desc": (
             "An office whose OPEN WINDOW has been forced. Cold night air "
-            "comes through it, and just outside, on a narrow ledge, a key "
-            "on a chain catches the light."
+            "comes through it. A narrow ledge runs below the window."
         ),
         "exits": {"N": 1},
         "items": ["OPEN WINDOW", "KEY ON KEY CHAIN"],
@@ -307,6 +306,8 @@ class Floor9Engine:
         self.state = state
         # Puzzle state
         self.cabinet_open = False
+        self._in_cabinet = set()
+        self._opening = True
         self.tape_used = False
         self.elevator_fixed = False
         self._key_on_ledge = True
@@ -405,6 +406,7 @@ class Floor9Engine:
         # mirrored into state.turns: that is a shared counter, and
         # overwriting it with floor 9's TM would clobber whatever else
         # tracks turns.  Nothing reads it, so it is left alone.
+        self._opening = False
         self._turn += 1 + bonus
 
     @property
@@ -666,7 +668,12 @@ class Floor9Engine:
     def _look(self):
         loc = self.state.location
         r = self.get_room(loc)
-        lines = [f"**{r['name']}**", r["desc"]]
+        if not getattr(self.state, "extras", False):
+            return self._source_display(r)
+        desc = r["desc"]
+        if loc == 10 and self.cabinet_open:
+            desc = "A maintenance room of shelves, pipe and paint cans. The CABINET is open."
+        lines = [f"**{r['name']}**", desc]
         if loc == 7 and self._key_on_ledge:
             lines.append(r.get("special_desc", ""))
         items = self._room_items.get(loc, [])
@@ -674,6 +681,44 @@ class Floor9Engine:
             lines.append(f"Things here: {', '.join(items)}.")
         lines.append(f"Exits: {', '.join(r['exits'].keys())}.")
         return "\n".join(lines)
+
+    def _source_display(self, room):
+        """SoftSide 10-21, 300-376 and 386-387, with PRINT@50 on the first row."""
+        directions = {"W": "WEST", "N": "NORTH", "E": "EAST",
+                      "S": "SOUTH", "U": "UP", "D": "DOWN"}
+        exits = [name for d, name in directions.items() if d in room["exits"]]
+        heading = "YOU'RE " + room["name"]
+        lines = [heading.ljust(50) + "FLOOR 9"]
+        if exits:
+            lines.append("SOME EXITS ARE:  " + " ".join(exits))
+        lines.append("")
+
+        # 370 lists room objects. The key and unopened supplies have
+        # separate messages until taken. Dropped supplies are ordinary items.
+        items = [item for item in room["items"] if item not in self._in_cabinet]
+        if items:
+            lines.append("THINGS YOU SEE HERE:")
+            lines.extend("  " + item for item in items)
+            lines.append("")
+
+        if self._opening and room["id"] == 1:
+            lines.extend([
+                "YOU AWAKEN ON THE 9TH FLOOR OF A STRANGE",
+                "BUILDING, OBVIOUSLY A KIDNAP VICTIM.  YOU ARE",
+                "ALONE AT THE MOMENT AND MUST ESCAPE FROM THE",
+                "BUILDING, FLOOR BY FLOOR",
+            ])
+        self._opening = False
+        if room["id"] == 7:
+            lines.append("YOU SEE A SMALL LEDGE OUTSIDE THE WINDOW")
+            if self._key_on_ledge:
+                lines.append("AND A SINGLE KEY ON A KEY CHAIN ON THE LEDGE")
+        if room["id"] == 10:
+            if "FLASHLIGHT" in self._in_cabinet:
+                lines.append("A FLASHLIGHT IS THERE")
+            if "ELECTRIC TAPE" in self._in_cabinet:
+                lines.append("ELECTRICAL TAPE IS THERE")
+        return "\n".join(lines).rstrip()
 
     def _inventory(self):
         inv = getattr(self.state, "inventory", [])
@@ -722,6 +767,8 @@ class Floor9Engine:
             self._key_on_ledge = False
             self._broom_used_for_key = True
             self.state.add_item("KEY ON KEY CHAIN")
+            if not getattr(self.state, "extras", False):
+                return "OK!"  # 462 falls through to 480
             return ("You lean out the window and use the LONG BROOM to "
                     "hook the key chain off the ledge. It clatters into "
                     "your hand!")
@@ -744,6 +791,7 @@ class Floor9Engine:
             # gets printed 1000.
             return CARRY_FULL_MESSAGE
         items.remove(t)
+        self._in_cabinet.discard(t)
         self._room_items[loc] = items
         self.state.add_item(t)
         return "OK!"  # printed 480
@@ -919,6 +967,7 @@ class Floor9Engine:
         for it in CABINET_CONTENTS:
             if it not in room10:
                 room10.append(it)
+                self._in_cabinet.add(it)
 
     # ------------------------------------------------------------------
     # OPEN

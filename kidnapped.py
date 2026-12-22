@@ -331,6 +331,7 @@ class GameRunner:
         _describe_room), so the engine's own LOOK path is used and the
         single tick it charges is rolled back.
         """
+        self.state.extras = getattr(self, "extras", PLAYABILITY_EXTRAS)
         engine = self.engine
         if hasattr(engine, "_look"):
             return engine._look()
@@ -536,8 +537,10 @@ def main():
     print("Python port by Lemmy (AI assistant)")
     print("=" * 60)
     print()
-    print("You wake up in a strange building. You must escape.")
-    print("Floor by floor, room by room — find the exits!")
+    source_opening = args.floor == 9 and not args.fixed
+    if not source_opening:
+        print("You wake up in a strange building. You must escape.")
+        print("Floor by floor, room by room — find the exits!")
     print("Type HELP for commands.")
     print()
 
@@ -549,7 +552,8 @@ def main():
         return
     state = runner.state
 
-    print(f"\n=== Floor {state.floor}: {get_floor_name(state.floor)} ===\n")
+    if not source_opening:
+        print(f"\n=== Floor {state.floor}: {get_floor_name(state.floor)} ===\n")
 
     # Source printed 390: TM=TM+1 happens on every INPUT, i.e. on every
     # PLAYER command.  The opening display is not a player command, so
