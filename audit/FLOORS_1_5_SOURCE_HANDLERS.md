@@ -98,7 +98,7 @@ Also confirmed: line 800 handles the balloon descent (`BALLOON CARRIES YOU DOWN 
 | fire blocks the northward move from room 41 until the button in room 42 is pressed | **CONFIRMED** | line 361 `IF(A=41)X(FR=0)THEN363ELSEIFN>=0PRINT" NORTH";:B(3)=N:B(4)=N` skips the NORTH exit while `FR=0`, and line 1520 prints `THERE IS A PATH NORTH, BUT A RAGING FIRE BLOCKS YOUR WAY.` |
 | pressing the button drowns you and costs your clothes | **CONFIRMED, wording differs** | line 710 prints `SPRINKLER TURNED ON, FIRE OUT, BUT YOUR CLOTHES ARE VERY WET, YOU TAKE THEM OFF, YOU ARE NOW NAKED.` and sets `FR=1`.  Not a drowning - a sprinkler |
 | KNIT CLOTHES (needles + yarn) replaces them | **CONFIRMED** | line 970 (KNIT) requires `I(32)=1` and `I(33)=1` plus `R=1`, prints `YOU HAVE KNITTED A FINE SUIT AND ARE WEARING IT` and sets `FR=2` |
-| the stairs refuse a naked player | **UNPROVEN** | the stairs handler is at line 612 (`IF E$="IRS" IF A=25 OR A=44 OR A=62 A=A+1: GOTO 8000`) with no `FR` test visible; the naked-player refusal may live in the 615-618 region, still unread |
+| the stairs refuse a naked player | **REFUTED (2026-12-22)** | printed 612 (`IF E$="IRS" IF A=25 OR A=44 OR A=62 A=A+1:GOTO8000`) has no `FR` test; printed 8000 (`audit/FLOOR6_VERBATIM.md`) tests only `JK=1` and clears inventory; lines 615-618 are floor 3 (steel door, slide, graffiti) and contain no stairs/`FR` logic. The original lets a player leave floor 5 without knitting. |
 
 ## Resolved in round 2 (see audit/F15_PIXEL_ROUND2.md)
 
@@ -106,7 +106,7 @@ Also confirmed: line 800 handles the balloon descent (`BALLOON CARRIES YOU DOWN 
    print, and any `FR` refusal on the stairs.
    **RESOLVED (round 2)** for the steel door and graffiti: transcribed verbatim in
    `audit/F15_PIXEL_ROUND2.md` (lines 616, 620, 650) and in `audit/F15_SOURCE_LINES.json`.
-   The `FR` refusal on the stairs is still unlocated, but the `FR` flag itself is now
+   The `FR` refusal on the stairs does not exist (refuted 2026-12-22: 612, 8000 and 615-618 all checked); but the `FR` flag itself is now
    pixel-confirmed: `710` sets `FR=1` ("YOU ARE NOW NAKED"), `970` sets `FR=2`
    ("YOU HAVE KNITTED A FINE SUIT AND ARE WEARING IT"), and line `612` (the stairs
    handler) contains no `FR` test - so the refusal, if it exists, is elsewhere.
