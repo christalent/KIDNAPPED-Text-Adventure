@@ -52,6 +52,16 @@ That is 64 map rooms. The 65th, room 12 ("ON A VERY NARROW LEDGE."), is a verb-o
 special room that appears on no map and in neither published walkthrough, so it has no
 floor entry.
 
+## Which source should I use?
+
+Use [KIDNAPPED_OCR_REVIEWED.txt](KIDNAPPED_OCR_REVIEWED.txt) to look up BASIC
+lines and compare the port with the December 1980 listing. It covers all five
+pages and joins wrapped statements. Check [the original scan](KIDNAPPED_Original.pdf)
+for exact spacing, punctuation and disputed readings. The earlier
+[KIDNAPPED_OCR.txt](KIDNAPPED_OCR.txt) includes the magazine prose and has
+recognition errors in the code. Keep [the correction notes](KIDNAPPED_SOURCE_CORRECTED.txt)
+for the reasoning behind individual readings.
+
 ## Project Structure
 
 ```
