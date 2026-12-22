@@ -66,9 +66,12 @@ def test_tightrope_after_reading_the_book():
 
 
 def test_tightrope_cannot_be_reached_from_the_lounge():
-    runner, _ = play(1, *ROPE_READY, "READ BOOK", "W", "CLIMB ROPE")
+    # Printed 607: any CLIMB ROPE that fails the 64/65 checks falls through
+    # to ELSE PRINT "YOU DON'T KNOW HOW TO WALK A TIGHTROPE":GOTO7200 (fatal).
+    runner, text = play(1, *ROPE_READY, "READ BOOK", "W", "CLIMB ROPE")
     assert runner.state.location == 63
-    assert not runner.state.game_over
+    assert "YOU DON'T KNOW HOW TO WALK A TIGHTROPE" in text
+    assert runner.state.game_over and not runner.state.alive
 
 
 def test_dollar_dropped_in_the_vault_can_be_recovered():
