@@ -744,11 +744,11 @@ class Floor9Engine:
         # "USE BROOM" step in the original - the broom simply has to be
         # in your hand when you reach for the key.  The refusal message
         # is the source's, not the port's prose.
-        if t == "KEY ON KEY CHAIN":
-            if loc != 7:
-                return f"No {t} here."
-            if not self._key_on_ledge:
-                return "The key is gone."
+        # Once the key is off the ledge it is an ordinary item (470/480):
+        # a dropped key must be GET-able again wherever it lies.
+        if t == "KEY ON KEY CHAIN" and (loc != 7 or not self._key_on_ledge):
+            pass
+        elif t == "KEY ON KEY CHAIN":
             has_broom = "LONG BROOM" in self.state.inventory
             if not has_broom:
                 return "YOUR ARM IS TOO SHORT TO REACH IT."
