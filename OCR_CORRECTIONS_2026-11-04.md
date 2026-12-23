@@ -81,3 +81,17 @@ The same repair is required in the DATA rows, where it changes e.g.
 - **830:** `IF TM<23` confirmed (not `M<23`).
 - **390:** `IF DT=2 THEN 7200` confirmed from the PDF 2026-12-22 (JSON had `720`). Port unchanged.
 - **850:** `IF A<13 IF E$="GHT" IF I(56)=1 K3=56:...DK=1` from the PDF 2026-12-22 (JSON had `A=13`, `I(50)`). Port unchanged.
+
+## Reference listing decision (2026-12-22)
+
+`KIDNAPPED_OCR_REVIEWED.txt` (ChatGPT, scan-reviewed) is now the **reference listing**.
+Compared against `audit/F15_SOURCE_LINES.json`: 85 overlapping lines, 58 identical, 27 differing.
+In every disagreement checked, the reviewed listing was correct.
+
+Confirmed by Chris against the original PDF: 388, 392 (colon, not semicolon), 465 (`A$(J)=E$`),
+545 (`PINCHER`), 650, 845 (`"ROPE HANGING OUT WINDOW" ... R1=1`), 1500 (`VISCIOUS`).
+Decided on code-consistency grounds: `*` not `X` (AND); 360-365 `>0`; 545 `DP`; 607 `:GOTO300`;
+608 `"DOW"`; 616 `GOTO300`; 696 `BR=1`; 710 `FR=1`; 930/995 `R$`/`M$`; 970 `FR=1 ... "HES"`; 2100 `WEST,W`.
+
+`audit/F15_SOURCE_LINES.json` and `KIDNAPPED_SOURCE_CORRECTED.txt` are superseded where they differ.
+Next: audit the Python port against the reference listing line by line.
